@@ -538,6 +538,49 @@ A new `e2e/learn-ui.spec.ts` follows `docs-ui.spec.ts`. Each piece writes its ch
 
 ## Review (Fable)
 
+Verdict: APPROVE WITH CHANGES
+
+From `0f8e25d`. All 11 findings hold at the lines cited (241 module h2s = 23 × 7 + 10 × 8, none with an id; 11 prose `<pre>` plus one generated; the three button rules; `nav.ts:37-44`). Also checked by running it:
+- **Closure:** `importClosure` gives 27 files, and none is a file the design edits.
+- **esbuild 0.28.2:** inlines a CSS `@import`; keeps `@media (scripting: none)`, `@property`, `scroll-target-group`, `:is(:target-current, …)` and `field-sizing`; refuses `url("/fonts/…")`.
+- **No JS:** Chromium under Playwright's `javaScriptEnabled: false` matches `(scripting: none)`.
+- **Diagrams:** each SVG holds each colour once, in its token block, so the swap reaches everything.
+- **Setup's headings:** `learn-labs.spec.ts:269` counts level-2 headings; the index label is a `<p>` and closed dialogs aren't exposed, so the four stay four.
+
+MUST-FIX
+
+1. **In-page links refetch the page and wipe the learner's work.** Missed, and the index makes it the main path.
+   - **Cause:** `nav.ts:58` swaps on every `popstate`, and Chromium fires `popstate` on a fragment navigation.
+   - **Measured** on the built d1 (`/learn/database-architecture/keys/`): type in an editor, click an existing `Runs after:` link (`module-html.ts:96`). Result: one fetch of the same page, `<main>` replaced, the edit gone, focus on the h1. Back does it again and scrolls to 0.
+   - **Why now:** today few pages have such links. §2.5's index and §2.3's skip link put them on every page, and F10's fix doesn't cover it, because the swap still happens.
+   - **Fix, in S2:** `nav.ts` remembers the path and search it shows, and ignores a `popstate` that keeps both (the browser scrolls by itself).
+   - **Test, in §4:** edit an editor, run it, click an index link, then Back. The text and the result stay, and the page isn't fetched.
+2. **F1's fix needs `scripts/build.ts`, which the Brief's Scope doesn't list and the plan never names.**
+   - Scope has `scripts/build/learn/**` and `scripts/build/html.ts` only.
+   - `writeLabIndex` and `writeLearn` are called at `scripts/build.ts:82-85`, and `writeLearn` gets only `learnInputs` (`site.ts:104`).
+   - The data page needs `learn.datasets` and `learn.contributions.datasets` (`data.ts:129-130`), which only `build.ts` holds. Moving `assertCap` (`data.ts:132`) after `writeLearn` is a `build.ts` edit too.
+   - Name the edit in §2 (the new arguments, the cap call) and put it under Decisions as a scope addition for Gate 1.
+   - Say the template stays at `site/learn/data/index.html`: the copy-rule spec reads that path (`learn-labs.spec.ts:298`).
+3. **S1 breaks the build until S2.** S1 removes `site/style.css` and `{{style}}`, but `/learn/data/` inlines that file through its own template until S2 (`data.ts:12,129`, `page.ts:49`, `data/index.html:8-9`). Move the removal to S2, with `labMain`, or move the data page into S1.
+4. **The new build refusals have no failure lists and no stated proof.**
+   - **Which:** `tokenErrors`, `sectionIndex`'s refusals, `checkDiagrams`'s accent guard, and the `focusableScrollers` change. No E2E can see a build refusal fail.
+   - **The gap:** §3 says "no new unit tests" and §4 lists only e2e. The owner's rule is to list the ways it can fail first, then write the code.
+   - **Fix:** add each guard's failure list to §4, with its tests written before the code (`assets.test.ts`, `diagrams.test.ts`, `module-html.test.ts`, or a new `frame-html.test.ts`).
+   - **`tokenErrors`, at least:** a changed value in each of the light, dark and forced blocks; a name missing from `tokens.css`; and no token found in either file, which must refuse (a parser that matches nothing would pass).
+   - **Its rule, restated:** docs.css's dark block sets 7 of the 10 names and its forced block 8 (`docs.css:26-31`). So compare, per block, the names docs.css declares there, not "10 names in three blocks".
+   - **`sectionIndex`, at least:** a duplicate slug; empty text; a slug equal to an id already on the page (`q-…`, `t-…`, `species_taxonomy` at `schema-schema.html:11`, `main`, `toc-title`); an h2 inside a `<dialog>` (`module-html.ts:86`), which must not be indexed; and 2 h2s, which give no index.
+
+SHOULD-CONSIDER
+
+1. **The approved-track guard may raise false alarms.** `learn-screens.spec.ts:44-49` shoots right after `emulateMedia`, without waiting for the dark `<picture>` source or `document.fonts.ready`, and a web font with `swap` adds a second race. Before relying on sha256, run learn-screens twice on one build and diff the hashes. If they move, wait for fonts and images before each shot, or compare pixels with Playwright's comparer (no new dependency).
+2. **The focus ring selector is too wide.** `[tabindex]` in §2.7 also catches `main[tabindex="-1"]`, which rings the whole page after the skip link, and the h1 a swap focuses, which is exempt today (`learn.css:87`). The home's rule has no `[tabindex]` (`docs.css:57`). Use `[tabindex="0"]`, or say the ring is wanted.
+3. **Prose samples already are `pre.code`** (`setup.html:25`, `d1.html:74`, `e5.html:39`), the same class block code gets (`module-html.ts:130`). Say the `div.example` pass runs on the fragment before the block slots are filled, so it can't wrap a block's code. It also has to reach `labMain`'s two samples, one of them generated (`page.ts:65`).
+4. **Three things belong under Decisions and aren't there.**
+   - `copy.ts` and `toc.ts` port docs.js's `report()` and scrollspy. Tokens got a drift guard; these get nothing. Record that the home's files being out of scope causes the copy, with a handoff note to share them later.
+   - The scrollspy fallback departs from its guide. The Brief wants each conflict under Decisions, and it's only under Guides used.
+   - `docs.css:2`'s comment ("Learn, which keeps site/style.css") goes stale, and fixing it would move `dist/index.html`.
+5. **The reserved status line.** One reserved line fixes the 0 → 1 shift. At 375 px the changed-tables text (`app.ts:16,24`) and the failure text (`engine.ts:246`) wrap to more. Say whether the slot is a `min-height`, which still shifts, or fixed, and what a page with no engine shows there (map, tracks, schema pages, `/learn/data/`).
+
 ## Review (Astra)
 
 ## Steps
@@ -605,6 +648,8 @@ Architecture (§2; quotes verbatim from modern-web-guidance):
 - 2026-11-29 · Danby (chat): "add an additional google neon high review after astra". `gemini-review` only reviews code (`--code`), so it runs as a final code review right after Astra's: `gemini-review --code origin/main <plan>`, output under `## Code review (Gemini)`, exits 3/4/5 → Skipped.
 
 ## Log
+
+- 2026-11-29 02:14 UTC · Fable review: APPROVE WITH CHANGES, 4 MUST-FIX (in-page links refetch the page through `nav.ts`'s popstate, measured on d1; `scripts/build.ts` outside Scope; S1 breaks the build until S2; no failure lists for the new build refusals), 5 SHOULD-CONSIDER. Findings, closure, esbuild and `scripting: none` claims checked by running them.
 
 - 2026-11-29 02:01 UTC · Architecture: 11 findings ranked; target design for the shared layer (one bundled stylesheet plus a token drift guard, the home's font lines, chrome, `/learn/data/` in the layout, frame plus build-time section index, `blockHead` and copy, `scripting: none`, diagram recolour); constraints proven (closure of 27 files, hashes, budget ≈ +45 KB); learn-ui.spec plan; clarity-read rules; 8 ordered pieces.
 
