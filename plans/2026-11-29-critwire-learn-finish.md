@@ -124,7 +124,7 @@ As the Orca brief's Scope, plus `plans/tours/learn/`. The Orca plan is frozen ap
 - [x] Baseline: install, migrate, run typecheck, lint, unit and E2E tests; record the results under Baseline
 - [x] Architecture: `architect` writes findings and the target design
 - [x] Fable review: `architecture-reviewer`
-- [ ] Astra review: `astra-review` (write "Skipped: <reason>" if it's unavailable)
+- [x] Astra review: `astra-review` (write "Skipped: <reason>" if it's unavailable)
 - [ ] Revision: `architect` resolves MUST-FIX items (check off as "none needed" if there are none)
 - [ ] Steps: `planner` writes Steps and Verification
 
@@ -229,6 +229,21 @@ SHOULD-CONSIDER:
 
 ## Architecture review (Astra)
 
+VERDICT: APPROVE_WITH_CHANGES
+
+MUST-FIX:
+
+1. **C2/C11 can report a failed check as passing.** The `tee` pipelines return the logger’s exit status by default. Enable `pipefail` for every logged check and promote checkpoint evidence only after all checks pass.
+2. **C2/C7 can stall the unattended runner.** It selects the first unchecked step. Fix a failed checkpoint within that step or insert its repair before it. Move a deferred S7 to an explicit retry before checkpoint 9 so S8 can proceed.
+3. **C4/C11 approve screenshot filenames too broadly.** Once an intended change to `map-375-dark.png` is recorded, a second regression to that file can satisfy V8. Record the accepted image and digest after each reviewed change. Apply the same rule to post-tour review fixes and record those in the Summary.
+4. **C2 skips the required Learn validation after page edits.** S6 and the track Apply steps edit pages, but C2 runs `learn:check` only when the freshness stamp is stale. Page prose is outside that stamp. After each affected group, run the draft build, whole `learn:check`, plain build and E2E sequence required by [AGENTS.md](/srv/critter-ai/worktrees/critwire-learn-finish/AGENTS.md:72).
+5. **S7 changes persistent state outside Git.** Add the diagram profile’s backup location and restore procedure to `docs/recovery.md` in S7, as required by [AGENTS.md](/srv/critter-ai/worktrees/critwire-learn-finish/AGENTS.md:45).
+
+SHOULD-CONSIDER:
+
+1. Give tour 2’s writer the shared page sources. Its map, setup, playground, schema and data pages live outside `modules/`.
+2. Confirm `origin/main` before release review. I reviewed `agent/critwire-learn-finish` at `6e45559` against local `origin/main` at `c3c7b2b`. Remote freshness was unverified.
+
 ## Revision notes
 
 ## Steps
@@ -247,5 +262,6 @@ SHOULD-CONSIDER:
 - 2026-11-29 06:58 UTC · Baseline: venv ok, typecheck ok, test 849/849, plain build ok, hash diff empty, e2e 213/213 (`$S/runs/handover`); Orca plan `continued:` added.
 - 2026-11-29 07:04 UTC · Architecture: architect wrote the short section (approved design pointer, brief changes C1–C13, fit F1–F6 for S6/metrics, risks); no code, no checks needed.
 - 2026-11-29 07:13 UTC · Fable review: APPROVE WITH CHANGES, 3 MUST-FIX (pipefail on piped checks; fix/deferral step order vs runner; V8 after checkpoint 9), 2 missed (design-change rule, AGENTS.md/recovery.md); plan-only, no checks needed.
+- 2026-11-29 07:40 UTC · Astra review: APPROVE_WITH_CHANGES, 5 MUST-FIX (pipefail; step order vs runner/S7 retry; per-shot digest after intended changes; full learn:check loop after page edits; S7 diagram profile in recovery.md), 2 SHOULD-CONSIDER; plan-only, no checks needed.
 
 ## Summary
