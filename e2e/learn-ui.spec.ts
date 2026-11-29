@@ -586,6 +586,17 @@ test.describe("Results", () => {
     await close();
   });
 
+  test("/learn/data/'s tables: Rows, Size and Records (th.num, td.num) are right-aligned; the other columns aren't", async ({ browser }) => {
+    const { page, close } = await openLearn(browser, DATA);
+    const cells = await page.locator("main table.lab-table").evaluateAll((tables) => tables.flatMap((t) =>
+      [...t.querySelectorAll("th, td")].map((c) => ({ num: c.classList.contains("num"), align: getComputedStyle(c).textAlign }))));
+    const num = cells.filter((c) => c.num);
+    expect(num.length, "numeric cells").toBeGreaterThan(3);
+    expect(new Set(num.map((c) => c.align))).toEqual(new Set(["right"]));
+    expect(new Set(cells.filter((c) => !c.num).map((c) => c.align))).toEqual(new Set(["left"]));
+    await close();
+  });
+
   test("Cards and Table: no aria-controls; the selected tab is ink with a 3px bar and keeps its size; the hidden panel is until-found, and a match there selects its tab; each card's name sits on its label", async ({ browser }) => {
     const { page, close } = await openLearn(browser, PLAYGROUND);
     await waitReady(page);

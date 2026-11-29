@@ -53,5 +53,6 @@ section.dictionary th, section.dictionary td, table.tools-table th, table.tools-
 table.lab-table { inline-size: 100%; }
 table.lab-table th { font-weight: 600; }
 table.lab-table td .note { display: block; }
+table.lab-table :is(th, td).num { text-align: right; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .relationships li { margin-bottom: .25rem; }
