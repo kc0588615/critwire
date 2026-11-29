@@ -197,7 +197,7 @@ Out:
 - [ ] Capstone (c1): clarity read, ruling, steps
 - [ ] Gate 9 `after capstone`
 - [ ] Verification
-- [ ] Final reviews (Astra code, Fable code)
+- [ ] Final reviews (Astra code, then Gemini Neon code, then Fable code)
 - [ ] Gate 10 `preview` (Danby)
 - [ ] Release
 
@@ -325,11 +325,15 @@ Visual direction (mocks in `$S/mocks/dist/assets/learn.css`); quotes verbatim fr
 
 ## Code review (Astra)
 
+## Code review (Gemini)
+
 ## Code review (Fable)
 
 ## Gates
 
 ## Decisions
+
+- 2026-11-29 · Danby (chat): "add an additional google neon high review after astra". `gemini-review` only reviews code (`--code`), so it runs as a final code review right after Astra's: `gemini-review --code origin/main <plan>`, output under `## Code review (Gemini)`, exits 3/4/5 → Skipped.
 
 ## Log
 
