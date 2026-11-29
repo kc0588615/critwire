@@ -262,6 +262,6 @@ SHOULD-CONSIDER:
 - 2026-11-29 06:58 UTC · Baseline: venv ok, typecheck ok, test 849/849, plain build ok, hash diff empty, e2e 213/213 (`$S/runs/handover`); Orca plan `continued:` added.
 - 2026-11-29 07:04 UTC · Architecture: architect wrote the short section (approved design pointer, brief changes C1–C13, fit F1–F6 for S6/metrics, risks); no code, no checks needed.
 - 2026-11-29 07:13 UTC · Fable review: APPROVE WITH CHANGES, 3 MUST-FIX (pipefail on piped checks; fix/deferral step order vs runner; V8 after checkpoint 9), 2 missed (design-change rule, AGENTS.md/recovery.md); plan-only, no checks needed.
-- 2026-11-29 07:40 UTC · Astra review: APPROVE_WITH_CHANGES, 5 MUST-FIX (pipefail; step order vs runner/S7 retry; per-shot digest after intended changes; full learn:check loop after page edits; S7 diagram profile in recovery.md), 2 SHOULD-CONSIDER; plan-only, no checks needed.
+- 2026-11-29 07:16 UTC · Astra review: APPROVE_WITH_CHANGES, 5 MUST-FIX (pipefail; step order vs runner/S7 retry; per-shot digest after intended changes; full learn:check loop after page edits; S7 diagram profile in recovery.md), 2 SHOULD-CONSIDER; plan-only, no checks needed.
 
 ## Summary
