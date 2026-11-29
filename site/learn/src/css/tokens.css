@@ -1,0 +1,46 @@
+/* Learn's tokens (plan 2026-11-29-critwire-learn-redesign, Visual direction "Tokens", §2.2). The family (--paper …
+   --mono) is site/docs.css's, value for value in each block: tokenErrors (scripts/build/learn/assets.ts) refuses a build
+   where they drift. Then Learn's own: sheet, on-moss, rust and the layout sizes. Light first; dark by media query
+   (web-modernize D5, no light-dark()); forced colors map every colour token to a system colour. */
+:root {
+  color-scheme: light dark;
+  --paper: #f6f8f3;
+  --ink: #1b2620;
+  --lichen: #55625a;
+  --moss: #1f6b45;
+  --fern: #e1ede4;
+  --rule: #cbd8ce;
+  --pollen: #f2d36b;
+  --on-pollen: #1b2620;
+  --sans: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* What you type into and what a run hands back. */
+  --sheet: #fdfefc;
+  /* Text on a moss fill (Run, Check, pressed Mark done). */
+  --on-moss: #ffffff;
+  /* A failed check or an error, always with words. */
+  --rust: #a3381f;
+  /* The ERDs are drawn for white (their style is out of scope), so they keep a white mat in both schemes. */
+  --mat: #ffffff;
+  --scrim: rgb(0 0 0 / .5);
+  --gutter: 1.25rem;
+  --measure: 44rem;
+  --column: 56rem;
+  --wide: 76rem;
+  --index: 12rem;
+  --radius: 6px;
+  --card-radius: 10px;
+  --target: 1.5rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #111813; --ink: #e3eae5; --lichen: #a3b0a8; --moss: #7fd1a3; --fern: #1b2821; --rule: #2e3d34; --pollen: #d9b84a; --sheet: #0c120e; --on-moss: #111813; --rust: #f29a85; }
+}
+@media (forced-colors: active) {
+  :root { --paper: Canvas; --ink: CanvasText; --lichen: CanvasText; --moss: LinkText; --fern: Canvas; --rule: CanvasText; --pollen: Highlight; --on-pollen: HighlightText; --sheet: Canvas; --on-moss: ButtonText; --rust: CanvasText; --mat: Canvas; --scrim: Canvas; }
+}
+@media (pointer: coarse) {
+  :root { --target: 2.75rem; }
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 1rem; }
+}

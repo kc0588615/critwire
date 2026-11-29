@@ -1,0 +1,32 @@
+/* Blocks: editors, exercises, lab and Power BI code, their recorded results, dialogs and figures. */
+.block { margin: 1.5rem 0; }
+.block-id, .module-id { font-family: var(--mono); font-size: .85em; color: var(--lichen); }
+.block-head { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0 0 .35rem; color: var(--lichen); font-size: .95rem; }
+.editor label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.editor textarea {
+  width: 100%; font: .95rem/1.45 var(--mono);
+  color: inherit; background: var(--sheet); border: 1px solid var(--lichen); border-radius: var(--radius); padding: .6rem;
+}
+.buttons { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0 1rem; }
+.buttons [data-dialog] { margin-left: auto; }
+pre.code, pre.recorded { overflow-x: auto; background: var(--fern); border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem; font-size: .9rem; line-height: 1.45; margin: 0 0 .5rem; }
+pre.recorded { background: transparent; border: 1px dashed var(--lichen); }
+.checked, .download, .runs-after { color: var(--lichen); font-size: .95rem; }
+.untested { font-size: .95rem; border-left: 4px solid var(--rule); padding-left: .75rem; }
+.plan-checks { margin: .25rem 0 .5rem; }
+.plan-example { font-size: .95rem; color: var(--lichen); margin: 0 0 .25rem; }
+.verdict:empty { display: none; }
+.verdict { font-weight: 600; border-left: 4px solid var(--moss); padding-left: .75rem; }
+.verdict[data-ok="false"] { border-left-color: var(--rust); }
+.exercise details { margin-top: .5rem; }
+table.inputs { border-collapse: collapse; font-size: .9rem; margin: .25rem 0 .5rem; }
+table.inputs caption { text-align: left; color: var(--lichen); }
+table.inputs th, table.inputs td { text-align: left; padding: .2rem .5rem; border-bottom: 1px solid var(--rule); }
+table.inputs code { font-size: .8rem; overflow-wrap: anywhere; }
+dialog { max-width: min(95vw, 70rem); border: 1px solid var(--lichen); border-radius: 8px; background: var(--paper); color: inherit; }
+dialog::backdrop { background: var(--scrim); }
+figure.erd { margin: 1rem 0; }
+figure.erd img, dialog img { max-width: 100%; height: auto; display: block; margin: .5rem 0; background: var(--mat); border-radius: var(--radius); padding: .5rem; }
+figure.erd figcaption { color: var(--lichen); font-size: .95rem; margin-top: .4rem; }
+figure.diagram { margin: 1rem 0; overflow-x: auto; }
+figure.diagram img { display: block; max-width: none; height: auto; border-radius: var(--radius); }

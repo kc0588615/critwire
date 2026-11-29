@@ -1,0 +1,10 @@
+/* The course pages: the map's and the track pages' module lists, progress. */
+.progress-note { color: var(--lichen); font-size: .95rem; }
+#clear-progress { margin-left: .25rem; }
+ol.modules { list-style: none; padding: 0; }
+ol.modules > li { border-top: 1px solid var(--rule); padding: .75rem 0 .25rem; }
+.track-hours { color: var(--lichen); font-size: .95rem; }
+.module-title { font-size: 1.1rem; margin: 0 0 .25rem; padding: 0; border: 0; }
+.planned { color: var(--lichen); font-size: .85rem; font-weight: 400; font-style: italic; }
+.done { color: var(--moss); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.done[hidden] { display: none; }

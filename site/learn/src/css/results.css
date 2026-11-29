@@ -1,0 +1,28 @@
+/* What a run hands back: the summary, the table, the count, the cards; and the schema pages' dictionary tables. */
+.result[aria-busy="true"] { opacity: .6; }
+.result-summary { color: var(--lichen); font-size: .95rem; }
+.result-error { font-family: var(--mono); font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; border-left: 4px solid var(--rust); padding-left: .75rem; }
+.table-wrap { overflow-x: auto; margin: 0 0 1rem; }
+.result table { border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.result th, .result td { text-align: left; vertical-align: top; padding: .25rem .5rem; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.result-count { font-size: 2.5rem; font-weight: 700; margin: .25rem 0; font-variant-numeric: tabular-nums; }
+.result-reason { font-size: .95rem; border-left: 4px solid var(--moss); padding-left: .75rem; }
+.result .empty, .result .more { color: var(--lichen); font-size: .95rem; }
+.tabs { display: flex; gap: .25rem; margin: .5rem 0 .75rem; }
+.tabs [role="tab"] { border-color: var(--lichen); color: inherit; }
+.tabs [role="tab"][aria-selected="true"] { border-color: var(--moss); background: var(--moss); color: var(--on-moss); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.card .photo { aspect-ratio: 4 / 3; border-radius: .75rem; overflow: hidden; background: var(--fern); }
+.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.no-photo { height: 100%; display: grid; place-items: center; color: var(--lichen); font-weight: 600; border: 2px dashed var(--rule); border-radius: .75rem; }
+.card .name { font-size: 1rem; margin: .6rem 0 0; }
+.card .sci { margin: 0; }
+.card .extra { margin: .15rem 0 0; font: .8rem/1.4 var(--mono); color: var(--lichen); overflow-wrap: anywhere; }
+.card .credit { margin: .35rem 0 0; font-size: .75rem; color: var(--lichen); overflow-wrap: anywhere; }
+.card .credit a { color: inherit; }
+section.dictionary h3 { font-size: 1.05rem; margin: 1.5rem 0 .35rem; }
+section.dictionary h3 a { font-size: .85rem; font-weight: 400; margin-left: .5rem; }
+section.dictionary table, table.tools-table { border-collapse: collapse; font-size: .9rem; }
+section.dictionary th, section.dictionary td, table.tools-table th, table.tools-table td { text-align: left; vertical-align: top; padding: .25rem .5rem; border-bottom: 1px solid var(--rule); }
+.relationships li, .table-list li { margin-bottom: .25rem; }
+.table-list { columns: 2 12rem; }

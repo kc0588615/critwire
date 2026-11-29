@@ -1,0 +1,9 @@
+/* A lesson's frame: crumbs, its head (badges, prereqs) and the links to the lessons around it. */
+.crumbs, .prereqs { color: var(--lichen); font-size: .95rem; }
+.badges { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: .25rem 0 1rem; }
+.badges li { font-size: .85rem; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .6rem; }
+.skill { margin-bottom: .4rem; }
+.questions { padding-left: 1.25rem; }
+.tools li, .questions li { margin-bottom: .3rem; }
+.prev-next { display: flex; justify-content: space-between; gap: 1rem; margin: 2rem 0 1rem; }
+.prev-next [rel="next"] { margin-left: auto; }

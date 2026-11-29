@@ -1,0 +1,51 @@
+/* Base: page, text, code, focus (what site/style.css held for Learn, on the tokens). Flat selectors, no global reset
+   beyond box-sizing, so a browser that lacks a newer feature still gets the page. */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.65 var(--sans);
+  /* Atkinson Hyperlegible Next's x-height (OS/2 sxHeight 496 / unitsPerEm 1000), as on the home: the fallback is
+     scaled to it while the web font loads (visually-stable-font-fallbacks). */
+  font-size-adjust: 0.496;
+}
+code, pre, textarea { font-size-adjust: none; }
+main { max-inline-size: var(--column); margin: 0 auto; padding: 1.5rem var(--gutter) 4rem; }
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .25rem; }
+h2 { font-size: 1.4rem; margin: 2.5rem 0 .75rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
+p, ul, dl, pre { margin: 0 0 1rem; }
+a { color: var(--moss); text-underline-offset: .18em; text-decoration-thickness: from-font; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+code { font: .9em/1.4 var(--mono); overflow-wrap: anywhere; }
+pre { background: var(--fern); border: 1px solid var(--rule); border-radius: var(--radius); padding: .75rem; overflow-x: auto; }
+pre code { overflow-wrap: normal; white-space: pre; }
+pre.wrap code { white-space: pre-wrap; overflow-wrap: anywhere; }
+:not(pre) > code { background: var(--fern); border-radius: 4px; padding: .05em .3em; }
+:where(a, button, summary, textarea, [tabindex="0"]):focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
+main h1[tabindex="-1"]:focus { outline: none; }
+dt { font-weight: 600; margin-top: .75rem; }
+dd { margin: .15rem 0 0 1rem; overflow-wrap: anywhere; }
+dt.group { margin-top: 1.5rem; }
+.lead { font-size: 1.15rem; color: var(--lichen); margin-bottom: 1.5rem; }
+nav ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.note { color: var(--lichen); font-size: .95rem; }
+details { border: 1px solid var(--rule); border-radius: var(--radius); padding: .5rem .75rem; }
+summary { cursor: pointer; font-weight: 600; }
+details ul { margin-top: .75rem; padding-left: 1.25rem; }
+details li { margin-bottom: .4rem; overflow-wrap: anywhere; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Buttons: one rule. Outlined on paper; the first of a row (Run, Check) and a pressed toggle are moss-filled. Disabled
+   is dashed as well as dimmed, so it never rests on colour alone. */
+button {
+  font: inherit; font-size: .9rem; line-height: 1.4; padding: .2rem .8rem; border-radius: var(--radius); cursor: pointer;
+  border: 1px solid var(--moss); background: var(--paper); color: var(--moss);
+}
+.buttons button { font-size: .95rem; padding: .3rem .9rem; }
+.buttons button:first-child, button[aria-pressed="true"] { background: var(--moss); color: var(--on-moss); }
+button:disabled { border-style: dashed; opacity: .55; cursor: not-allowed; }

@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>{{title}} · critwire Learn</title>
+<link rel="preload" href="{{fontUrl}}" as="font" type="font/woff2" crossorigin>
 <style>
-{{style}}</style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("{{fontUrl}}") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+</style>
 {{css}}
 {{js}}
 </head>
@@ -19,5 +22,8 @@
 <noscript><p class="notice">Learn's editors run SQL in your browser, which needs JavaScript. Every page reads without it.</p></noscript>
 {{main}}
 </main>
+<footer class="site">
+<p class="font-note">Set in Atkinson Hyperlegible Next, under the <a href="{{fontLicenseUrl}}">SIL Open Font License</a>.</p>
+</footer>
 </body>
 </html>

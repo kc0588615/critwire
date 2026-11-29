@@ -565,7 +565,7 @@ From `04e50d7`. `S=/srv/critter-ai/agent-state/orca/critwire-learn-redesign`, `B
 
 ### Shared layer
 
-- [ ] S1. **Tokens, font, stylesheet** (§2.1, §2.2; F3, F4). Tests first: §4.1 `tokenErrors` in `scripts/build/learn/assets.test.ts`. Code: `site/learn/src/css/{tokens,base,chrome,frame,blocks,results,course}.css`, imported in order by `site/learn/src/learn.css` (still the one CSS entry); today's `learn.css` and `site/style.css` rules move in, one button rule, no hard-coded colour. `tokenErrors` in `scripts/build/learn/assets.ts`, called from `readLearnInputs` (`site.ts`). `layout.html` drops `{{style}}` and gains the `color-scheme` meta, the font preload and the inline `@font-face`, `{{fontUrl}}`/`{{fontLicenseUrl}}` from `docs.ts`'s `FONT`/`FONT_LICENSE`, filled in `pages.ts` (which stops reading `site/style.css`); body `font-size-adjust: .496`. `site/style.css` and `html.ts`'s `styleSheet` stay for `/learn/data/` until S2. Specs: learn-walk, learn-map, learn-labs, learn-screens, learn-timing (setup median ≤ 4,350 ms with the preload).
+- [x] S1. **Tokens, font, stylesheet** (§2.1, §2.2; F3, F4). Tests first: §4.1 `tokenErrors` in `scripts/build/learn/assets.test.ts`. Code: `site/learn/src/css/{tokens,base,chrome,frame,blocks,results,course}.css`, imported in order by `site/learn/src/learn.css` (still the one CSS entry); today's `learn.css` and `site/style.css` rules move in, one button rule, no hard-coded colour. `tokenErrors` in `scripts/build/learn/assets.ts`, called from `readLearnInputs` (`site.ts`). `layout.html` drops `{{style}}` and gains the `color-scheme` meta, the font preload and the inline `@font-face`, `{{fontUrl}}`/`{{fontLicenseUrl}}` from `docs.ts`'s `FONT`/`FONT_LICENSE`, filled in `pages.ts` (which stops reading `site/style.css`); body `font-size-adjust: .496`. `site/style.css` and `html.ts`'s `styleSheet` stay for `/learn/data/` until S2. Specs: learn-walk, learn-map, learn-labs, learn-screens, learn-timing (setup median ≤ 4,350 ms with the preload).
 - [ ] S2. **Chrome; `/learn/data/` in the layout** (§2.1, §2.3; F1, F2, F6, F8, F11). Tests first: learn-ui History, and the Focus checks for the skip link, `main` without a ring, a swap to a hash, and the band's `aria-current` and description meta following a swap into and out of `/learn/data/`. Code:
   - `layout.html`: skip link; `header.site` (wordmark, `<nav aria-label="Learn">` list from `{{nav}}`, `#engine-status`, `#nav-status`); `{{meta}}`; `<main id="main" tabindex="-1">`; footer font line. `pages.ts` fills `{{nav}}` (`aria-current="page"` on the exact page) and `{{meta}}`. Status-line CSS (`body:has(main textarea)`, `body[data-engine]`).
   - `site/learn/src/nav.ts`: `shown`, same-page `popstate` without a swap, band nav and meta swapped, focus on the hash target else the h1, `LEARN_PAGE` admits `/learn/data/` itself, nothing below it.
@@ -708,6 +708,11 @@ Architecture (§2; quotes verbatim from modern-web-guidance):
 Revision (quotes verbatim from modern-web-guidance):
 - `stack-drill-down`: `nav.ts` keeps the path it shows itself instead of reading it from history, so a same-page `popstate` doesn't swap ("Tracked manually because history.state on a popstate event tells us the destination depth but not where we came from.").
 
+S1 (quotes verbatim from modern-web-guidance):
+- `dark-mode`: `color-scheme: light dark` on `:root` in `tokens.css`, plus the head's meta ("MANDATORY: Apply the `color-scheme` property to the `html` element or the `:root` pseudo-class.").
+- `color`: `tokens.css`'s forced-colors block maps every colour token, Learn's sheet, on-moss, rust, mat and scrim included ("Define system color fallbacks for color tokens using `@media (forced-colors: active)`."); disabled buttons dashed as well as dimmed.
+- `visually-stable-font-fallbacks`: body `font-size-adjust: 0.496`, none on code, pre and textarea ("The `font-size-adjust` property solves this by normalizing the size of the font based on a specific metric").
+
 ## Content changes
 
 ## Code review (Astra)
@@ -726,6 +731,7 @@ Revision (quotes verbatim from modern-web-guidance):
 - 2026-11-29 · Architect (revision): `copy.ts` and `toc.ts` port docs.js's `report()` and scrollspy rather than share them, because the home's files are out of Scope and `dist/index.html` stays byte-identical. Tokens get a drift guard (`tokenErrors`); these two don't. At Deliver, a handoff note proposes sharing them (and the tokens file) once a change may touch the home.
 - 2026-11-29 · Architect (revision): guide conflict. The `scrollspy` guide wants an `IntersectionObserver` fallback where `scroll-target-group` is missing; Learn keeps home D9's landing-line fallback, because the observer's band picks the wrong section in tall windows (tested on the home).
 - 2026-11-29 · Architect (revision): `docs.css:2`'s comment ("Learn, which keeps site/style.css") goes stale in S2 and stays: docs.css is inlined in `dist/index.html`, which stays byte-identical. The same handoff note names it.
+- 2026-11-29 · S1: the footer's font line (`{{fontLicenseUrl}}`, the home's wording) lands in S1 with the font, not S2, since S1 fills both font slots and `fillSlots` refuses an unused one; S2 keeps the rest of the footer work. Two tokens beyond the Visual direction, so no rule holds a colour: `--mat` (#fff in both schemes; ERDs are drawn for white, out of scope) and `--scrim` (the dialog backdrop).
 
 ## Log
 
@@ -738,6 +744,7 @@ Revision (quotes verbatim from modern-web-guidance):
 - 2026-11-29 02:26 UTC · Revision: 7 MUST-FIX resolved (same-page popstate no swap; build.ts cut to one line, PENDING Danby at gate design, in-Scope fallback; style.css removal S1→S2; refusal failure lists + unit tests first, page-wide `idErrors`; diagrams recoloured via sources + re-export, proven byte-stable, profile restore in Decisions), 7 SHOULD-CONSIDER taken; section 249 → 187 lines.
 - 2026-11-29 03:51 UTC · Gate 1 design: Danby approved (incl. build.ts line); Steps started.
 - 2026-11-29 04:01 UTC · Steps: 31 (S1–S8 = Architecture §6's pieces, S9 gate 2, Read/Apply/Prepare gate per track S10–S30, S31 Verification); approval groups + sha256 guard; Verification V1–V12 (budget command checked on the Baseline, exit 0; release dry run added).
+- 2026-11-29 04:17 UTC · S1: `css/{tokens,base,chrome,frame,blocks,results,course}.css` via `learn.css` (one button rule, no hard-coded colour), head color-scheme meta + font preload + `@font-face`, footer font line, `tokenErrors` (10 tests first, seen failing). typecheck ok; test 834/834; plain build ok, no stale lab; hash diff empty; learn-walk/map/labs/screens/timing 81/81 (setup median 3,564 ms ≤ 4,350); artifacts `$S/runs/s1`.
 
 ## Summary
 

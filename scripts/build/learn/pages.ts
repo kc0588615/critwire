@@ -1,11 +1,12 @@
-// Learn's HTML pages (plan D12): each page's main inside site/learn/layout.html, with site/style.css inlined and the
-// bundle's two URLs (assets.ts writeAssets): the map and the track pages (map-html.ts), the playground (with schema
+// Learn's HTML pages (plan D12): each page's main inside site/learn/layout.html, with the home's font (docs.ts FONT,
+// FONT_LICENSE: one file at one URL, cached across the home and Learn) and the bundle's two URLs (assets.ts writeAssets): the map and the track pages (map-html.ts), the playground (with schema
 // v2's tables listed), the three schema pages (schema-html.ts), the setup page and each built module (its fragment's
 // block slots filled by module-html.ts, a module inside its frame).
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import type { DownloadKind } from "../../learn/assemble.ts";
 import { SETUP_PAGE, type CoursePage, type Curriculum } from "../../learn/course.ts";
-import { esc, fillSlots, styleSheet } from "../html.ts";
+import { FONT, FONT_LICENSE } from "../docs.ts";
+import { esc, fillSlots } from "../html.ts";
 import type { BundleUrls } from "./assets.ts";
 import { DRAWN_ERDS, type ErdTexts } from "./erd.ts";
 import { mapMain, trackMain } from "./map-html.ts";
@@ -71,10 +72,11 @@ export function focusableScrollers(main: string): string {
 }
 
 /** A page: `main` (HTML) inside `layout`. Pure. */
-export function renderPage(layout: string, style: string, bundle: BundleUrls, page: Pick<LearnPage, "page" | "title" | "main">): string {
+export function renderPage(layout: string, bundle: BundleUrls, page: Pick<LearnPage, "page" | "title" | "main">): string {
   return fillSlots(layout, {
     title: esc(page.title),
-    style,
+    fontUrl: esc(`/${FONT}`),
+    fontLicenseUrl: esc(`/${FONT_LICENSE}`),
     css: `<link rel="stylesheet" href="${esc(bundle.css)}">`,
     js: `<script type="module" src="${esc(bundle.js)}"></script>`,
     page: esc(page.page),
@@ -94,10 +96,10 @@ export async function readTemplates(): Promise<Templates> {
 
 /** Writes each page under `out`/learn/<dir>index.html. */
 export async function writePages(out: URL, bundle: BundleUrls, pages: readonly LearnPage[]): Promise<void> {
-  const [layout, style] = await Promise.all([readFile(new URL("layout.html", learnDir), "utf8"), readFile(styleSheet, "utf8")]);
+  const layout = await readFile(new URL("layout.html", learnDir), "utf8");
   for (const p of pages) {
     const dir = new URL(`learn/${p.dir}`, out);
     await mkdir(dir, { recursive: true });
-    await writeFile(new URL("index.html", dir), renderPage(layout, style, bundle, p));
+    await writeFile(new URL("index.html", dir), renderPage(layout, bundle, p));
   }
 }

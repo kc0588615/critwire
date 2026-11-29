@@ -2,7 +2,8 @@
 // readLearnInputs reads the course (learn/course-files.ts
 // readCourse: the curriculum, the pages' slots, every block file's lint, recorded results without a block) and the ERD
 // sources (erd.ts readErds: each parses, schema.mmd keeps v1.mmd, markers, accTitle/accDescr, sources), the star's
-// blocks and Power BI inputs (star.ts starBlocks, inputErrors), the listing blocks (listing-blocks.ts), the engine pins (assets.ts assetErrors), and the
+// blocks and Power BI inputs (star.ts starBlocks, inputErrors), the listing blocks (listing-blocks.ts), the engine pins (assets.ts assetErrors),
+// the design tokens against the home's (assets.ts tokenErrors), and the
 // teaching diagrams the pages name (diagrams.ts readDiagrams: both variants, sources, <title>, offline, used). A ran
 // PostGIS block without its recorded result fails a plain build and only warns with --draft (D16's loop: learn:check
 // --update writes it). Throws naming every error. Writes nothing.
@@ -31,7 +32,8 @@ import type { StarManifest } from "../../learn/star-check.ts";
 import { LABS_REQUIREMENTS } from "../../venv.ts";
 import { DUCKDB_EXT, DUCKDB_WASM } from "../../../site/learn/src/assets.ts";
 import type { PowerBiInput } from "./module-html.ts";
-import { assetErrors, writeAssets } from "./assets.ts";
+import { TOKENS_CSS, assetErrors, tokenErrors, writeAssets } from "./assets.ts";
+import { docsStyle } from "../docs.ts";
 import { feedAttribution, type CreditContext } from "./credits.ts";
 import { learnPages, readTemplates, writePages } from "./pages.ts";
 import { DRAWN_ERDS, readErds, type ErdSvgs, type ErdTexts } from "./erd.ts";
@@ -63,7 +65,7 @@ export async function readLearnInputs({ draft }: { draft: boolean }): Promise<Le
   const listings = listingBlocks(pages);
   const diagrams = await readDiagrams(pages);
   if (draft) for (const m of missing) console.warn(`build --draft: ${m}`);
-  const all = [...errors, ...erds.errors, ...star.errors, ...listings.errors, ...inputErrors(pages), ...diagrams.errors, ...assetErrors(), ...(draft ? [] : missing)];
+  const all = [...errors, ...erds.errors, ...star.errors, ...listings.errors, ...inputErrors(pages), ...diagrams.errors, ...assetErrors(), ...tokenErrors(readFileSync(docsStyle, "utf8"), readFileSync(TOKENS_CSS, "utf8")), ...(draft ? [] : missing)];
   if (all.length) throw new Error(`site/learn: ${all.length} error(s):\n${all.join("\n")}`);
   return { curriculum: curriculum!, pages, erds: erds.texts, svgs: erds.svgs, star: star.blocks, listings: listings.blocks, diagrams };
 }
