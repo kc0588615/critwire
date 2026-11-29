@@ -496,7 +496,7 @@ Each track is three steps. The architecture names no track-specific polish (§5 
 - [x] S26 · Apply Power BI.
 - [x] S27 · Checkpoint 8 (`after power-bi`): group power-bi, pages `p3`; tour `8-power-bi`.
 - [x] S28 · Read Capstone (c1). A fix to `c1-feed-file` rewrites `checked/c1-feed.json` through `learn:check --update`, and the build checks the feed's credits.
-- [ ] S29 · Apply Capstone.
+- [x] S29 · Apply Capstone.
 - [ ] S30 · Checkpoint 9 (`after capstone`): group capstone, pages `c1`; tour `9-capstone`. This is the last tour: a shot moved after it is named under Decisions and in the Summary (C11).
 
 ### Verification step
@@ -1088,6 +1088,20 @@ Scripts and outputs (`read.mjs`, `results.json`, page text, HTML, full-page and 
 - P-29 · p4 Worked example · fact filters the dimension against p2's direction · table filter keeps the rows it points at.
 - P-30 · p4 Lab step 3 · "fixes" (s1's word, off path) · positions logged by GPS collars.
 - P-31 · p4 Exercise · tie order and 0-not-blank unstated · tiebreaks and 0 named.
+- C-1 · c1 Concept · static file, JSON Schema undefined · both defined where first used.
+- C-2 · c1 Concept · "origin" (web sense) undefined; why a local copy matters unsaid · origin defined; no request to critwire.com, works when it's down.
+- C-3 · c1 Concept (diagram `c1-pipeline`) · diagram still said "study" after Q40/Q70's dataset fix · "dataset" in both sources and `<desc>`; both SVGs re-exported.
+- C-5 · c1 Worked example · `to_jsonb(credit)` unexplained · `jsonb_build_object`, `to_jsonb`, `jsonb_agg` each explained.
+- C-6 · c1 Worked example · `->`, `->>`, `jsonb_array_elements` only named in d2 · new paragraph on each, d2 linked.
+- C-8 · c1 Worked example · result's sha256 read as the file's · says what it covers and where the file's own is.
+- C-9 · c1 The feed's fields · "deed" undefined · Creative Commons' plain-language summary.
+- C-10 · c1 Lab step 1 · `build_request` takes no region · add a `COUNTRY` predicate, with an example.
+- C-11 · c1 Lab step 1 · e2's `TEMP` table vanishes; where credits come from unsaid · load into lasting tables; GBIF dataset and organization calls named.
+- C-12 · c1 Lab step 2 · where to leave a dominant dataset out unsaid · filter it in `s4-cells`' `devils` and `c1-feed`'s `credit`.
+- C-13 · c1 Lab step 3 · `s4_neighbours` called a block; copy replaces `s4_cells`; 5000 also changes · view named, s4 linked, `edge_m = 5000` change spelled out.
+- C-14 · c1 Lab step 4 · "Keep meaning" contradicted step 2's note · keeps step 2's note.
+- C-15 · c1 Lab step 4 · psql `\pset`, `\o` unexplained · one sentence on each.
+- C-17 · c1 Dialects (Python) · recipe can't give the byte-identical file (trailing zeros, `Decimal`) · write each number's text, `format(d, "f")`.
 
 ## Guides used
 
@@ -1155,5 +1169,6 @@ Scripts and outputs (`read.mjs`, `results.json`, page text, HTML, full-page and 
 - 2026-11-29 19:17 UTC · S26: applied Power BI: 31 prose items (31 edits) in p1–p4 (S25's `fixes.py --apply`; files equal S25's simulated `after/`; Content changes); no block, no result moved; no native/introduced added, p4's 4 "range" kept. typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); port --check all ok; hash diff empty; learn-labs/walk/map/browser 90/90 (QA rows incl.); artifacts `$S/runs/s26`, logs `$S/s26/`; handoff: no done items. No guide consulted (prose). Expected moves at checkpoint 8: p3 shots (prose).
 - 2026-11-29 19:53 UTC · S27: checkpoint 8. Plain build ok; hash diff empty; e2e 229/229 (none skipped/flaky, learn-timing incl., `$S/runs/gate-8`); budget 30/30 ok (LCP ms baseline → now: map 96→100 / 76→84, f3 96→116 / 96→148, playground 76→84 / 72→76; CLS max 0.030); guard 15/15, no recorded shot moved (no `--update` since S18); gate record 60 shots, power-bi approval 4 p3 shots; guard-after 15/15 over the new approvals; handoff: no done items. Tour `plans/tours/learn/8-power-bi{,-answers}.md` (numbers spot-checked against `checked/p2-ex-check`, `p4-check`, p1/p3/p4 prose, star manifest). Logs `$S/s27/`.
 - 2026-11-29 20:12 UTC · S28: clarity read Capstone (architect, 1280 light on :4310): 17 items, 14 accepted (C-3 fixes the `c1-pipeline` diagram's stale "study"; C-10–C-13 close real Lab-step gaps; C-17 corrects Dialects' Python recipe, which can't give the byte-identical file), 3 dropped (C-7 for later → handoff H14; C-4, C-16 covered by prerequisites), 0 block, 0 design; no browser block, 3 PostGIS blocks rerun as critwire_lab equal `checked/` (5.1–7.9 s); simulate.py: 17 edits, 9 QA rows kept, 0 problems. Plain build ok (`$S/s28/build.log`); handoff: no done items.
+- 2026-11-29 20:38 UTC · S29: applied Capstone: 14 items (17 edits: 13 in c1, 4 in the two `c1-pipeline` sources for C-3, both SVGs re-exported with `export_svg.py --system-fonts`, diff = the two strings) via S28's `fixes.py --apply`; files equal S28's simulated `after/`; Content changes; no block, no result moved, `checked/c1-feed.json` untouched. typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); port --check all ok; hash diff empty; learn-labs/walk/map/browser 90/90 (QA rows incl.); artifacts `$S/runs/s29`, logs `$S/s29/`; handoff: no done items. No guide consulted (prose). Expected moves at checkpoint 9: c1 shots (prose, diagram; first recorded there).
 
 ## Summary

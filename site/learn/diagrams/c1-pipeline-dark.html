@@ -55,7 +55,7 @@
     <div class="diagram-container">
       <svg viewBox="0 0 800 632" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="c1-pipeline-dark-title c1-pipeline-dark-desc">
         <title id="c1-pipeline-dark-title">From a GBIF download to a game: each stage is a module you have done, and each keeps an honesty rule, so the feed says where people recorded the animal, not its range</title>
-        <desc id="c1-pipeline-dark-desc">A GBIF download (cited by its DOI) is extracted and loaded in one checked, re-runnable transaction (e1 to e4, credits from the loaded datasets); looked at before counting (s1: datasets, basis of record, years; a dominant study is named); gridded into equal-area hexagons with Gi* hot spots kept only after the false discovery rate and called recording hot spots (g6, s4, s5); and written as one feed by one SQL statement (c1), valid against its JSON Schema, CC BY 4.0, each weight a share of the records. Power BI's report (p1 to p4) and the game both read the feed: the report's title says records, never range; the game shows the credits and treats a missing cell as no record.</desc>
+        <desc id="c1-pipeline-dark-desc">A GBIF download (cited by its DOI) is extracted and loaded in one checked, re-runnable transaction (e1 to e4, credits from the loaded datasets); looked at before counting (s1: datasets, basis of record, years; a dominant dataset is named); gridded into equal-area hexagons with Gi* hot spots kept only after the false discovery rate and called recording hot spots (g6, s4, s5); and written as one feed by one SQL statement (c1), valid against its JSON Schema, CC BY 4.0, each weight a share of the records. Power BI's report (p1 to p4) and the game both read the feed: the report's title says records, never range; the game shows the credits and treats a missing cell as no record.</desc>
 <defs>
 <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="head" points="0 0, 8 3, 0 6"/></marker>
 <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="head-accent" points="0 0, 8 3, 0 6"/></marker>
@@ -82,7 +82,7 @@
 <text class="name" x="184" y="238" text-anchor="middle">Look before counting · s1</text>
 <text class="sub" x="184" y="254" text-anchor="middle">datasets · basis of record · years</text>
 <line class="rule-line dashed" x1="328" y1="242" x2="352" y2="242"/>
-<text class="rule-text" x="364" y="246">If one study (GPS collars) dominates, say so in meaning.</text>
+<text class="rule-text" x="364" y="246">If one dataset (GPS collars) dominates, say so in meaning.</text>
 <path class="arrow" d="M184 268 V296" marker-end="url(#arrow)"/>
 <rect class="mask" x="40" y="296" width="288" height="52" rx="6"/>
 <rect class="node" x="40" y="296" width="288" height="52" rx="6"/>
