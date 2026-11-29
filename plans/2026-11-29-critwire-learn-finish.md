@@ -484,7 +484,7 @@ Each track is three steps. The architecture names no track-specific polish (§5 
 - [x] S14 · Apply Database architecture.
 - [x] S15 · Checkpoint 4 (`after database-architecture`): group database-architecture, pages `d3`; tour `4-database-architecture`.
 - [x] S16 · Read GIS in SQL (g1–g7). g7's raster blocks say `-- needs: raster`. A g7 block over 20 s is restructured, never given a longer `statement_timeout`.
-- [ ] S17 · Apply GIS in SQL.
+- [x] S17 · Apply GIS in SQL.
 - [ ] S18 · Checkpoint 5 (`after gis-in-sql`): group gis-in-sql, pages `g3|g7`; tour `5-gis-in-sql`.
 - [ ] S19 · Read Spatial statistics (s1–s6). s1 holds a `COPY_LINE`. SQL and PySAL agree for Moran, Gi\*, LISA and zonal (`scripts/learn/agree.ts`), so a block fix changes its pair. `--module s5` is slow.
 - [ ] S20 · Apply Spatial statistics.
@@ -803,6 +803,42 @@ GIS in SQL has no browser block: all 47 blocks on g1–g7 are PostGIS (46 ran, w
 - D-25 · d6 Lab step 5 · Darwin Core undefined · defined inline.
 - D-26 · d6 Exercise · `||` never shown · defined with `'1990s'`.
 - D-27 · d6 Exercise · answer's shape unsaid · one row, four columns, named.
+- G-1 · g1 Concept · ellipsoid undefined · defined inline.
+- G-2 · g1 Concept · standard parallels undefined · defined: latitudes that keep lengths exact.
+- G-3 · g1 Concept, Worked example · `::` cast new; why `::numeric` · cast defined; `round(x, digits)` takes only numeric.
+- G-4 · g1 Concept · UTM undefined · defined inline.
+- G-5 · g1 How to look · WKT, PROJ undefined · both defined, g2 linked.
+- G-6 · g1 Worked example · centroid undefined · defined inline.
+- G-7 · g1 Lab step 2 · four lab tables never introduced · each table, admin-1, ecoregion, biome defined.
+- G-8 · g1 Exercise · `ST_YMin`/`ST_YMax` only in Check · named in the task.
+- G-9 · g2 Concept · OGC undefined · expanded.
+- G-10 · g2 Concept · base64 defined only later · defined at first use.
+- G-12 · g2 Concept → Lab step 3 · validity rule allowed Goiás's touching ring · "crosses or touches itself".
+- G-13 · g2 DE-9IM · interior/boundary/exterior undefined · defined for polygons and points.
+- G-14 · g2 Worked example · signed area undefined · defined inline.
+- G-15 · g2 Lab step 4 · "the spatial index" never introduced · names the lab file's geom indexes; links d3, g5.
+- G-16 · g3 Concept · ambiguous "its" (index on records) · names `occurrences.geom`'s index; links d3, g5.
+- G-17 · g3 Concept · 1:50m undefined · scale explained, 1:10m named.
+- G-18 · g3 Lab step 2 · `GROUP BY 1` by position · explained.
+- G-19 · g3 Lab step 3 · `string_agg` undefined · explained, `FR+GF` follows.
+- G-20 · g3 appendix · IUCN, shapefile, SIS id undefined · each defined; range-word count unchanged.
+- G-21 · g3 Check · `ROLLUP`/`GROUPING` unexplained · total row and its label explained.
+- G-22 · g3 Check · `MATERIALIZED`, inline undefined · both explained.
+- G-23 · g4 Lab step 1 · "partition" wrong term · "not overlapped (a coverage, g2)".
+- G-24 · g5 Exercise → Check · plan list named the answer's index, rejecting a right unnamed one · `-- plan: Index Scan using` (004, block file; result unchanged; commit `1feed52`).
+- G-25 · g6 Concept · why `ST_Contains`, not g3's `ST_Covers` · reason given; step 1's check named.
+- G-26 · g6 Worked example · set-returning `ST_HexagonGrid` in `FROM` · explained, LATERAL linked (f3).
+- G-27 · g6 Lab step 3 · `ST_Translate` never named · named and explained.
+- G-28 · g7 Concept · nodata, band undefined · both defined.
+- G-29 · g7 Concept · GDAL, driver, raster2pgsql undefined · each defined.
+- G-30 · g7 Concept, Lab step 3 · wrong: "100 m by 100 m on the equator" · cell height 99.4/99.8 m stated; "0.978 of a 100 m square".
+- G-31 · g7 Concept · per mille undefined · "share in thousandths".
+- G-32 · g7 Data · mosaic, resample undefined · both defined.
+- G-33 · g7 Data · `ST_MakeEnvelope` unexplained · argument order shown.
+- G-34 · g7 Worked example · `generate_series` unexplained · explained.
+- G-35 · g7 Lab step 4 · `DISTINCT ON` (d4, off path) · explained with this query's `ORDER BY`.
+- G-36 · g7 Lab step 4 · prose contradicted result (most records are on the majority) · reworded with 625/1,991, 344/1,225, 8+70.
+- G-37 · g7 Check · "same pattern, larger" read as contradiction · says which classes, which direction.
 
 ## Guides used
 
@@ -856,5 +892,6 @@ GIS in SQL has no browser block: all 47 blocks on g1–g7 are PostGIS (46 ran, w
 - 2026-11-29 12:58 UTC · S14: applied Database architecture: D-7 in its own commit (`43a8338`: d1-ex's 3 probes name their columns in 004 + block files, Check sentence; learn-browser d1-ex reordered table seen failing first; port --check all ok; learn:check --update moved nothing), then 26 prose items in d1–d6 (Content changes). typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); hash diff empty; learn-labs/walk/map/browser 90/90; artifacts `$S/runs/s14`, logs `$S/s14/`. No guide consulted (prose and a block). Expected moves at checkpoint 4: d3 shots get their baseline (prose); no shared or f3 shot should move.
 - 2026-11-29 14:03 UTC · S15: checkpoint 4. First pass: guard failed f3-1280-light (stale first-shot height from a mono font re-resolve; Decisions), fixed in learn-screens (throwaway capture first; typecheck ok), restarted at item 1. Plain build ok; hash diff empty; e2e 229/229 (none skipped/flaky, learn-timing incl., `$S/runs/gate-4`); budget 30/30 ok (LCP ms baseline → now: map 96→100 / 76→84, f3 96→116 / 96→104, playground 76→80 / 72→72; CLS max 0.030); guard 14/15 → f3-1280-light intended (spec fix), re-recorded; guard-after 15/15 (shared, foundations, new d3); gate record 60 shots, database-architecture approval 4 d3 shots; handoff: no done items. Tour `plans/tours/learn/4-database-architecture{,-answers}.md`. Logs `$S/s15/`.
 - 2026-11-29 14:27 UTC · S16: clarity read GIS in SQL (architect, 1280 light on :4310): 38 items, 35 accepted, 2 dropped (G-38 for later → handoff H14; G-11 covered by setup), 1 block (G-24, g5-ex's plan list names the answer's index; accepted, Decisions), 0 design; no browser blocks on g1–g7, 46 recorded PostGIS results read; g7 raster blocks all `-- needs: raster`, slowest 7.0 s (`g7-country`). Plain build ok (`$S/s16/build.log`); handoff: no done items.
+- 2026-11-29 15:08 UTC · S17: applied GIS in SQL: G-24 in its own commit (`1feed52`: g5-ex `-- plan: Index Scan using` in 004 + block file; probe as critwire_lab, Concept's unnamed index `occurrences_geom_idx1`, seen failing before, passing after, `s17/g5ex-probe.mts`; port --check all ok; learn:check --update: only g5-ex's key moved, result unchanged), then 35 prose items in g1–g4, g6, g7 (S16's `fixes.py` via `s17/apply.py`; Content changes). typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); port --check all ok; hash diff empty; learn-labs/walk/map/browser 90/90; artifacts `$S/runs/s17`, logs `$S/s17/`. No guide consulted (prose and a block). Expected moves at checkpoint 5: g3, g7 shots (prose).
 
 ## Summary
