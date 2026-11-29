@@ -175,8 +175,8 @@ Out:
 - [x] Baseline
 - [x] Visual direction (frontend-design, mocks in `<state>/mocks/dist/`)
 - [x] Architecture
-- [ ] Fable review
-- [ ] Astra review
+- [x] Fable review
+- [x] Astra review
 - [ ] Revision
 - [ ] Gate 1 `design` (Danby)
 - [ ] Steps (planner)
@@ -583,6 +583,19 @@ SHOULD-CONSIDER
 
 ## Review (Astra)
 
+VERDICT: APPROVE_WITH_CHANGES
+
+MUST-FIX:
+
+1. Preserve editor state during lesson-index navigation. Back or Forward between two sections currently replaces `<main>`, discarding edited SQL and displayed results. Handle same-page history changes without a page swap. Verify both edits and results survive. [nav.ts](/home/critter-ai/orca/workspaces/critwire/learn-redesign/site/learn/src/nav.ts:58)
+2. Move stylesheet removal from S1 to S2. The standalone `/learn/data/` renderer still imports `styleSheet` and reads `site/style.css`. Removing either in S1 breaks that step’s required plain build. [data.ts](/home/critter-ai/orca/workspaces/critwire/learn-redesign/scripts/build/learn/data.ts:129)
+3. Recolor the diagram HTML sources and regenerate both SVG variants. The proposed direct SVG edits violate the repository’s re-export rule. If the authoring palette also changes outside Git, document how to restore it on both machines. [AGENTS.md](/home/critter-ai/orca/workspaces/critwire/learn-redesign/AGENTS.md:67)
+
+SHOULD-CONSIDER:
+
+1. Give Schema controls an ordinary link fallback for browsers with JavaScript disabled and no native dialog-command support.
+2. Synchronize the page description on navigation into and out of `/learn/data/`. The proposed swap updates the title and header but can leave the previous page’s description in place.
+
 ## Steps
 
 ## Clarity reads
@@ -658,6 +671,7 @@ Architecture (§2; quotes verbatim from modern-web-guidance):
 - 2026-11-29 01:23 UTC · Baseline: typecheck ok, test 824/824, plain build ok, port check 552 equal, learn:check ok (nothing stale), e2e 185/185; 25 hashes, 52 screens, metrics recorded in `$B`.
 
 - 2026-11-29 00:51 UTC · Coordinator: plan written, Run run_73e34d4b631d, skill pack web installed, Baseline worker started.
+- 2026-11-29 02:14 UTC · Astra architecture review: APPROVE_WITH_CHANGES, 3 MUST-FIX (in-page nav wipes editors; style.css removal S1→S2; diagram recolor via HTML sources + re-export).
 
 ## Summary
 
