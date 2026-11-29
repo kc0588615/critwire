@@ -1,5 +1,5 @@
 // Exercise checks (site/learn/src/check.ts; plan D11, S12). CK1–CK9: A1's result compare (check.test.ts), ported as
-// written; CK10 (S29): nonfinite numbers equal only themselves. PB1–PB4: a probe (an `-- expect: error` block whose
+// written; CK10 (S29): nonfinite numbers equal only themselves; CK15 (S33): each result read by its own numeric metadata. PB1–PB4: a probe (an `-- expect: error` block whose
 // `-- after:` names the exercise) must fail on its last statement with its text. EX1–EX6: Checker against a fake
 // engine: pristine data only (Fable MF1, Astra MF1), the reference cached per generation, the learner's SQL and the
 // probes run isolated. Written before the code, seen failing first.
@@ -122,6 +122,17 @@ test("CK14 the hints still read the values: a sum in the wrong row or column ord
   assert.match(rows.hint, /another row order/);
   const cols = checkResult(num(["n", "k"], [["2", "a"], ["1", "b"]], [true, false]), num(["k", "n"], [["a", 2n], ["b", 1n]], [false, true]), false);
   assert.match(cols.hint, /another column order/);
+});
+
+// CK15 (S33, Astra code MF2): each result reads its columns by its own numeric metadata, so a learner's VARCHAR never
+// equals a reference's HUGEINT sum, though both reach the compare as the same text.
+test("CK15 VARCHAR '1844' never equals a HUGEINT sum handed over as DECIMAL text '1844', either side", () => {
+  const text = num(["n"], [["1844"]], [false]);
+  const sum = num(["n"], [["1844"]], [true]);
+  assert.equal(checkResult(text, sum, false).ok, false);
+  assert.equal(checkResult(sum, text, false).ok, false);
+  assert.equal(checkResult(sum, num(["n"], [[1844n]], [true]), false).ok, true);
+  assert.equal(checkResult(text, num(["n"], [["1844"]], [false]), false).ok, true);
 });
 
 const PROBE = { id: "d1-ex-same-url", expect: "PRIMARY KEY or UNIQUE constraint violation" };

@@ -2,8 +2,8 @@
 // the exercise's `-- after:` blocks, on an unchanged generation only (pristine data: a playground change refuses until
 // Reset), and compares them:
 // - result: the learner's rows against the reference's, by position (column names ignored), as a multiset unless the
-//   exercise is "in order"; a column both mark numeric compares by value (a sum's DECIMAL text equals a count's
-//   BigInt); hints name what differs;
+//   exercise is "in order"; each result reads its own numeric columns by value (a sum's DECIMAL text equals a count's
+//   BigInt), its VARCHAR as written, so text never equals a number; hints name what differs;
 // - then each probe (an `-- expect: error` block whose `-- after:` names the exercise) runs isolated after the
 //   learner's SQL, in the exercise's place, and must fail on its last statement with its text.
 // The compares are pure; Checker drives them on the engine. Tests: scripts/learn/exercise.test.ts.
@@ -103,29 +103,25 @@ function decimalValue(v: unknown): unknown {
   return /^-?\d+\.\d+$/.test(v) ? Number(v) : v;
 }
 
-/** `rows` with each column `cols` marks read by value; the rest, VARCHAR included, as written. */
-function byValue(rows: unknown[][], cols: readonly boolean[]): unknown[][] {
-  if (!cols.some(Boolean)) return rows;
-  return rows.map((r) => r.map((v, i) => (cols[i] ? decimalValue(v) : v)));
+/** `r`'s rows with each column its own schema marks numeric read by value (a sum, HUGEINT handed over as DECIMAL text,
+ * becomes the count-like BigInt); the rest, VARCHAR included, as written, so text never equals a number. */
+function byValue(r: Result): unknown[][] {
+  const cols = r.numeric ?? [];
+  if (!cols.some(Boolean)) return r.rows;
+  return r.rows.map((row) => row.map((v, i) => (cols[i] ? decimalValue(v) : v)));
 }
 
-/** The columns both results mark numeric: there a sum (HUGEINT, handed over as DECIMAL text) equals a count (BigInt)
- * of the same number. */
-const bothNumeric = (a: Result, b: Result) => (a.numeric ?? []).map((n, i) => n && b.numeric?.[i] === true);
-
 export function checkResult(learner: Result, reference: Result, ordered: boolean): Verdict {
-  const both = bothNumeric(learner, reference);
-  const want = byValue(reference.rows, both);
-  const got = byValue(learner.rows, both);
+  const want = byValue(reference);
+  const got = byValue(learner);
   const wantCols = reference.columns.length || (want[0]?.length ?? 0);
   if (learner.columns.length !== wantCols)
     return { ok: false, hint: `Your result has ${plural(learner.columns.length, "column")}; the answer has ${wantCols}.` };
   if (got.length !== want.length) return { ok: false, hint: `Your result has ${plural(got.length, "row")}; the answer has ${want.length}.` };
   if (ordered ? got.every((r, i) => rowEq(r, want[i]!)) : sameMultiset(got, want)) return { ok: true, hint: "Correct." };
   if (ordered && sameMultiset(got, want)) return { ok: false, hint: "The right rows, but in another row order: check your ORDER BY." };
-  // Columns in another order: a column is numeric by its own result's schema, as positions no longer line up.
-  const own = (r: Result) => sortedCells(byValue(r.rows, r.numeric ?? []));
-  if (sameMultiset(own(learner), own(reference)))
+  // Columns in another order: the cells of each row, sorted, as positions no longer line up.
+  if (sameMultiset(sortedCells(got), sortedCells(want)))
     return { ok: false, hint: "The right values, but in another column order: list the columns in the order the question asks." };
   return { ok: false, hint: "Some rows differ from the answer." };
 }
