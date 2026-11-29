@@ -1,7 +1,7 @@
 ---
 status: active
 mode: orca-mission
-run: TBD
+run: run_73e34d4b631d
 release: deploy
 brief: /srv/critter-ai/agent-state/missions/briefs/2026-11-28-critwire-learn-redesign.md
 state: /srv/critter-ai/agent-state/orca/critwire-learn-redesign/
@@ -234,3 +234,4 @@ Out:
 ## Summary
 
 ## Release
+- 2026-11-29 00:51 UTC · Coordinator: plan written, Run run_73e34d4b631d, skill pack web installed, Baseline worker started.
