@@ -13,7 +13,7 @@ import { esc, fillSlots } from "../html.ts";
 import type { BundleUrls } from "./assets.ts";
 import type { LabManifest } from "./data.ts";
 import { DRAWN_ERDS, type ErdTexts } from "./erd.ts";
-import { examples, framed, splitHead, type Crumb } from "./frame-html.ts";
+import { examples, framed, LEARN_CRUMB, splitHead } from "./frame-html.ts";
 import { mapMain, trackMain } from "./map-html.ts";
 import { moduleFrame, moduleUrl, renderFragment, type PageContext } from "./module-html.ts";
 import { labMain, labPageTemplate, type LabPageInput } from "./page.ts";
@@ -110,7 +110,6 @@ export function idErrors(html: string): string[] {
   return errors;
 }
 
-const LEARN_CRUMB: Crumb = { href: "/learn/", text: "Learn" };
 const SETUP_TITLE = "Set up your tools";
 
 const DATA_DESCRIPTION = "The open data files every critwire Learn lab reads: a GBIF occurrence sample, map shapes, habitat summaries and a PostGIS loader, with their sources and licenses.";

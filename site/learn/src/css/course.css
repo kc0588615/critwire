@@ -1,10 +1,87 @@
-/* The course pages: the map's and the track pages' module lists, progress. */
+/* The course pages (Visual direction, Layout): the map (masthead, intro, track trays of module tags), the track pages
+   (the same tags, one per row, with skills and questions), progress, the playground's tables rail, and a lab's
+   numbered steps. The tags themselves are base.css's specimen tag. */
+
+/* The map: wider than a lesson's column, so a tray holds three tags a row at 1280. */
+body[data-page="map"] main { max-inline-size: 66rem; }
+
+/* Its masthead: the home's map-sized title, the lead, and Learn's own hanging tag (a globe and record dots), drawn
+   inline so it follows the scheme. */
+.masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 2rem; align-items: center; padding-block: .5rem 1.5rem; }
+.masthead h1 { grid-area: 1 / 1; align-self: end; margin: 0; font-size: clamp(2.75rem, 1.5rem + 5vw, 5rem); font-weight: 800; line-height: 1; letter-spacing: -.035em; }
+.masthead .lead { grid-area: 2 / 1; align-self: start; max-inline-size: 36ch; margin: .85rem 0 0; font-size: clamp(1.1rem, 1rem + .6vw, 1.35rem); line-height: 1.45; }
+.tag-art { grid-area: 1 / 2 / 3; inline-size: clamp(4.5rem, 3rem + 8vw, 9rem); block-size: auto; color: var(--moss); }
+.tag-art .ink { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.tag-art .card { fill: var(--fern); }
+.tag-art .thin { stroke-width: 1.3; }
+.tag-art .spot { fill: currentColor; }
+
+/* The intro beside the course links; the links drop under the text whenever both don't fit, at any text size. */
+.intro { display: flex; flex-wrap: wrap; gap: 0 3rem; }
+.intro > div { flex: 1 1 26rem; min-inline-size: 0; max-inline-size: var(--measure); }
+.intro > nav { flex: 1 1 14rem; min-inline-size: 0; }
+/* The four tools as moss-ruled notes. */
+.tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem 1.5rem; margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.tools li { margin: 0; padding-inline-start: .85rem; border-inline-start: 3px solid var(--moss); }
+.course-links { display: grid; gap: .3rem; margin: 0 0 1rem; padding-inline-start: 1.25rem; list-style: disc; }
+.course-links li::marker { color: var(--lichen); }
 .progress-note { color: var(--lichen); font-size: .95rem; }
 #clear-progress { margin-left: .25rem; }
-ol.modules { list-style: none; padding: 0; }
-ol.modules > li { border-top: 1px solid var(--rule); padding: .75rem 0 .25rem; }
-.track-hours { color: var(--lichen); font-size: .95rem; }
-.module-title { font-size: 1.1rem; margin: 0 0 .25rem; padding: 0; border: 0; }
+
+/* A track on the map: a fern tray of its module tags, in course order. */
+section.track { margin-block-start: 2.5rem; padding: clamp(.75rem, 3vw, 1.25rem); background: var(--fern); border: 1px solid var(--rule); border-radius: var(--card-radius); }
+section.track h2 { margin: 0; padding: 0; border: 0; font-size: clamp(1.35rem, 1.2rem + .6vw, 1.65rem); }
+section.track h2 a { color: var(--ink); text-decoration-color: var(--moss); }
+.track-hours { margin: .15rem 0 0; color: var(--lichen); font-size: .95rem; }
+
+/* Module tags: each entry is a tag on the tray (its hole shows the tray). A done module's tag is paper. */
+ol.modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: .9rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+ol.modules > li { padding: .8rem 1rem .85rem 2rem; --notch: .9rem; --hole: .26rem; --hole-x: 1.15rem; --behind: var(--fern); }
+ol.modules > li:has(.done:not([hidden])) { --fill: var(--paper); }
+.module-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .6rem; margin: 0 0 .5rem; padding: 0; border: 0; font-size: 1.1rem; line-height: 1.3; }
+ol.modules .module-id { color: var(--ink); font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; }
+ol.modules .module-title a { font-weight: 700; }
 .planned { color: var(--lichen); font-size: .85rem; font-weight: 400; font-style: italic; }
-.done { color: var(--moss); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.done { margin-inline-start: auto; color: var(--moss); font-size: .85rem; font-weight: 700; white-space: nowrap; }
 .done[hidden] { display: none; }
+ol.modules .badges { margin: 0 0 .4rem; }
+ol.modules .badges li:not(.hours) { background: var(--paper); }
+ol.modules .prereqs { margin: 0; font-size: .875rem; }
+
+/* A track page: its tray holds the same tags, one per row, each with its skills and questions. */
+ol.modules.wide { grid-template-columns: minmax(0, 1fr); margin-block-start: 1.5rem; padding: clamp(.75rem, 3vw, 1.25rem); background: var(--fern); border: 1px solid var(--rule); border-radius: var(--card-radius); }
+ol.modules.wide .skill { margin: .5rem 0 .4rem; }
+ol.modules.wide .questions { margin: 0; padding-inline-start: 1.25rem; }
+ol.modules.wide .questions li { margin-block-end: .3rem; }
+
+/* A lab's steps: a real sequence, each number in a moss ring. */
+ol.steps { counter-reset: step; margin: 0 0 1rem; padding: 0; list-style: none; }
+ol.steps > li { counter-increment: step; position: relative; padding-inline-start: 2.75rem; margin-block-end: 1.5rem; }
+ol.steps > li::before {
+  content: counter(step); position: absolute; inset-inline-start: 0; inset-block-start: 0;
+  display: grid; place-items: center; inline-size: 1.9rem; block-size: 1.9rem;
+  border: 2px solid var(--moss); border-radius: 50%; color: var(--moss); font-weight: 800; font-size: .95rem; line-height: 1;
+}
+
+/* The playground: the tables rail where a lesson's index sits, the bench across the column. Under 64rem: title, the
+   tables as wrapping chips, then the editor. Table names are what you type, so they're set as code, without an
+   underline that would hide their underscores. */
+.tables-rail h2 { margin: 1.5rem 0 .5rem; padding: 0; border: 0; color: var(--lichen); font-size: 1rem; }
+.tables-rail ul { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.tables-rail li { display: flex; flex-wrap: wrap; align-items: center; column-gap: .35rem; margin: 0; }
+.tables-rail ul a { display: inline-flex; align-items: center; min-block-size: var(--target); padding: 0 .7rem; background: var(--fern); border-radius: 999px; font: .88rem var(--mono); text-decoration: none; }
+.tables-rail ul a:hover { text-decoration: underline; }
+.tables-rail .view { color: var(--lichen); font-size: .8rem; }
+.tables-rail .note { margin-block: .75rem 0; font-size: .875rem; }
+#playground textarea { min-block-size: 9lh; }
+@media (min-width: 64rem) {
+  main:has(> .playground) { max-inline-size: var(--wide); }
+  .playground { display: grid; grid-template-columns: var(--index) minmax(0, var(--column)); grid-template-rows: auto auto auto 1fr; column-gap: 3rem; }
+  .playground > * { grid-column: 2; }
+  /* Its last row takes any height the rail needs beyond the title, lead and editor, so they keep their spacing. */
+  .playground > .tables-rail { grid-column: 1; grid-row: 1 / span 4; position: sticky; inset-block-start: 1.5rem; align-self: start; }
+  .tables-rail h2 { margin-block-start: .25rem; }
+  .tables-rail ul { flex-direction: column; gap: .15rem; border-inline-start: 2px solid var(--rule); }
+  .tables-rail ul a { min-block-size: 2rem; padding-inline: .8rem; background: none; border-radius: 0 var(--radius) var(--radius) 0; }
+  .tables-rail ul a:hover { background: var(--fern); }
+}

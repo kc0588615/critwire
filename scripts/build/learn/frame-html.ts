@@ -1,6 +1,6 @@
 // A Learn page's frame (plan 2026-11-29-critwire-learn-redesign §2.5): the crumbs, the page's head, an index of its
 // sections and its body, for the modules (module-html.ts moduleFrame), setup, the schema pages and /learn/data/
-// (pages.ts). The map, the track pages and the playground have none: lists, or one task. Pure. Tests: frame-html.test.ts.
+// (pages.ts). The map, the track pages and the playground have none: lists, or one task (a track page has the crumbs). Pure. Tests: frame-html.test.ts.
 // - Crumbs: <nav aria-label="Breadcrumbs"> holding an ol; the last item is the page itself, a link with
 //   aria-current="page"; the separators are CSS (breadcrumbs guide).
 // - The index: every <h2> outside a <dialog>, in order, by its target (sectionIndex); only with 3 or more, since a
@@ -67,7 +67,11 @@ export function sectionIndex(body: string, file: string): { body: string; entrie
   return { body: out, entries };
 }
 
-const crumbsHtml = (crumbs: readonly Crumb[]) =>
+/** Every page's first crumb: the course map. */
+export const LEARN_CRUMB: Crumb = { href: "/learn/", text: "Learn" };
+
+/** The crumbs: a nav of an ol, the last item the page itself. Framed pages and the track pages (map-html.ts). */
+export const crumbsHtml = (crumbs: readonly Crumb[]) =>
   `<nav class="crumbs" aria-label="Breadcrumbs"><ol>${crumbs.map((c, i) =>
     `<li><a href="${esc(c.href)}"${i === crumbs.length - 1 ? ' aria-current="page"' : ""}>${esc(c.text)}</a></li>`).join("")}</ol></nav>`;
 

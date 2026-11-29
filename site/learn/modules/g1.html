@@ -18,7 +18,7 @@
 <p>The ellipsoid and Albers agree to within 0.1 % for every state: Tasmania is 67,697 km² as geography and 67,696 km² in Albers. Web Mercator draws it 1.81 times too large, 122,485 km². The stretch grows southward, from 1.13 for the Northern Territory to Tasmania's 1.81, and matches 1 ÷ cos² of the centroid's latitude to within 0.01. (<code>ST_Centroid</code> on SRID 4326 works in degrees, close enough to pick a latitude.)</p>
 
 <h2>Lab</h2>
-<ol>
+<ol class="steps">
 <li><p>What the three SRIDs say. <code>spatial_ref_sys</code> holds about 8,500 systems; these are the course's:</p>
 {{block:g1-srid}}
 <p>The columns are read out of <code>proj4text</code>, PROJ's short form of each definition. 4326 is <code>longlat</code> on the WGS 84 datum, with no <code>units</code> because they are degrees. 3577 is <code>aea</code>, Albers equal-area, on GRS80 (GDA94's ellipsoid, within a millimetre of WGS 84's), in metres. 3857 is <code>merc</code>, Mercator, on no ellipsoid but a sphere of radius 6,378,137 m, WGS 84's equatorial radius, in metres. The whole definition, <code>SELECT proj4text FROM spatial_ref_sys WHERE srid = 3577</code>, also gives Albers' standard parallels (<code>+lat_1=-18 +lat_2=-36</code>) and its centre meridian (<code>+lon_0=132</code>), and <code>+towgs84=0,0,0,0,0,0,0</code>, which treats GDA94 and WGS 84 as one datum: they are about 1.8 m apart today, as Australia's plate moves, nothing at these scales.</p></li>

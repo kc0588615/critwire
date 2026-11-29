@@ -18,7 +18,7 @@
 
 <h2>Lab</h2>
 <p>Each block runs in a transaction that is rolled back, as in d3: in <code>psql</code>, type <code>BEGIN;</code> before a block and <code>ROLLBACK;</code> after it. Each plan lab lists what its plan must show; the plan printed under it is an example, from the versions named above the first block.</p>
-<ol>
+<ol class="steps">
 <li><p>Statistics first, as in d3: <code>ANALYZE</code> reading every row, so the planner's estimates, and the plans below, are the same on your server:</p>
 {{block:g5-analyze}}</li>
 <li><p>The worked example's plan, without the names and distances. The plan must show the top node returning 5 rows, an index scan on <code>occurrences_geom_idx</code>, and its <code>Order By</code>:</p>

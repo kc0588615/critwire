@@ -254,11 +254,13 @@ export function renderFragment(html: string, ctx: PageContext): string {
 /** A module's URL: /learn/<track>/<slug>/. */
 export const moduleUrl = (m: Pick<Module, "track" | "slug">) => `/learn/${m.track}/${m.slug}/`;
 
+/** A Previous or Next card (§2.6): the direction, then the title and the module's tag. The spaces between the parts
+ *  keep them apart in the link's name ("Previous Joins f3"), since the card lays them out as blocks. */
 const moduleLink = (m: Module, rel: "prev" | "next") =>
-  `<a rel="${rel}" href="${moduleUrl(m)}">${rel === "prev" ? "Previous" : "Next"}: ${esc(m.title)} (${m.id})</a>`;
+  `<a rel="${rel}" href="${moduleUrl(m)}"><span class="dir">${rel === "prev" ? "Previous" : "Next"}</span> <span><span class="title">${esc(m.title)}</span> <span class="tag">${m.id}</span></span></a>`;
 
-/** A module's tool and hours badges. */
-export const badges = (m: Module) => `<ul class="badges">${m.tools.map((t) => `<li>${TOOL_NAMES[t]}</li>`).join("")}<li>${hoursText(m.hours)}</li></ul>`;
+/** A module's tool badges, then its hours as plain text. */
+export const badges = (m: Module) => `<ul class="badges">${m.tools.map((t) => `<li>${TOOL_NAMES[t]}</li>`).join("")}<li class="hours">${hoursText(m.hours)}</li></ul>`;
 
 /** "Prerequisites: <title> (<id>), …", built ones linked, planned ones "in preparation"; "" without any. */
 export function prerequisites(m: Module, curriculum: Curriculum): string {

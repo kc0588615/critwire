@@ -2,7 +2,7 @@
    engine, then Copy and Schema at the end), then its body: the editor or code, its buttons, what came back. Also the
    prose samples' strip, the dialogs, figures, and what shows without JavaScript. */
 .block { margin: 1.25rem 0 1.5rem; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--card-radius); }
-.block-id, .module-id { font-family: var(--mono); font-size: .85em; color: var(--lichen); overflow-wrap: anywhere; }
+.block-id { font-family: var(--mono); font-size: .85em; color: var(--lichen); overflow-wrap: anywhere; }
 /* Unhiding Copy moves nothing (§2.4): a head button is exactly --target tall, the strip at least that plus its
    padding and rule, and a hidden Copy keeps its box (below), so the strip wraps the same with it or without. */
 .block-head {
@@ -18,7 +18,6 @@
 .block-body { padding: .75rem .9rem .9rem; }
 .block-body > :last-child { margin-block-end: 0; }
 .block > .runs-after { margin: 0; padding: .45rem .9rem 0; }
-#playground > label { display: block; margin-block-end: .35rem; font-weight: 700; }
 .block textarea, #playground textarea {
   display: block; inline-size: 100%; min-block-size: 5lh; padding: .6rem .75rem;
   background: var(--sheet); color: var(--ink); border: 1px solid var(--lichen); border-radius: var(--radius);

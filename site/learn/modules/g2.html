@@ -25,7 +25,7 @@
 <p>GEOS stops at the crossing, (1 1), and says the input may be invalid. The same call on <code>ST_MakeValid</code> of the bow-tie returns the left triangle. So repair before overlaying, and measure before trusting an area.</p>
 
 <h2>Lab</h2>
-<ol>
+<ol class="steps">
 <li><p>One point in WKT, in WKB written as hex, and in EWKT, then read back from its WKB:</p>
 {{block:g2-wkb}}
 <p>The WKB is 21 bytes, 42 hex digits: <code>01</code>, little-endian byte order (least significant byte first, as on most computers); <code>01000000</code>, type 1, a point; then two 8-byte numbers, 147.33 and −42.88. EWKT adds <code>SRID=4326;</code>, and the round trip gives back an equal point.</p></li>

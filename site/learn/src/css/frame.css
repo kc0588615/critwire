@@ -1,5 +1,5 @@
 /* A page's frame (scripts/build/learn/frame-html.ts): crumbs, its head (badges, prereqs, lead), the section index and
-   the body; then a lesson's end (Mark done, Previous and Next). Track pages still carry p.crumbs. */
+   the body; then a lesson's end (Mark done, Previous and Next). Track pages carry the same crumbs, without the frame. */
 .crumbs, .prereqs { color: var(--lichen); font-size: .95rem; }
 /* Breadcrumbs: a path, its separators drawn here and kept out of the accessibility tree (breadcrumbs guide); the page
    itself in ink and weight, not colour alone. */
@@ -10,13 +10,22 @@ nav.crumbs a[aria-current="page"]:hover { text-decoration: underline; }
 .lesson-head { padding-block-end: .25rem; }
 .lesson-body { min-inline-size: 0; }
 .schemas { color: var(--lichen); font-size: .95rem; }
-.badges { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: .25rem 0 1rem; }
-.badges li { font-size: .85rem; border: 1px solid var(--rule); border-radius: 999px; padding: .1rem .6rem; }
+/* Tools as pill chips, then the hours as plain text: never a middle dot between them. */
+.badges { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .25rem 0 1rem; padding: 0; list-style: none; font-size: .875rem; }
+.badges li { min-inline-size: 0; overflow-wrap: anywhere; padding: .1rem .6rem; background: var(--fern); border: 1px solid var(--rule); border-radius: 999px; }
+.badges li.hours { padding-inline: .2rem; background: none; border: 0; color: var(--lichen); }
 .skill { margin-bottom: .4rem; }
 .questions { padding-left: 1.25rem; }
 .tools li, .questions li { margin-bottom: .3rem; }
-.prev-next { display: flex; justify-content: space-between; gap: 1rem; margin: 2rem 0 1rem; }
-.prev-next [rel="next"] { margin-left: auto; }
+/* Previous and Next: two lichen-edged cards (≥ 3:1 on paper), each the direction, then the title and its tag. */
+nav.prev-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .9rem; margin: 2rem 0 1rem; }
+nav.prev-next a { display: grid; gap: .1rem; padding: .8rem 1rem; color: var(--ink); text-decoration: none; background: var(--paper); border: 1px solid var(--lichen); border-radius: var(--card-radius); }
+nav.prev-next a:hover { background: var(--fern); }
+nav.prev-next a[rel="next"] { text-align: end; }
+nav.prev-next .dir { color: var(--lichen); font-size: .875rem; }
+nav.prev-next .title { color: var(--moss); font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
+nav.prev-next a:hover .title { text-decoration-thickness: 2px; }
+nav.prev-next .tag { margin-inline-start: .35em; font-size: .85rem; }
 
 /* The section index (docs.css's nav.toc): a sticky chip row under 64rem, a sticky rail beside the column above it.
    An anchor lands below the chip row (state-aware-sticky-headers: scroll-padding-top ≥ the row's height). */

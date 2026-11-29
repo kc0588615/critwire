@@ -18,7 +18,7 @@
 <p>Seven ecoregions reach into Costa Rica, led by the Isthmian-Atlantic moist forests (17,288 km², 33.7 %). Five are moist or dry broadleaf forest; the other two are mangroves along the coasts, Southern Mesoamerican Pacific (637 km²) and Mesoamerican Gulf-Caribbean (198 km²). <code>ST_Intersects</code> in the <code>ON</code> clause picks the ecoregions, with the index; <code>ST_Intersection</code> in the <code>SELECT</code> cuts only those seven. The shares add up to 97.3 %, not 100: the Lab asks why.</p>
 
 <h2>Lab</h2>
-<ol>
+<ol class="steps">
 <li><p>Do the pieces add up to the country? The outline's area, the pieces' sum, and the part of the outline that no ecoregion covers (the outline less the union of the ecoregions):</p>
 {{block:g4-gap}}
 <p>The pieces add up to 49,908 km² of the outline's 51,303, and 2,070 km² lie in no ecoregion. Had the pieces been a partition, the two would add up to the outline exactly; they add up to 51,978, about 675 km² too many. So the pieces both leave gaps and overlap. About half of the gap lies within 5 km of the sea, where the ecoregions stop short of the outline's coast; the rest is slivers inland, where two neighbouring ecoregions both pulled back from their shared border.</p></li>

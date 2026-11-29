@@ -22,7 +22,7 @@
 <p>CSV mode keeps all three records as sent. Text format changes all three, and says nothing: the backslash in <code>Cradle Mountain\Dove Lake track</code> disappears, <code>Pafuri\north bank</code> gains a line break, the empty <code>recordedBy</code> becomes an empty string instead of NULL, and the recorder <code>\N</code> becomes NULL.</p>
 
 <h2>Lab</h2>
-<ol>
+<ol class="steps">
 <li><p>Files that break <code>COPY</code>. Staging takes any value, but not any file: each of three copies of the file has one record damaged in a way a real delivery can be, and each <code>COPY</code> runs in a savepoint (a point inside the transaction that a failure rolls back to), so the next one can try.</p>
 {{block:e2-copy-fails}}
 <p>Each error names the problem and the line: the header is line 1, so line 4 is the tapir's record, whose locality now holds a tab and so one field too many. <code>22P04</code> is "bad copy file format"; <code>22021</code> is "character not in repertoire", a byte sequence that isn't a character in the connection's encoding (UTF-8 here). The line before each damaged one was fine, yet the staging table is empty after all three: a <code>COPY</code> is one statement, and a statement keeps all its rows or none. The fix belongs at the source, or in a step that repairs the bytes before <code>COPY</code> and records what it changed; <code>COPY</code> has no option that skips a malformed line.</p></li>

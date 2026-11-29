@@ -25,7 +25,7 @@
 <p>Only the point on the edge tells the predicates apart: <code>ST_Contains</code> leaves it out, <code>ST_Covers</code> and <code>ST_Intersects</code> keep it. Had a second square shared that edge, <code>ST_Covers</code> would put the point in both squares and <code>ST_Contains</code> in neither.</p>
 
 <h2>Lab</h2>
-<ol>
+<ol class="steps">
 <li><p>Does the choice matter for the sample? Every record–outline pair that shares a point, counted under each predicate:</p>
 {{block:g3-edges}}
 <p>The three counts are equal: no record lies exactly on an outline's edge, so here the predicates give the same join. They part where points and lines share a grid, such as records rounded to 0.1° against outlines drawn along whole degrees. <code>ST_Covers</code> is the usual choice for points in polygons: it loses no point, and a point on a shared edge shows up twice, where a count can catch it. The rest of this module uses it. The 40,329 pairs are more than the 39,396 records that fall in some outline; step 4 finds the extra 933.</p></li>

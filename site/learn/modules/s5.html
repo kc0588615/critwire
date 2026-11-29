@@ -20,7 +20,7 @@
 <p>99 cells are hot at p ≤ 0.05 and 39 survive the false discovery rate; the highest z is 10.63. There is no cold spot at all, and the lowest z is only −1.29: 787 of the 1,094 cells hold no record (s4's exercise), so an empty neighbourhood is the typical one and can't stand out below the mean.</p>
 
 <h2>Lab</h2>
-<ol>
+<ol class="steps">
 <li><p>The same Gi* in PySAL: <code>G_Local</code> with <code>star=True</code> and binary weights (<code>transform="B"</code>), from the same cells and the same band. esda's own <code>p_norm</code> is one-sided, so the block computes the two-sided p-value from <code>Zs</code>; esda's <code>fdr</code> returns the p-value cut:</p>
 {{block:s5-gistar-pysal}}
 <p>The line equals the SQL's, digit for digit: the course's test compares the two every time the labs run.</p></li>

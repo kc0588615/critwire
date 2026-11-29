@@ -1,5 +1,18 @@
+<div class="masthead">
 <h1>critwire Learn</h1>
+<svg class="tag-art" viewBox="0 0 120 170" aria-hidden="true" focusable="false">
+<path class="ink" d="M60 4c12 9 5 23 0 30"/>
+<path class="card ink" d="M30 40 L60 22 L90 40 V158 a6 6 0 0 1-6 6 H36 a6 6 0 0 1-6-6 Z"/>
+<circle class="ink" cx="60" cy="38" r="5"/>
+<path class="ink" d="M42 62 H78 M42 75 H66"/>
+<circle class="ink thin" cx="60" cy="118" r="22"/>
+<path class="ink thin" d="M60 96 C49 104 49 132 60 140 C71 132 71 104 60 96 M38 118 H82 M41.6 106 H78.4 M41.6 130 H78.4"/>
+<g class="spot"><circle cx="51" cy="110" r="3"/><circle cx="67" cy="103" r="2.4"/><circle cx="70" cy="124" r="3"/><circle cx="54" cy="128" r="2.2"/><circle cx="62" cy="114" r="1.8"/></g>
+</svg>
 <p class="lead">A course in working with data: SQL, database design, GIS in SQL, spatial statistics, ETL and Power BI, taught on critwire's own open species data and a sample of open GBIF occurrence records.</p>
+</div>
+<div class="intro">
+<div>
 <p>Start with Foundations: four short modules of SQL that run in this browser, with nothing to install. The tracks after it build on Foundations and on each other; each module names what it needs first. Every module answers real questions with the lab data, has an exercise (the browser's check your answer, the others show theirs to compare), and says how long it takes, lab and exercise included.</p>
 <p>Each module runs on one or two tools, the capstone on three:</p>
 <ul class="tools">
@@ -8,9 +21,10 @@
 <li><strong>Python</strong>: scripts and notebooks that read the same data.</li>
 <li><strong>Power BI Desktop</strong>: reports on the star schema's files (Windows only).</li>
 </ul>
-<p>A record is one observation of an animal at a place and time. The course counts and maps records; it never presents them as an animal's range.</p>
+<p class="note">A record is one observation of an animal at a place and time. The course counts and maps records; it never presents them as an animal's range.</p>
+</div>
 <nav aria-label="Course pages">
-<ul>
+<ul class="course-links">
 <li><a href="/learn/setup/">Set up your tools</a></li>
 <li><a href="/learn/playground/">Playground</a></li>
 <li>The schemas: <a href="/learn/schema/">the browser's tables</a>, <a href="/learn/schema/lab/">the PostGIS lab</a>, <a href="/learn/schema/star/">the Power BI star</a></li>
@@ -19,5 +33,6 @@
 <li><a href="/#files">The <code>/v1</code> files</a></li>
 </ul>
 </nav>
+</div>
 <p class="progress-note">Ticks show the modules you marked done. They're kept in this browser only, never sent anywhere. <button type="button" id="clear-progress">Clear progress</button></p>
 {{tracks}}

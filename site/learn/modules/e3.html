@@ -18,7 +18,7 @@
 <p>Both engines pick 4,766 records of 71 species (100 each, or all of a species' records when it has fewer), with the same md5 over their ids. The <code>id</code> after the hash is a tie-break: two equal hashes are unlikely, but with it the order is total by construction, not by luck.</p>
 
 <h2>Lab</h2>
-<ol>
+<ol class="steps">
 <li><p>The batch ledger. A plain append against an idempotent load, run twice each, then once more with a corrected input:</p>
 {{block:e3-rerun}}
 <p>The append holds 2,000 rows after one run and 4,000 after two. The idempotent load holds 2,000 after both, with the same md5, because the second run's input has the same checksum and is skipped. The corrected input gets a new run id and loads: still 2,000 rows, one changed, and a new md5. For batches that add up, that is the right rule. For snapshots it is wrong: the ledger remembers every input it has ever seen, so a return to an earlier snapshot is skipped, and it keys on the input alone.</p></li>

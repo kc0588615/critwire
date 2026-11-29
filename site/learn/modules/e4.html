@@ -27,7 +27,7 @@
 <p>The sample's table can't hold a negative, <code>NaN</code> or infinite uncertainty: its <code>CHECK</code> refuses them (<code>learn_curriculum.sql</code>, <a href="/learn/data/">the lab data</a>), so <code>e4-checks</code> has no row for them. A staging table, all text or without that <code>CHECK</code>, can.</p>
 
 <h2>Lab</h2>
-<ol>
+<ol class="steps">
 <li><p>Quarantine a batch. Six made-up staged records, each check run on each record, one report row per failure:</p>
 {{block:e4-quarantine}}
 <p>Each made-up record breaks one check except the last, which breaks two and gets two report rows; record 9000000001 passes them all and would load. A test written <code>coordinate_uncertainty_m &lt; 0</code> catches 9000000002 and 9000000006's <code>-Infinity</code>, and passes 9000000003 and 9000000004: <code>NaN</code> and <code>Infinity</code> compare above 0. The report keeps the source's key and the value as delivered, so the fix can go back to the source.</p></li>

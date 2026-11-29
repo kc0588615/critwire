@@ -24,7 +24,7 @@
 <p>The grid passes at both sizes: the nearest centroids are 8,660.25 m and 17,320.51 m apart, the next class 15,000 and 30,000 m, with no duplicate centroid, no island and no pair within 1 m of the threshold. <code>dense_rank()</code> numbers the distinct distances in order, so class 1 is the smallest and class 2 the next; rounding to 0.01 m first keeps 8,660.254 and 8,660.2540001 in one class.</p>
 
 <h2>Lab</h2>
-<ol>
+<ol class="steps">
 <li><p>Global Moran's I in plain SQL, with row-standardized weights (<code>w_ij = 1/k_i</code>, where <code>k_i</code> is cell i's number of neighbours) and its expected value, variance and z-score under the normality assumption. These are the formulas PySAL's <code>esda.Moran</code> uses (<code>EI</code>, <code>VI_norm</code>, <code>z_norm</code>):</p>
 {{block:s4-moran-sql}}
 <p>Read it one CTE at a time. <code>z</code> takes each grid's mean from its values. <code>w</code> gives every pair its row-standardized weight: <code>count(*) OVER (PARTITION BY i)</code> is <code>k_i</code>. <code>pairs</code> puts <code>w_ij</code> and <code>w_ji</code> on one row, since they differ when two neighbours have different numbers of neighbours. <code>sums</code> makes the numerator and <code>S0</code>, and <code>S1</code> (half the sum of <code>(w_ij + w_ji)²</code>); <code>s2</code> makes <code>S2</code> (the sum over cells of each cell's row total plus column total, squared). <code>moran</code> combines them into I, E[I] and the variance under normality. At 5 km, I is 0.2733, far above E[I] (−0.0009): z is 15.18. At 10 km, I is 0.2036 and z 5.83.</p></li>

@@ -25,7 +25,7 @@
 <p>Both windows hold 698,896 cells: 6,989.0 km² if every cell were 100 m by 100 m. On the ground the Costa Rica window covers 6,834.8 km² and the Tasmania window 5,131.4 km², a quarter less. A cell in the middle row is 98.4 m wide and 99.4 m tall at 10.2° N, and 73.6 m by 99.8 m at 42.7° S: the width follows cos φ (0.9841 and 0.7346). The height changes a little too, because the Earth is flattened: a degree of latitude is about 110.6 km near the equator and 111.1 km at 43°. So Costa Rica's ratio, 0.9779, sits a little below its cos φ. Within a window a cell's area changes from the north edge to the south by 0.2 % (9,768 to 9,790 m²) in Costa Rica and 1.2 % (7,298 to 7,386 m²) in Tasmania.</p>
 
 <h2>Lab</h2>
-<ol>
+<ol class="steps">
 <li><p>The class under each record in the Costa Rica window: <code>win</code> and <code>w</code> build the window, as in every windowed block here, <code>ST_Intersects</code> keeps the records on it, and <code>ST_Value</code> reads the cell under each:</p>
 {{block:g7-records}}
 <p>All 202 records in the window have a class: the window has no nodata cells. 87 are on moist montane forest, 30 on moist lowland forest, 23 on high-altitude shrubland, and 21 on small freshwater marshes, a class with 0.1 % of the window's land (step 3). Arable land, over a third of the cells, holds 13. Records gather where people go to look, so these counts describe the recording as much as the animals; <a href="/learn/spatial-statistics/zonal/">Zonal statistics, s6</a>, compares records with the classes' areas.</p></li>

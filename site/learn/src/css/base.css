@@ -51,19 +51,24 @@ button {
 .buttons .primary, button[aria-pressed="true"] { background: var(--moss); color: var(--on-moss); }
 button:disabled { border-style: dashed; opacity: .55; cursor: not-allowed; }
 
-/* The specimen tag (Visual direction): a notched label with a punched hole. ::before is the outline, ::after the fill and
-   its hole (a radial gradient), both clipped to the notch, so the element's own text and focus ring are never clipped
-   (shaped-cutouts guide). One recipe; each use sets its size (--notch, --hole, --hole-x) and what shows through the hole
-   (--behind). Forced colors: a plain border. */
-.card .label { position: relative; isolation: isolate; --notch: .7rem; --hole: .22rem; --hole-x: 1.05rem; --fill: var(--sheet); --behind: var(--paper); }
-:is(.card .label)::before, :is(.card .label)::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(var(--notch) 0, 100% 0, 100% 100%, var(--notch) 100%, 0 50%); }
-:is(.card .label)::before { inset: 0; background: var(--lichen); border-radius: 0 var(--card-radius) var(--card-radius) 0; }
-:is(.card .label)::after {
+/* The specimen tag (Visual direction): a notched label with a punched hole, for module tags (the map's and track pages'
+   entries, a lesson's id in its h1, prev/next's .tag) and the species cards' labels. ::before is the outline, ::after
+   the fill and its hole (a radial gradient), both clipped to the notch, so the element's own text and focus ring are
+   never clipped (shaped-cutouts guide). One recipe; each use sets its size (--notch, --hole, --hole-x), its fill and what
+   shows through the hole (--behind), in a rule after this one: the first rule is a plain list, not :is(), so each
+   selector keeps its own specificity for those overrides. Forced colors: a plain border. */
+.tag, h1 .module-id, ol.modules > li, .card .label { position: relative; isolation: isolate; --notch: .7rem; --hole: .22rem; --hole-x: 1.05rem; --fill: var(--sheet); --behind: var(--paper); }
+:is(.tag, h1 .module-id, ol.modules > li, .card .label)::before, :is(.tag, h1 .module-id, ol.modules > li, .card .label)::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(var(--notch) 0, 100% 0, 100% 100%, var(--notch) 100%, 0 50%); }
+:is(.tag, h1 .module-id, ol.modules > li, .card .label)::before { inset: 0; background: var(--lichen); border-radius: 0 var(--card-radius) var(--card-radius) 0; }
+:is(.tag, h1 .module-id, ol.modules > li, .card .label)::after {
   inset: 1px; border-radius: 0 calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0;
   clip-path: polygon(calc(var(--notch) - .5px) 0, 100% 0, 100% 100%, calc(var(--notch) - .5px) 100%, 0 50%);
   background: radial-gradient(circle at var(--hole-x) 50%, var(--behind) var(--hole), var(--lichen) calc(var(--hole) + .5px) calc(var(--hole) + 1.5px), var(--fill) calc(var(--hole) + 2px));
 }
+/* A small tag in running text (prev/next) and a lesson's id in its h1: the id in Atkinson, which tells l/1 and 0/O apart. */
+.tag, h1 .module-id { display: inline-block; padding: .05em .55em .05em 1.5em; color: var(--ink); font-family: var(--sans); font-weight: 700; line-height: 1.5; letter-spacing: 0; --hole-x: .75em; --hole: .16em; --notch: .5em; }
+h1 .module-id { margin-inline-start: .35em; font-size: .5em; vertical-align: .3em; --hole: .12em; }
 @media (forced-colors: active) {
-  :is(.card .label) { border: 1px solid CanvasText; border-radius: 0 var(--card-radius) var(--card-radius) 0; }
-  :is(.card .label)::before, :is(.card .label)::after { display: none; }
+  :is(.tag, h1 .module-id, ol.modules > li, .card .label) { border: 1px solid CanvasText; border-radius: 0 var(--card-radius) var(--card-radius) 0; }
+  :is(.tag, h1 .module-id, ol.modules > li, .card .label)::before, :is(.tag, h1 .module-id, ol.modules > li, .card .label)::after { display: none; }
 }
