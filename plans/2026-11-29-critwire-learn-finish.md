@@ -490,7 +490,7 @@ Each track is three steps. The architecture names no track-specific polish (§5 
 - [x] S20 · Apply Spatial statistics.
 - [x] S21 · Checkpoint 6 (`after spatial-statistics`): group spatial-statistics, pages `s4|s5`; tour `6-spatial-statistics`.
 - [x] S22 · Read ETL (e1–e5). native and introduced stay in `e4-list-rows`, never in e4's prose.
-- [ ] S23 · Apply ETL.
+- [x] S23 · Apply ETL.
 - [ ] S24 · Checkpoint 7 (`after etl`): group etl, pages `e2`; tour `7-etl`.
 - [ ] S25 · Read Power BI (p1–p4). `.m`/`.dax` blocks; a `.dax` block's `// twin:` is a PostGIS block of its page.
 - [ ] S26 · Apply Power BI.
@@ -951,6 +951,41 @@ Scripts and outputs (`read.mjs`, `results.json`, `compare.ts`, `pgrun.sh`, `pgch
 - S-25 · s5 Exercise · "the record" read as one record · "How many of the devil's records".
 - S-26 · s6 Concept · degrees of freedom, χ²'s p undefined · both explained.
 - S-27 · s6 Lab step 2 · "highest ratios … at the coast" (lakes are second) · "Some of the highest".
+- E-1 · e1 Concept · Python assumed, never said · client is Python; Python's tutorial linked.
+- E-2 · e1 Concept (Two ways in) · API, GET/POST, headers, status code undefined · defined before the two APIs.
+- E-3 · e1 Concept (Two ways in) · DOI undefined · defined, `https://doi.org/` form.
+- E-4 · e1 Concept (Pin the taxonomy) · taxa, checklist undefined · both defined.
+- E-5 · e1 Worked example · JSON undefined · request = Python dict sent as JSON; JSON defined.
+- E-6 · e1 Worked example · geospatial issue, "present" unexplained · both explained.
+- E-7 · e1 Check · naive datetime undefined · "one with no time zone".
+- E-8 · e2 Concept (Staging) · UTF-8, Latin-1, encoding undefined · encoding defined, é example.
+- E-9 · e2 Concept (Typed tables) · skill line promises upserts, none shown · `INSERT … ON CONFLICT` named, d4 + e3 linked.
+- E-10 · e2 Concept (Check before you cast) · `pg_input_error_info(…).message` a syntax error · row of four fields; brackets before the dot.
+- E-11 · e2 Worked example · `TEMP` table undefined · defined.
+- E-12 · e2 Worked example · "gains a line break" misread; ↵ unexplained · `\n` becomes a break, shown as ↵.
+- E-13 · e2 Lab step 2 · SRID undefined · defined, WGS 84; g1 linked.
+- E-14 · e2 Lab step 4 · GeoDataFrame undefined · defined.
+- E-15 · e2 Lab step 4 · EPSG, buffer, why metres · all three explained; g4 linked.
+- E-16 · e3 Concept · seed undefined · defined.
+- E-17 · e3 Concept · md5 undefined · fingerprint like e1's sha256, 32 hex digits.
+- E-18 · e3 Worked example · browser shows no hash to match · "value for value, `ids_md5` included".
+- E-19 · e3 Lab step 1 · run id undefined · `load_runs` keyed by run id (batch sha256).
+- E-20 · e3 Lab step 2 · four runs, three inputs named · A, A again (skipped), B, A once more.
+- E-21 · e3 The case study · "the registry" undefined · `data/base.json` named.
+- E-22 · e3 The case study · derived-dataset DOI, deposit ahead of e4 · defined, e4 linked; "files it points at".
+- E-23 · e3 Exercise · `COPY … TO STDOUT` in Python never shown · explained, e2 linked.
+- E-24 · e4 Concept · abundance, effort, GPS fix undefined · defined; "positions logged by a GPS collar".
+- E-25 · e4 Worked example · s1 off path · f2 (where 1599 was found) linked first, s1 after.
+- E-26 · e4 Lab step 1 · "each breaks one … except the last" contradicts 9000000001 · records named by id.
+- E-27 · e4 Lab step 2 · list role undefined · defined.
+- E-28 · e4 Exercise · "first key" with no order · "in key order, the lowest".
+- E-29 · e5 Concept · traceback, stderr undefined · both defined.
+- E-30 · e5 Concept (Scheduler's environment) · cron, systemd, profile, crontab, unit undefined · all defined.
+- E-32 · e5 Concept (Logs) · journal undefined · systemd's log, `journalctl`.
+- E-33 · e5 Concept (Restart) · advisory lock undefined · defined.
+- E-34 · e5 Lab step 2 · "each line is one process" wrong for indented lines, run 7 · `run` lines vs read-back lines.
+- E-35 · e5 Scheduling it (cron) · crontab fields, `>>`, `2>&1` undefined · five fields explained, `17 4 * * 1` read; redirects explained.
+- E-36 · e5 Scheduling it (systemd) · `%h`, `Type=oneshot` undefined · both explained.
 
 ## Guides used
 
@@ -1011,5 +1046,6 @@ Scripts and outputs (`read.mjs`, `results.json`, `compare.ts`, `pgrun.sh`, `pgch
 - 2026-11-29 16:36 UTC · S20: applied Spatial statistics: 26 prose items in s1–s6 (S19's `fixes.py` via `s20/apply.py`; Content changes); no block, no SQL–PySAL pair moved. typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); port --check all ok; hash diff empty; learn-labs/walk/map/browser 90/90 (QA rows incl.); artifacts `$S/runs/s20`, logs `$S/s20/`; origin/main c3c7b2b; handoff: no done items. No guide consulted (prose). Expected moves at checkpoint 6: s4, s5 shots (prose).
 - 2026-11-29 17:07 UTC · S21: checkpoint 6. Plain build ok; hash diff empty; e2e 229/229 (none skipped/flaky, learn-timing incl., `$S/runs/gate-6`); budget 30/30 ok (LCP ms baseline → now: map 96→100 / 76→84, f3 96→116 / 96→108, playground 76→80 / 72→76; CLS max 0.030); guard 15/15, no recorded shot moved (no `--update` since S18); gate record 60 shots, spatial-statistics approval 8 s4/s5 shots; guard-after 15/15 over the new approvals (so checkpoint 7 isn't their first comparison); handoff: no done items. Tour `plans/tours/learn/6-spatial-statistics{,-answers}.md`. Logs `$S/s21/`.
 - 2026-11-29 17:40 UTC · S22: clarity read ETL (architect, 1280 light on :4310): 37 items, 35 accepted (E-1's Python-tutorial link kept: setup links no Python reference, e1 is the track's first Python lesson), 2 dropped (E-37 for later → handoff H14; E-31 covered by setup), 0 block, 0 design; the 1 browser block (`e3-pick`) matches its snapshot, 29 recorded results read, 6 PostGIS blocks rerun as critwire_lab equal `checked/` (slowest `e4-checks` 0.21 s); simulate.py: 38 edits, 15 qa-fixes rows, 0 problems, `e4-list-rows` the only native/introduced (`/srv/critter-ai/agent-state/missions/critwire-learn-finish/s22/`). Plain build ok (`$S/s22/build.log`); origin/main c3c7b2b; handoff: no done items.
+- 2026-11-29 17:56 UTC · S23: applied ETL: 35 prose items (38 edits) in e1–e5 (S22's `fixes.py` via `s23/apply.py`; Content changes); no block, no result moved; native/introduced still only in `e4-list-rows`. typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); port --check all ok; hash diff empty; learn-labs/walk/map/browser 90/90 (QA rows incl.); artifacts `$S/runs/s23`, logs `$S/s23/`; origin/main c3c7b2b; handoff: no done items. No guide consulted (prose). Expected moves at checkpoint 7: e2 shots (prose).
 
 ## Summary
