@@ -1,13 +1,14 @@
 // Learn's UI (plan 2026-11-29-critwire-learn-redesign §4.2), written before each piece's code: same-page history keeps
 // the learner's work (S2; the index link, S3), the section index (S3), focus: the skip link, `main` without a ring, a
 // swap to a hash, the band's aria-current and the description meta following a swap (S2), a dialog's (S4); copy
-// buttons (S4) and the pages without JavaScript (S4). Every test opens its page through learnContext (each off-origin
+// buttons (S4) and the pages without JavaScript (S4); results (S5): number columns, the Cards and Table tabs, the card's
+// specimen label. Every test opens its page through learnContext (each off-origin
 // request aborted and recorded) and ends with no page error and no off-origin request.
 import { expect, test, type Browser, type BrowserContextOptions, type Locator, type Page } from "@playwright/test";
 import axe from "axe-core";
 import { readFile } from "node:fs/promises";
 import { CURRICULUM_FILE, type Curriculum } from "../scripts/learn/course.ts";
-import { ORIGIN, SCHEMA_PAGES, learnContext, learnPageUrls, repoPath, runBlock, waitReady } from "./helpers.ts";
+import { ORIGIN, SCHEMA_PAGES, learnContext, learnPageUrls, repoPath, runBlock, runPlayground, waitReady } from "./helpers.ts";
 
 const D1 = "/learn/database-architecture/keys/";
 const D3 = "/learn/database-architecture/indexes/";
@@ -541,6 +542,91 @@ test.describe("No JS", () => {
     await expect(page.locator("main a.schema-link:visible")).toHaveCount(0);
     await expect(page.locator("#q-f3-brazil-list").getByRole("button", { name: "Schema", exact: true })).toBeVisible();
     await expect(page.locator(".mark-done")).toBeVisible();
+    await close();
+  });
+});
+
+// S5. Every number type, NULLs among numbers, and text that only looks like a number; one row per x.
+const TYPES_SQL = `SELECT x AS i, x * 1.5::DOUBLE AS d, (x * 1.25)::DECIMAL(6, 2) AS dec, sum(x) OVER () AS total,
+       CASE WHEN x = 1 THEN NULL ELSE x END AS some_null, NULL::INTEGER AS none,
+       lpad(x::VARCHAR, 3, '0') AS code, DATE '2026-01-02' AS day, x = 1 AS flag
+FROM (VALUES (1), (2)) AS t(x) ORDER BY x`;
+
+test.describe("Results", () => {
+  test("number columns (integer, double, DECIMAL, HUGEINT, NULLs among them) are th.num and td.num, right-aligned; text, dates and booleans aren't", async ({ browser }) => {
+    const { page, close } = await openLearn(browser, PLAYGROUND);
+    await waitReady(page);
+    await runPlayground(page, TYPES_SQL);
+    const result = page.locator("#playground-result");
+    await expect(result.locator(".result-summary")).toHaveText("2 rows.");
+    const columns = await result.locator("table").evaluate((t) => {
+      const heads = [...t.querySelectorAll("thead th")];
+      return heads.map((th, i) => ({
+        name: th.textContent,
+        th: th.classList.contains("num"),
+        td: [...t.querySelectorAll(`tbody tr > :nth-child(${i + 1})`)].map((td) => td.classList.contains("num")),
+        align: getComputedStyle(th).textAlign,
+      }));
+    });
+    const num = ["i", "d", "dec", "total", "some_null", "none"];
+    expect(columns.map((c) => c.name)).toEqual([...num, "code", "day", "flag"]);
+    for (const c of columns) {
+      const want = num.includes(c.name!);
+      expect({ name: c.name, th: c.th, td: c.td, align: c.align }).toEqual({ name: c.name, th: want, td: [want, want], align: want ? "right" : "left" });
+    }
+    await expect(result.locator("tbody tr").first().locator("td").nth(4)).toHaveText("NULL");
+    await close();
+  });
+
+  test("Cards and Table: no aria-controls; the selected tab is ink with a 3px bar and keeps its size; the hidden panel is until-found, and a match there selects its tab; each card's name sits on its label", async ({ browser }) => {
+    const { page, close } = await openLearn(browser, PLAYGROUND);
+    await waitReady(page);
+    await runPlayground(page, "-- show: cards\nSELECT id FROM species ORDER BY id LIMIT 2");
+    const result = page.locator("#playground-result");
+    const tabs = result.getByRole("tab");
+    await expect(tabs).toHaveCount(2);
+    for (const t of await tabs.all()) await expect(t).not.toHaveAttribute("aria-controls", /.*/);
+    const [cardsTab, tableTab] = [tabs.nth(0), tabs.nth(1)];
+    const look = (tab: Locator) => tab.evaluate((b) => ({
+      color: getComputedStyle(b).color,
+      bar: getComputedStyle(b, "::after").borderBottomWidth,
+      bar_content: getComputedStyle(b, "::after").content,
+      size: [b.getBoundingClientRect().width, b.getBoundingClientRect().height],
+    }));
+    const [cardsOn, tableOff] = [await look(cardsTab), await look(tableTab)];
+    expect(cardsOn.bar).toBe("3px");
+    expect(tableOff.bar_content).toBe("none");
+    expect(cardsOn.color).not.toBe(tableOff.color);
+    const panel = (name: string) => result.getByRole("tabpanel", { name, includeHidden: true });
+    await expect(panel("Table")).toHaveAttribute("hidden", "until-found");
+    await expect(panel("Cards")).not.toHaveAttribute("hidden");
+
+    await tableTab.click();
+    await expect(tableTab).toHaveAttribute("aria-selected", "true");
+    const [cardsOff, tableOn] = [await look(cardsTab), await look(tableTab)];
+    expect(tableOn.bar).toBe("3px");
+    expect(cardsOff.bar_content).toBe("none");
+    expect([cardsOff.size, tableOn.size]).toEqual([cardsOn.size, tableOff.size]);
+    await expect(panel("Cards")).toHaveAttribute("hidden", "until-found");
+    await expect(result.locator("article.card").first()).toBeHidden();
+
+    // Find in page reveals a match in the hidden panel (the browser removes `hidden`, then fires beforematch): its tab is
+    // selected with it.
+    await panel("Cards").evaluate((p) => {
+      p.removeAttribute("hidden");
+      p.dispatchEvent(new Event("beforematch"));
+    });
+    await expect(cardsTab).toHaveAttribute("aria-selected", "true");
+    await expect(panel("Table")).toHaveAttribute("hidden", "until-found");
+
+    // The card's regions: the photo itself at 4:3, then its label (name and scientific name) drawn as a specimen tag.
+    const card = result.locator("article.card").first();
+    await expect(card.locator(":scope > hgroup.label > h3.name")).toHaveCount(1);
+    await expect(card.locator(":scope > hgroup.label > p.sci")).toHaveCount(1);
+    const label = await card.locator("hgroup.label").evaluate((l) => [getComputedStyle(l, "::before").content, getComputedStyle(l, "::after").clipPath]);
+    expect(label[0]).toBe('""');
+    expect(label[1]).toMatch(/^polygon/);
+    await expect(card.locator(":scope > .photo")).toHaveCSS("aspect-ratio", "4 / 3");
     await close();
   });
 });

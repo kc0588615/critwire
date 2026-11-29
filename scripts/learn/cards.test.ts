@@ -1,5 +1,6 @@
-// CR1–CR12: the card rule and cards (site/learn/src/cards.ts; ported from the spike, plan S12). CR13–CR14: 002 §8's
-// "N rows changed" and large count. Written before the code, seen failing first.
+// CR1–CR12: the card rule and cards (site/learn/src/cards.ts; ported from the spike, plan S12; the card's regions and its
+// specimen label, plan 2026-11-29-critwire-learn-redesign S5). CR13–CR14: 002 §8's "N rows changed" and large count.
+// Written before the code, seen failing first.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { CARD_LIMIT, cardsHtml, countOf, display, rowsChanged, wantsCards, type SpeciesInfo } from "../../site/learn/src/cards.ts";
@@ -82,7 +83,7 @@ test("CR10 over 200 rows: 200 cards and 'showing 200 of N'", () => {
 test("CR11 no photo: placeholder, no <img>, no credit; a photo: credit, license deed and page links", () => {
   const none = display(CARDS, res(["id"], [[19]]), SPECIES);
   const noneHtml = cardsHtml(none as Extract<typeof none, { kind: "cards" }>);
-  assert.match(noneHtml, /No photo yet/);
+  assert.match(noneHtml, /<article class="card" data-species-id="19"><div class="photo no-photo" role="img" aria-label="No photo yet of Animal 19">No photo yet<\/div><hgroup class="label">/);
   assert.doesNotMatch(noneHtml, /<img/);
   assert.doesNotMatch(noneHtml, /Photo:/);
 
@@ -93,8 +94,10 @@ test("CR11 no photo: placeholder, no <img>, no credit; a photo: credit, license 
   assert.match(html, /Photo: Author &lt;1&gt;/); // credit text escaped
   assert.ok(html.includes(`href="${LICENSE_URLS["CC BY-SA 4.0"]}"`));
   assert.ok(html.includes('href="https://commons.wikimedia.org/wiki/File:1.jpg"'));
-  assert.match(html, /<h3[^>]*>Animal 1<\/h3>/);
-  assert.match(html, /<i>Genus species1<\/i>/);
+  // The card's regions in order, each a direct child (card guide): the photo itself, the label (name and scientific
+  // name, an hgroup), the credit as its footer.
+  assert.match(html, /<article class="card" data-species-id="1"><img class="photo" [^>]*><hgroup class="label"><h3 class="name">Animal 1<\/h3><p class="sci"><i>Genus species1<\/i><\/p><\/hgroup><footer class="credit">Photo: /);
+  assert.doesNotMatch(html, /<div class="photo">/);
 
   const pd = new Map([[1, { ...sp(1), photo_license: "Public domain" }]]);
   const pdD = display(CARDS, res(["id"], [[1]]), pd);
@@ -113,8 +116,10 @@ test("CR12 other columns show as 'column: value', NULL as NULL", () => {
     ["note", "NULL"],
   ]);
   const html = cardsHtml(d as Extract<typeof d, { kind: "cards" }>);
-  assert.match(html, /country_code: BR/);
-  assert.match(html, /note: NULL/);
+  // Several lines are one content region (a div); a lone line is its <p>.
+  assert.match(html, /<\/hgroup><div class="extras"><p class="extra">country_code: BR<\/p><p class="extra">note: NULL<\/p><\/div><footer/);
+  const one = display(CARDS, res(["id", "country_code"], [[1, "BR"]]), SPECIES);
+  assert.match(cardsHtml(one as Extract<typeof one, { kind: "cards" }>), /<\/hgroup><p class="extra">country_code: BR<\/p><footer/);
 });
 
 test("CR13 a last statement that writes rows (INSERT, UPDATE, DELETE) reads as N rows changed; anything else doesn't", () => {

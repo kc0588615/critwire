@@ -1,7 +1,7 @@
 // A result region (plan D11; 002 §8): a one-line summary ("N rows changed" for a write), a large count for one number,
 // then the result as cards (`-- show: cards` and the card rule, cards.ts) with a Table tab, or as a table of the first
-// DRAWN rows (cells as scripts/learn/cell.ts's cellText) with the reason cards were refused; or the error. The region
-// is aria-busy while its query runs.
+// DRAWN rows (cells as scripts/learn/cell.ts's cellText; number columns right-aligned) with the reason cards were
+// refused; or the error. The region is aria-busy while its query runs. CSS: css/results.css (the slip).
 import { cellText } from "../../../scripts/learn/cell.ts";
 import { cardsHtml, countOf, display, rowsChanged, type SpeciesInfo } from "./cards.ts";
 import type { Result } from "./query-result.ts";
@@ -41,12 +41,16 @@ export function showError(region: HTMLElement, error: Error): void {
 }
 
 function table(result: Result): HTMLElement {
-  const head = el("tr", {}, ...result.columns.map((c) => el("th", { scope: "col", textContent: c })));
-  const body = result.rows.slice(0, DRAWN).map((r) => el("tr", {}, ...r.map((v) => el("td", { textContent: cellText(v) }))));
+  // A column of a number type is `num` in its head and every cell, NULLs included, so it reads down one edge.
+  const num = (i: number) => (result.numeric?.[i] ? "num" : "");
+  const head = el("tr", {}, ...result.columns.map((c, i) => el("th", { scope: "col", className: num(i), textContent: c })));
+  const body = result.rows.slice(0, DRAWN).map((r) => el("tr", {}, ...r.map((v, i) => el("td", { className: num(i), textContent: cellText(v) }))));
   return el("div", { className: "table-wrap", tabIndex: 0 }, el("table", {}, el("thead", {}, head), el("tbody", {}, ...body)));
 }
 
-/** Cards and Table tabs over their two panels, Cards first; the region's id names the panels. */
+/** Cards and Table tabs over their two panels, Cards first; the region's id names the panels. No aria-controls (tabs
+ * guide: no screen reader uses it). The panel not shown is `hidden="until-found"`, so find in page still reaches it:
+ * the browser shows the panel and fires beforematch, which selects its tab (a browser without it hides the panel). */
 function tabs(region: HTMLElement, cards: HTMLElement, rows: HTMLElement): Node[] {
   const panels = [cards, rows];
   const buttons = ["Cards", "Table"].map((name, i) => {
@@ -54,16 +58,16 @@ function tabs(region: HTMLElement, cards: HTMLElement, rows: HTMLElement): Node[
     panels[i]!.setAttribute("role", "tabpanel");
     const b = el("button", { type: "button", textContent: name, id: `${panels[i]!.id}-tab` });
     b.setAttribute("role", "tab");
-    b.setAttribute("aria-controls", panels[i]!.id);
     panels[i]!.setAttribute("aria-labelledby", b.id);
     return b;
   });
   const select = (i: number) =>
     buttons.forEach((b, j) => {
       b.setAttribute("aria-selected", String(i === j));
-      panels[j]!.hidden = i !== j;
+      panels[j]!.hidden = i === j ? false : "until-found";
     });
   buttons.forEach((b, i) => b.addEventListener("click", () => select(i)));
+  panels.forEach((p, i) => p.addEventListener("beforematch", () => select(i)));
   select(0);
   const list = el("div", { className: "tabs" }, ...buttons);
   list.setAttribute("role", "tablist");
