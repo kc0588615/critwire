@@ -231,7 +231,8 @@ Out:
 
 ## Log
 
+- 2026-11-29 00:51 UTC · Coordinator: plan written, Run run_73e34d4b631d, skill pack web installed, Baseline worker started.
+
 ## Summary
 
 ## Release
-- 2026-11-29 00:51 UTC · Coordinator: plan written, Run run_73e34d4b631d, skill pack web installed, Baseline worker started.
