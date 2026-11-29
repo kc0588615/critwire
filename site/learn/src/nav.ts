@@ -4,8 +4,9 @@
 // description meta, pushes the URL, focuses the URL's target (else the <h1>) and announces the page in #nav-status;
 // Back and Forward (popstate) to another page swap the same way. A popstate that stays on the page on screen (a
 // fragment link, the skip link, Back between their entries) leaves it alone: the browser scrolls and moves focus, and
-// the learner's edits stay. `onSwap` then runs the new page's init, so the running database stays. Any failure (a
-// non-2xx answer, no <main>, a network error) loads the page in full instead.
+// the learner's edits stay. A click on the page on screen with no fragment (its own crumb) swaps nothing either: it
+// jumps to the top and focuses the <h1>. After a swap, `onSwap` runs the new page's init, so the running database
+// stays. Any failure (a non-2xx answer, no <main>, a network error) loads the page in full instead.
 const LEARN_PAGE = /^\/learn\/(?:data\/|(?!data\/|assets\/)([a-z0-9-]+\/)*)$/;
 
 export const isLearnPage = (url: URL) => url.origin === location.origin && LEARN_PAGE.test(url.pathname);
@@ -69,11 +70,21 @@ export function installNav(onSwap: () => void): void {
     }
   }
 
+  // The page on screen, linked without a fragment: keep its <main>, as a same-page jump.
+  function toTop(url: URL): void {
+    latest++; // drop a swap in flight: this page stays
+    if (url.href !== location.href) history.pushState(null, "", url);
+    window.scrollTo({ top: 0, left: 0 });
+    const h1 = document.querySelector("main h1");
+    if (h1 instanceof HTMLElement) focusTarget(h1);
+  }
+
   document.addEventListener("click", (e) => {
     const url = learnLink(e);
     if (!url) return;
     e.preventDefault();
-    void swap(url, true);
+    if (pageKey(url) === shown && !url.hash) toTop(url);
+    else void swap(url, true);
   });
   window.addEventListener("popstate", () => {
     const url = new URL(location.href);

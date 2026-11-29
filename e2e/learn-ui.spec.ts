@@ -1,5 +1,5 @@
 // Learn's UI (plan 2026-11-29-critwire-learn-redesign §4.2), written before each piece's code: same-page history keeps
-// the learner's work (S2; the index link, S3), the section index (S3), focus: the skip link, `main` without a ring, a
+// the learner's work (S2; the index link, S3; the page's own crumb, S32), the section index (S3), focus: the skip link, `main` without a ring, a
 // swap to a hash, the band's aria-current and the description meta following a swap (S2), a dialog's (S4); copy
 // buttons (S4) and the pages without JavaScript (S4); results (S5): number columns, the Cards and Table tabs, the card's
 // specimen label; small screens, large text and touch, reduced motion and forced colors (S8). Every test opens its page through learnContext (each off-origin
@@ -60,6 +60,13 @@ test.describe("History", () => {
     page.on("request", (r) => {
       if (new URL(r.url()).pathname === D1) refetched.push(`${r.resourceType()} ${r.url()}`);
     });
+
+    // The last crumb is the page itself: a click jumps to its top and focuses its <h1>, and adds no entry.
+    const entries = await page.evaluate(() => history.length);
+    await page.locator('nav.crumbs a[aria-current="page"]').click();
+    await expect(page).toHaveURL(`${ORIGIN}${D1}`);
+    await expect(page.locator("main h1")).toBeFocused();
+    expect(await page.evaluate(() => history.length)).toBe(entries);
 
     // The skip link (keyboard), an index link and a Runs after: link (pointer): three fragment entries.
     await page.locator("a.skip").focus();
