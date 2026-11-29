@@ -87,6 +87,43 @@ test("CK10 nonfinite numbers equal only themselves: Infinity only the same Infin
   assert.equal(eq(NaN, NaN), true);
 });
 
+// CK11–CK14 (S11, clarity read F-13): DuckDB's sum of integers is a HUGEINT, which the engine hands over as DECIMAL text
+// ("175"), while count is a BigInt (175n). A column both results mark numeric compares by value; one that isn't (VARCHAR)
+// keeps comparing as written.
+const num = (columns: string[], rows: unknown[][], numeric: boolean[]) => ({ columns, rows, numeric });
+
+test("CK11 a sum (DECIMAL text) matches a count (BigInt) in a column both mark numeric, both ways", () => {
+  const sum = num(["n"], [["175"], ["0"], ["-3"]], [true]);
+  const count = num(["n"], [[175n], [0n], [-3n]], [true]);
+  assert.equal(checkResult(sum, count, false).ok, true);
+  assert.equal(checkResult(count, sum, false).ok, true);
+  assert.equal(checkResult(num(["n"], [["176"], ["0"], ["-3"]], [true]), count, false).ok, false);
+  assert.equal(checkResult(num(["n"], [["12345678901234567891"]], [true]), num(["n"], [[12345678901234567890n]], [true]), false).ok, false);
+});
+
+test("CK12 a scaled DECIMAL matches a DOUBLE or an integer of the same value", () => {
+  assert.equal(checkResult(num(["x"], [["2464.91"]], [true]), num(["x"], [[2464.91]], [true]), false).ok, true);
+  assert.equal(checkResult(num(["x"], [["175.00"]], [true]), num(["x"], [[175n]], [true]), false).ok, true);
+  assert.equal(checkResult(num(["x"], [["-0.01"]], [true]), num(["x"], [[-0.01]], [true]), false).ok, true);
+  assert.equal(checkResult(num(["x"], [["2464.92"]], [true]), num(["x"], [[2464.91]], [true]), false).ok, false);
+});
+
+test("CK13 text stays text: VARCHAR '175' never equals 175, whichever side is numeric", () => {
+  const text = num(["n"], [["175"]], [false]);
+  const count = num(["n"], [[175n]], [true]);
+  assert.equal(checkResult(text, count, false).ok, false);
+  assert.equal(checkResult(count, text, false).ok, false);
+  assert.equal(checkResult(res(["n"], [["175"]]), res(["n"], [[175n]]), false).ok, false);
+});
+
+test("CK14 the hints still read the values: a sum in the wrong row or column order gets its hint", () => {
+  const ref = num(["k", "n"], [["a", 2n], ["b", 1n]], [false, true]);
+  const rows = checkResult(num(["k", "n"], [["b", "1"], ["a", "2"]], [false, true]), ref, true);
+  assert.match(rows.hint, /another row order/);
+  const cols = checkResult(num(["n", "k"], [["2", "a"], ["1", "b"]], [true, false]), num(["k", "n"], [["a", 2n], ["b", 1n]], [false, true]), false);
+  assert.match(cols.hint, /another column order/);
+});
+
 const PROBE = { id: "d1-ex-same-url", expect: "PRIMARY KEY or UNIQUE constraint violation" };
 
 test("PB1 a probe that runs without an error fails, naming the probe and the error it should give", () => {

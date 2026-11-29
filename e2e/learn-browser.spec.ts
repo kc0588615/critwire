@@ -96,6 +96,11 @@ test("a result is cut at 10,000 rows, 200 drawn, and the next query runs", async
   await context.close();
 });
 
+// A query that runs until Stop or Reset ends it: 2·10¹² rows of a cross join whose small side (20,000 rows) fits in
+// memory. Both sides at 10⁸ rows ran out of the engine's memory (about 800 MB for one side) within seconds, sometimes
+// before the test saw it running (S11).
+const ENDLESS = "SELECT sum(a.range * b.range) FROM range(100000000) a, range(20000) b";
+
 test("Reset restores the tables; Stop ends a runaway query; the next query runs", async ({ browser }) => {
   const occurrences = (await learnManifest()).files["occurrences.parquet"]!.rows!;
   const { context, offOrigin } = await learnContext(browser);
@@ -114,7 +119,7 @@ test("Reset restores the tables; Stop ends a runaway query; the next query runs"
   await expect(result(page).locator(".result-error")).toContainText("statement 1 of 1:");
   await expect(result(page).locator(".result-error")).toContainText("mine");
 
-  await page.locator("#playground-sql").fill("SELECT sum(a.range * b.range) FROM range(100000000) a, range(100000000) b");
+  await page.locator("#playground-sql").fill(ENDLESS);
   await page.getByRole("button", { name: "Run" }).click();
   await expect(page.getByRole("button", { name: "Stop" })).toBeEnabled();
   await page.getByRole("button", { name: "Stop" }).click();
@@ -151,7 +156,7 @@ test("Reset from one editor settles the others' running and queued runs: each re
   await page.goto(moduleUrl(f1));
   await waitReady(page);
   const [running, queued, resetter] = ["#q-f1-unknown", "#q-f1-taxonomy", "#q-f1-no-photo"].map((s) => page.locator(s));
-  await running.locator("textarea").fill("SELECT sum(a.range * b.range) FROM range(100000000) a, range(100000000) b");
+  await running.locator("textarea").fill(ENDLESS);
   await running.locator("[data-run]").click();
   await queued.locator("[data-run]").click();
   for (const b of [running, queued]) await expect(b.locator(".result")).toHaveAttribute("aria-busy", "true");
@@ -483,6 +488,52 @@ test("every exercise and skip check rejects a fixed wrong answer and accepts its
     }
   }
   expect(seen).toEqual(expect.arrayContaining(["f1-skip", "f1-ex", "f2-skip", "f2-ex", "f3-skip", "f3-ex", "f3-ex-listed", "f4-skip", "f4-ex", "d1-ex", "d2-ex", "d6-ex", "s1-ex"]));
+  expect(offOrigin).toEqual([]);
+  await context.close();
+});
+
+// Right answers in another form the lessons teach (S11, clarity read F-13): a sum (HUGEINT, handed over as DECIMAL text)
+// where the answer has a count (BigInt), and the other way round. Each must pass Check.
+const OTHER_FORM: { module: string; id: string; sql: string }[] = [
+  // f2's Concept: sum of a CASE counts some rows; the answer has count(*) - count(year).
+  {
+    module: "f2",
+    id: "f2-ex",
+    sql: "SELECT basis_of_record, count(*), count(DISTINCT species_id), count(DISTINCT dataset_key), sum(CASE WHEN year IS NULL THEN 1 ELSE 0 END) FROM occurrences GROUP BY basis_of_record HAVING count(*) >= 1000",
+  },
+  // FILTER, Dialects' short form, where the answer sums a CASE.
+  {
+    module: "f2",
+    id: "f2-skip",
+    sql: "SELECT species_id, count(*), count(DISTINCT dataset_key), count(*) FILTER (WHERE basis_of_record = 'PRESERVED_SPECIMEN'), count(*) - count(year) FROM occurrences GROUP BY species_id HAVING count(DISTINCT dataset_key) > 25 ORDER BY 2 DESC, 1",
+  },
+  // dated as count(year) (f2's tool), where the answer sums the per-year counts.
+  {
+    module: "f4",
+    id: "f4-skip",
+    sql: `WITH per_year AS (SELECT species_id, year, count(*) AS records FROM occurrences WHERE year IS NOT NULL GROUP BY species_id, year),
+dated AS (SELECT species_id, count(year) AS dated FROM occurrences GROUP BY species_id),
+ranked AS (SELECT p.species_id, p.year, p.records, d.dated, row_number() OVER (PARTITION BY p.species_id ORDER BY p.records DESC, p.year DESC) AS place FROM per_year p JOIN dated d ON d.species_id = p.species_id)
+SELECT species_id, year, records, dated, round(100.0 * records / dated, 1) FROM ranked WHERE place = 1 AND dated >= 1000 ORDER BY 5 DESC, species_id`,
+  },
+];
+
+test("a right answer with a sum where the answer has a count (or the other way round) passes Check", async ({ browser }) => {
+  const c = await readCourse();
+  const { context, offOrigin } = await learnContext(browser);
+  const page = await context.newPage();
+  for (const { module, id, sql } of OTHER_FORM) {
+    const url = moduleUrl(c.curriculum!.modules.find((m) => m.id === module)!);
+    if (!page.url().endsWith(url)) {
+      await page.goto(url);
+      await waitReady(page);
+    }
+    const block = page.locator(`#q-${id}`);
+    await block.locator("textarea").fill(sql);
+    await runBlock(block);
+    await expect(block.locator(".verdict"), id).toHaveText("Correct.");
+    await expect(block.locator(".verdict")).toHaveAttribute("data-ok", "true");
+  }
   expect(offOrigin).toEqual([]);
   await context.close();
 });
