@@ -487,7 +487,7 @@ Each track is three steps. The architecture names no track-specific polish (§5 
 - [x] S17 · Apply GIS in SQL.
 - [x] S18 · Checkpoint 5 (`after gis-in-sql`): group gis-in-sql, pages `g3|g7`; tour `5-gis-in-sql`.
 - [x] S19 · Read Spatial statistics (s1–s6). s1 holds a `COPY_LINE`. SQL and PySAL agree for Moran, Gi\*, LISA and zonal (`scripts/learn/agree.ts`), so a block fix changes its pair. `--module s5` is slow.
-- [ ] S20 · Apply Spatial statistics.
+- [x] S20 · Apply Spatial statistics.
 - [ ] S21 · Checkpoint 6 (`after spatial-statistics`): group spatial-statistics, pages `s4|s5`; tour `6-spatial-statistics`.
 - [ ] S22 · Read ETL (e1–e5). native and introduced stay in `e4-list-rows`, never in e4's prose.
 - [ ] S23 · Apply ETL.
@@ -878,6 +878,32 @@ Scripts and outputs (`read.mjs`, `results.json`, `compare.ts`, `variants.mjs` + 
 - G-35 · g7 Lab step 4 · `DISTINCT ON` (d4, off path) · explained with this query's `ORDER BY`.
 - G-36 · g7 Lab step 4 · prose contradicted result (most records are on the majority) · reworded with 625/1,991, 344/1,225, 8+70.
 - G-37 · g7 Check · "same pattern, larger" read as contradiction · says which classes, which direction.
+- S-1 · s1 Concept · "fix" undefined · defined inline.
+- S-2 · s1 Concept · hash undefined · defined inline.
+- S-3 · s1 Worked example · "below the cut" (page shows all rows once run) · "The last two rows".
+- S-5 · s1 Lab step 4 · `area` column undefined · defined (Hawaii, Azores).
+- S-6 · s1 Exercise · answer's shape unsaid · one row per species, five columns, share to one decimal.
+- S-7 · s2 Concept · Poisson, variance undefined · both defined.
+- S-8 · s2 Concept · z-score, standard error undefined · both defined.
+- S-9 · s2 Worked example · `s4-cells` two lessons ahead, unlinked · linked to s4's block.
+- S-10 · s2 Lab step 1 · `<->` (g5, off path) · defined with its `ORDER BY`.
+- S-11 · s2 Lab step 1 · "twice as strong" wrong for R · R 0.548 → 0.329, z roughly doubles.
+- S-12 · s2 Lab step 1 · p-value used before defined · defined, ±1.96 and −26.1.
+- S-13 · s2 Lab step 3 · Gaussian undefined · bell-shaped bump explained.
+- S-14 · s3 Concept · Σ, `y_j` undefined · both explained.
+- S-15 · s3 Lab step 2 · 12 countries as eight pairs read as miscount · "make up", five of them France's.
+- S-16 · s3 Lab step 3 · three shown islands unnamed · Comoros, Sri Lanka, Philippines named; cut rows said.
+- S-17 · s4 Concept · devil records in New Mexico unexplained · museum specimens in Albuquerque.
+- S-18 · s4 Concept · standard deviation → variance jump; "closed form" · joined, s2 linked; "a formula".
+- S-19 · s4 Concept · pseudo p-value, why 1/1000 · defined (count + 1 over shuffles + 1).
+- S-20 · s4 Lab step 4 · seed undefined · defined.
+- S-21 · s5 Concept · null hypothesis, standard normal undefined · both defined after Q50's text.
+- S-22 · s5 Concept · "share" read as summing to I · "part … average to it".
+- S-23 · s5 Concept · false positive, `p_(k)` undefined · both explained.
+- S-24 · s5 Lab step 2 · low-high row never read · 34 at p ≤ 0.05, 2 after correction.
+- S-25 · s5 Exercise · "the record" read as one record · "How many of the devil's records".
+- S-26 · s6 Concept · degrees of freedom, χ²'s p undefined · both explained.
+- S-27 · s6 Lab step 2 · "highest ratios … at the coast" (lakes are second) · "Some of the highest".
 
 ## Guides used
 
@@ -935,5 +961,6 @@ Scripts and outputs (`read.mjs`, `results.json`, `compare.ts`, `variants.mjs` + 
 - 2026-11-29 15:08 UTC · S17: applied GIS in SQL: G-24 in its own commit (`1feed52`: g5-ex `-- plan: Index Scan using` in 004 + block file; probe as critwire_lab, Concept's unnamed index `occurrences_geom_idx1`, seen failing before, passing after, `s17/g5ex-probe.mts`; port --check all ok; learn:check --update: only g5-ex's key moved, result unchanged), then 35 prose items in g1–g4, g6, g7 (S16's `fixes.py` via `s17/apply.py`; Content changes). typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); port --check all ok; hash diff empty; learn-labs/walk/map/browser 90/90; artifacts `$S/runs/s17`, logs `$S/s17/`. No guide consulted (prose and a block). Expected moves at checkpoint 5: g3, g7 shots (prose).
 - 2026-11-29 15:43 UTC · S18: checkpoint 5. Plain build ok; hash diff empty; e2e 229/229 (none skipped/flaky, learn-timing incl., `$S/runs/gate-5`); budget 30/30 ok (LCP ms baseline → now: map 96→100 / 76→80, f3 96→128 / 96→108, playground 76→88 / 72→80; CLS max 0.030); guard 13/15 → setup ×4, d3 ×4 intended (S17's `--update` moved the Checked date; Decisions), re-recorded; guard-after 15/15 (shared, foundations, database-architecture, new gis-in-sql); gate record 60 shots, gis-in-sql approval 8 g3/g7 shots; handoff: no done items. Tour `plans/tours/learn/5-gis-in-sql{,-answers}.md`. Logs `$S/s18/`.
 - 2026-11-29 16:06 UTC · S19: clarity read Spatial statistics (architect, 1280 light on :4310): 29 items, 26 accepted, 3 dropped (S-28, S-29 for later → handoff H14; S-4 covered by f1's Dialects), 0 block, 0 design; all 6 browser blocks (s1) match their snapshots, 35 recorded results read, 21 PostGIS blocks rerun as critwire_lab equal `checked/` (slowest `s3-knn` 8.9 s); simulate.py: 26 edits, 24 qa-fixes rows, COPY_LINE intact, 0 problems (`/srv/critter-ai/agent-state/missions/critwire-learn-finish/s19/`). Plain build ok (`$S/s19/build.log`); origin/main c3c7b2b; handoff: no done items.
+- 2026-11-29 16:36 UTC · S20: applied Spatial statistics: 26 prose items in s1–s6 (S19's `fixes.py` via `s20/apply.py`; Content changes); no block, no SQL–PySAL pair moved. typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); port --check all ok; hash diff empty; learn-labs/walk/map/browser 90/90 (QA rows incl.); artifacts `$S/runs/s20`, logs `$S/s20/`; origin/main c3c7b2b; handoff: no done items. No guide consulted (prose). Expected moves at checkpoint 6: s4, s5 shots (prose).
 
 ## Summary
