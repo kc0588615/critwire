@@ -59,6 +59,8 @@ const approved = new Map<string, string>(SCREENS_APPROVED === undefined ? [] : r
 
 for (const { name, url, ready } of PAGES) {
   test(`${name}: fits 1280 and 375 px, light and dark; screenshots`, async ({ browser }, info) => {
+    // Comparing takes each full-page shot again until two match: data's four overran 30 s (S9), so 3× when comparing.
+    test.slow(approved.size > 0);
     const { context, offOrigin } = await learnContext(browser);
     const page = await context.newPage();
     await page.goto(await url());
