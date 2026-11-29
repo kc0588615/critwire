@@ -288,6 +288,254 @@ Pollen on paper is 1.37:1, so the current index entry also gets weight and a 3px
 
 ## Architecture
 
+From `1cf42d7`. Read: `site/learn/{layout.html,pages/,modules/,data/index.html,src/**}`, `site/style.css`, `site/docs.{css,js}`, `scripts/build/{html,docs}.ts`, `scripts/build/learn/**`, `scripts/learn/freshness.ts`, the Learn specs, the mocks. Guides: modern-web-guidance (quotes under Guides used).
+
+### 1. Findings (ranked)
+
+1. **`/learn/data/` is a second layout.** `site/learn/data/index.html:1-34` has its own head, its own `<style>` block (`.scroll`, `table`, `.num`), its own crumb and section nav; `page.ts:41-79` fills it in `data.ts:129`, before `writeLearn` bundles anything, so it has no band, no bundle, and no shared fix reaches it. DRY, SRP. Fix: `page.ts` returns only its main (`labMain`); `learnPages` adds `{ dir: "data/", page: "data" }` (its manifest, datasets and counts passed in the context); `nav.ts:6` stops excluding `/learn/data/` itself; `manifest.json` is still written first, so its bytes are unchanged; `assertCap` moves after `writeLearn` (index.html counted, as now).
+2. **No design family, so the button rule is copied three times.** `site/style.css:1-3` has its own palette (`--fg #1d2420` …), unrelated to `docs.css:7-32`. `learn.css` stacks on top of it and declares one button rule three times (`learn.css:14-17`, `:44-47`, `:74-77`), with colours hard-coded (`#b3412e` at `:22` and `:59`, `#fff` at `:89`). DRY. Fix: §2.1–2.2.
+3. **The head lacks the family.** `layout.html:3-11` has no `color-scheme` meta and no font; the body is set in system-ui (`style.css:7`). Fix: §2.2.
+4. **Copy only on some blocks, dead without JS, and unannounced.** Only lab and Power BI blocks get Copy (`module-html.ts:126-131`). Editors, Show answer and prose `<pre>` get none (setup has 5 of them; d1, e3, e5 and `/learn/data/` have others). The button shows even without JS or the Clipboard API, every one is named "Copy", and `pages/module.ts:37-49` rewrites the button's own text, so nothing is announced (copy-button guide). Fix: §2.4.
+5. **Layout shift at boot.** `#engine-status:empty { display: none }` (`learn.css:5`): the status line appears once the engine starts and pushes the page down. f3 and the playground measure CLS 0.0137 / 0.0332; the map, which starts no engine, measures 0. Fix: reserve the line (§2.3).
+6. **No lesson index and no section ids.** None of the 241 module `<h2>`s has an id; a lesson has 7–8 sections, and setup, the schema pages and `/learn/data/` have 3–5. Fix: §2.5.
+7. **Landmarks.** The band is links joined by " · " text (`layout.html:14`); there's no footer; crumbs are a `<p class="crumbs">` (`track.html:1`, `schema-*.html:1`, `data/index.html:22`); the map's in-main nav is named "Learn" (`map.html:12`), which collides with the band's. Fix: §2.3, §2.6.
+8. **Three different block heads.** The editor has a label (`module-html.ts:102`), the exercise another (`:115`), and lab blocks a `<p class="block-head">` holding buttons (`:128`). Fix: one `blockHead()` (§2.6).
+9. **Controls dead without JS.** Run, Stop, Reset and Check (`module-html.ts:106,118`), Mark done (`:262`), Clear progress (`map.html:22`) and Download CSV all show, disabled. Fix: §2.7.
+10. **Focus after a swap to a hash.** `nav.ts:37-44` focuses the `<h1>` with `preventScroll` while the page scrolls to the target, so the next Tab starts at the top (html guide). Fix: focus the target (`tabindex="-1"` when it can't take focus), else the `<h1>`.
+11. **Small.**
+    - Tabs carry `aria-controls` (`results.ts:57`).
+    - Number columns aren't marked (`results.ts:45`).
+    - Dialogs open only by script (`pages/module.ts:51-55`) and have no `closedby`.
+    - `focusableScrollers` matches the exact strings `class="table-wrap"` and `class="diagram"` (`pages.ts:66`), so it breaks on a class list. Fix: match one class token.
+    - The diagrams use diagram-design's default skin (`diagrams/g7-cells.html:10-11`, orange accent).
+
+**Fine as is, kept:** `html.ts` (`fillSlots` and `rawText` fail fast), `module-html.ts`'s slot pass and its refusals, `assets.ts`'s hashing guard, the split between `editor.ts` and `engine.ts`, `cards.ts` (pure), and `nav.ts`'s swap with its full-load fallback.
+
+### 2. Target design
+
+**2.1 Files.**
+- **CSS:** `site/learn/src/learn.css` stays the bundle's one CSS entry (`BUNDLE_ENTRIES`). It becomes ordered `@import`s of `src/css/{tokens,base,chrome,frame,blocks,results,course}.css`, which esbuild inlines into one `learn-<hash>.css` (tested). `site/style.css`, the `{{style}}` slot and `html.ts`'s `styleSheet` are removed.
+- **Build:** a new `scripts/build/learn/frame-html.ts` holds the frame and the lesson index (§2.5).
+- **Browser:** new `src/{copy,toc,dialogs}.ts`. `app.ts` runs them on every page, with the page's `AbortSignal`, before the page's own init. `module.ts` drops `wireCopy` and `wireDialog`.
+
+**2.2 Tokens and font.**
+- **`tokens.css`:**
+  - docs.css's colour tokens (paper, fern, ink, lichen, moss, rule, pollen, on-pollen) and `--sans`/`--mono`, value for value;
+  - the Visual direction's sheet, on-moss and rust;
+  - Learn's layout tokens (gutter, measure 44rem, column 56rem, wide 76rem, index 12rem, `--target`).
+  - Light first, dark by `prefers-color-scheme` (web-modernize D5), and a forced-colors block that maps every token (rust → CanvasText, which the words carry anyway).
+- **Drift guard:** `tokenErrors(docsCss, tokensCss)` (`assets.ts`, in `readLearnInputs`) compares those 10 names in the light, dark and forced blocks and refuses a difference. It reads docs.css and never writes it, so `dist/index.html` can't move, and the family can't drift either. DRY without touching the home's files.
+- **Font:** the layout's head gets the home's three lines:
+  - `<meta name="color-scheme" content="light dark">`;
+  - `<link rel="preload" href="{{fontUrl}}" as="font" type="font/woff2" crossorigin>`;
+  - an inline `@font-face` (`font-display: swap`).
+
+  `{{fontUrl}}` and `{{fontLicenseUrl}}` come from `docs.ts`'s `FONT` and `FONT_LICENSE`: one file at one URL, already in `dist/fonts/` and cached between the home page and Learn. It can't live in the bundle: esbuild refuses `url("/fonts/…")` (tried). The body gets `font-size-adjust: .496`.
+
+**2.3 Chrome (`layout.html`).**
+- **Order:** a skip link (`<a class="skip" href="#main">Skip to content</a>`), then `header.site`, then `<main id="main" tabindex="-1">` (noscript note, then `{{main}}`), then `<footer>` with the home's font line.
+- **`header.site`:**
+  - the wordmark;
+  - `<nav aria-label="Learn">`, with a `ul` of Learn, Setup, Playground and Lab data from a `{{nav}}` slot, and `aria-current="page"` on the exact page;
+  - `#engine-status`, its line always reserved (fixes F5);
+  - `#nav-status`.
+- **The band after a swap:** `nav.ts` replaces the band's `<nav>` with the fetched page's, so the build stays the one place the current page is decided.
+- **Everything page-specific lives in `main`, which is all `nav.ts` swaps:** the map's masthead (h1, lead, tag SVG), the crumbs, the index and the playground's tables rail.
+- **Page metadata:** `LearnPage` gains an optional `description` (`/learn/data/` keeps its meta); titles stay `{{title}} · critwire Learn` (pinned).
+
+**2.4 Copy.**
+- **What gets one:** every piece of code a learner may paste elsewhere:
+  - an editor (the textarea's `.value`, edits included);
+  - lab and Power BI code;
+  - Show answer code;
+  - prose `<pre>`, which a build pass wraps in `div.example` with a head strip.
+
+  Recorded results and empty answer fields get none.
+- **Markup**, built in the head strip, never inside `<pre>` or `<code>`:
+
+  `<span class="copy"><button type="button" data-copy="<target id>" hidden>Copy<span class="visually-hidden"> <block id | sample n></span></button><span role="status"></span></span>`
+
+  The visible "Copy" starts the accessible name (label in name), and the block id tells the buttons apart.
+- **`copy.ts`:** where `navigator.clipboard?.writeText` exists, it unhides the page's buttons. One delegated click handler runs the home's `report()`: the status is the live region, cleared after 2 s, a repeated message gets a no-break space, and the button is never disabled. Code is copied by `textContent` (home D3).
+- **No shift:** the strip's height is reserved, so unhiding moves nothing.
+
+**2.5 Frame and lesson index (`frame-html.ts`).**
+- **`framed({ crumbs, head, body })`** returns a `div.lesson` grid:
+  - `nav.crumbs` (`aria-label="Breadcrumbs"`, an `ol`, the current item `aria-current="page"`);
+  - `.lesson-head` (h1 with the module tag for a module, then badges, prereqs and lead);
+  - `nav.toc` when the body has 3 or more `<h2>`;
+  - `.lesson-body`.
+
+  Used by `moduleFrame`, setup, the schema pages and `/learn/data/`. The map, the track pages and the playground get no index: they're lists, or one task.
+- **`sectionIndex(body, file)`** is pure. Each top-level `<h2>` targets its own id, else the id of the `<section>` it opens (`/learn/data/`'s `#files` …), else a slug of its text (`concept`, `worked-example`). It refuses an empty or duplicate id, naming the file, and returns the body with its ids and the links.
+- **Index markup:** `<nav class="toc" aria-labelledby="toc-title"><p id="toc-title">In this lesson</p><ul><li><a href="#concept">Concept</a>…</ul></nav>` ("On this page" on the non-lessons). The label is a `<p>`, not a heading: setup's four h2s are pinned, and the lesson's outline stays its own.
+- **`toc.ts`:** docs.js's scrollspy ported to TS:
+  - the native path: `scroll-target-group` plus `:target-current`, mirrored to `aria-current`, synced from the next frame;
+  - the fallback at the landing line (home D9);
+  - the instant chip reveal;
+  - every listener on the page signal, so a swap re-inits it.
+- **CSS:** a sticky rail at 64rem and up; below that, the home's sticky chip row with its `@property` fades behind `@supports`; `scroll-padding-top` at least the row's height.
+
+**2.6 Components.** One `blockHead(b, { label, tools })` in `module-html.ts`. The classes, ids and text the tests read stay.
+
+| Component | Markup |
+|---|---|
+| Editor | `div.block.editor#q-<id>`: `div.block-head` (`label` "Query <span.block-id>", engine "Browser", tools: Copy, Schema), `p.runs-after` (unchanged; Q16 pins it), `div.block-body` (textarea with today's attributes; `.buttons`: Run `.primary` `[data-run]`, Stop, Reset database, shortcut hint; `.result[aria-live]`) |
+| Exercise, skip | the same card: `.exercise`, plus `.skip` with a dashed edge; "Your answer", Check; `p.verdict[role=status][data-ok]` (✓/✗ from CSS, words carry it); `details` Show answer > head strip with Copy + `pre.code > code[data-block]` (one `code`: learn-walk fills from it) |
+| Lab (PostGIS, Python), Power BI | head strip (`span.block-id`, engine, Copy, Lab schema); `pre.code#code-<id>`, `.plan-checks`, `pre.recorded` (dashed slip), `.untested`, `.download`, `table.inputs`, `p.twin` as today |
+| Results (`results.ts`) | slip; `.result-summary`; `.table-wrap[tabindex=0]` with `th.num`/`td.num` where every non-NULL value in the column is a number (read from the Result, so `cell.ts` is untouched); tabs without `aria-controls`, selected = weight + bar; cards (`cards.ts`) with a tag label |
+| Dialogs | `<button data-dialog command="show-modal" commandfor="dialog-<d>">`; `<dialog closedby="any">`, Close `autofocus`; `dialogs.ts` calls `showModal()` only where `!("command" in HTMLButtonElement.prototype)` |
+| Diagrams, maps | `figure.diagram` markup unchanged; recoloured (§2.8). Learn has no live maps or charts: g7's cell maps are diagrams |
+| Map, track | the map's masthead in `main`; `section.track#<id>` trays; `li[data-module]` tags: `.module-title` (id + link whose text is exactly the title), `.badges` (tools + hours only), `.prereqs`, `.done`; the map's nav named "Course pages" |
+| Prev/next | `nav.prev-next[aria-label=<track>]`, two cards `a[rel=prev|next]`: "Previous"/"Next", title, tag |
+| Lab steps | `ol.steps` on the fragments' lab lists (a class only; g7's included) |
+
+**2.7 States.**
+- **No JS:** `@media (scripting: none)` hides `.buttons`, `.mark-done`, `.progress-note` and the playground's button row, and Copy stays `hidden`. Code, recorded results, `details`, crumbs and index links are plain HTML, and the noscript note stays. Schema works without JS where invoker commands exist.
+- **375 px and 200% text:**
+  - one rem breakpoint (64rem), and the band wraps;
+  - the index becomes chips;
+  - code, tables and diagrams scroll inside their own focusable box;
+  - targets are 24px, 44px under `(pointer: coarse)`.
+- **Reduced motion:** smooth scroll only under `no-preference`; the chip reveal is instant; nothing animates.
+- **Forced colors:** the token map; the current index entry, tab and page are underlined; tags fall back to a border; disabled is GrayText.
+- **Dark:** the tokens, plus each diagram's dark `<source>`. ERDs keep their white mat (out of scope).
+- **Focus:**
+  - `:where(a, button, summary, pre, textarea, [tabindex]):focus-visible` gets a 3px moss ring, offset 2px; the chips' ring is inset;
+  - a swap focuses the target, else the h1 (F10);
+  - the dialog returns focus natively.
+
+**2.8 Diagrams.**
+- **The recolour:** a one-off token swap with the Visual direction's table (`$S/mocks/build/recolor.mjs`) over all 44 files (11 diagrams × source/SVG × light/dark). Not a re-export, which could move geometry: the diff shows only the token block.
+- **A guard:** `checkDiagrams` refuses an SVG whose `--accent` isn't the family's (#7d5a00 light, #d9b84a dark).
+- **The profile:** the diagram-design profile `~/.diagram-design/profiles/critwire.md` (outside git; the repo's `.diagram-design` names it) gets the same values, so new diagrams start in the family. This goes under Decisions.
+
+**Rejected alternatives:**
+- **Import docs.css, or extract a shared tokens file:** the first drags in the home's layout rules; the second edits docs.css and moves `dist/index.html`.
+- **Inline all CSS per page:** 47 pages plus nav swaps; one hashed sheet is cached.
+- **`light-dark()` or a theme toggle:** web-modernize D5 decided against both.
+- **Copy buttons inserted at runtime, as docs.js does:** blocks already own a build-time strip, and runtime wrapping shifts the layout.
+- **Hand-written h2 ids in 37 sources:** churn and drift; derive them at build time and fail on duplicates.
+- **`external: ["/fonts/*"]` in esbuild:** a second copy of the font path.
+- **Polyfills for invoker commands or `scroll-target-group`:** the brief forbids them.
+- **`content-visibility` on long lessons:** not needed for the budget, and it complicates sticky positioning and the scrollspy.
+- **The scrollspy guide's IntersectionObserver fallback:** home D9's landing line is kept (the observer band picks the wrong section in tall windows).
+
+### 3. Constraints proven
+
+- **Offline build, no outside requests:** no fetch is added. The font is a committed file `DOCS_FILES` already copies, and the CSS `@import`s are local. Every new URL is same-origin (`/fonts/`, `/learn/assets/`). Every Learn spec's `offOrigin` stays `[]` (card photos as today).
+- **No npm dependency:** TS and CSS only. esbuild 0.28.2 already bundles `@import` and keeps `@media (scripting)`, `@property`, `scroll-target-group` and `:is(:target-current, …)` (tried).
+- **`dist/learn/assets/`:** still one JS and one CSS entry, so `app-<hash>.js` and `learn-<hash>.css` only. `writeAssets` refuses a second `.css`, and `unversionedAssets` refuses anything else.
+- **Byte-identical files:** `writeLearnData`, `writeLabLoader`, `writeStar`, `labManifest` and `renderDocs` and their inputs are unchanged, and `tokenErrors` only reads. Proof: the Baseline's hash diff is empty after every piece.
+- **Labs stay fresh:**
+  - **What makes them stale:** a lab's freshness key covers block texts, `checked/*.txt`, lab-data sha256s (outside `star/`), `lab.mmd`, `canary.sql`, the labs' `requirements.txt` and the closure of `learn-check.ts`'s relative imports: 27 files, including `scripts/build/learn/sql.ts` and `scripts/learn/{cell,course,course-files,blocks,assemble}.ts`.
+  - **Outside it:** the templates, modules, `curriculum.json`, CSS, `src/**` (it only imports `cell.ts` and `sql.ts`), every renderer (`module-html`, `pages`, `map-html`, `schema-html`, `frame-html`, `page`, `diagrams`, `html`) and the diagrams.
+  - **Rule:** no edit to a closure file and no new import into one. If a fix needs one, a whole `learn:check` and `checked.json` go in that commit. Proof: plain `pnpm build` after each piece.
+- **Pinned text and structure:**
+  - **`qa-fixes.ts`:** Q11's `has` (`/learn/data/`'s old crumb) changes with the breadcrumbs, in the same commit (it has no `not`). Q16 keeps today's runs-after markup; Q13 and Q14 keep the map's text and the track summary.
+  - **The copy rule:** `COPY_LINE` stays byte for byte in d2, f3 and s1. No "native" or "introduced" anywhere in `layout.html`, `pages/` or `data/index.html`, comments included: the spec scans them.
+  - **Headings:** setup's h2s stay exactly four.
+  - **`learn-map`:** pins the h1 texts, `.track-hours`, the title format, `#nav-status`, `header.site a[href="/learn/"]`, the `.badges li` texts and the link text = title.
+  - **`module-html.test.ts`:** the MH4/5/9/16 strings change with the renderer, in the same commit (existing tests updated, no new unit tests).
+  - **`curriculum.json`:** wording stays tied to 004 §2 and `course.test.ts`.
+- **Performance budget:**
+  - **Transfer before the first run:** +≈ 45 KB, against the 120 KB allowed: the font 32,336 B (preloaded), CSS ≈ +7 KB zstd, JS ≈ +3 KB, HTML ≈ +1–2 KB a page.
+  - **CLS:** the status line is reserved, `font-size-adjust` is set, Copy sits in reserved strips, and nothing is inserted late; results follow a click.
+  - **LCP:** a text h1, with the font preloaded and `font-display: swap`.
+  - **Measured** with `$B/metrics.mjs` at Gate 2 and in the final checks.
+
+### 4. Tests
+
+A new `e2e/learn-ui.spec.ts` follows `docs-ui.spec.ts`. Each piece writes its checks first.
+- **Copy** (f3 editor after an edit, a d3 PostGIS block, an exercise's Show answer, a setup prose sample):
+  - the clipboard holds the code text or `.value`;
+  - the status says "Copied", then clears;
+  - the name is "Copy <id>";
+  - there's no button inside `pre` or `code`;
+  - Enter and Space work;
+  - a denied write shows "Copy failed";
+  - without the Clipboard API (init script), no Copy shows.
+- **Index:**
+  - it is on exactly the modules, setup, the schema pages and `/learn/data/`, with links equal to the h2s in order and every id unique and resolving;
+  - scrolling sets `aria-current` on one link, on the native path and on the forced fallback (an init script hides `scroll-target-group` from `CSS.supports`);
+  - the rail is sticky at 1280; at 375 the current chip stays in view;
+  - after a swap, the new index tracks and the old listeners are gone.
+- **Focus:**
+  - the first Tab is the visible skip link, and Enter lands in `main`;
+  - a ring (`:focus-visible`, outline not none) shows on a link, button, summary, textarea, pre, table-wrap and chip;
+  - a dialog opens with Close focused, Esc closes it, and focus is back on Schema;
+  - a swap to a hash focuses the target;
+  - the band's `aria-current` follows the swap.
+- **No JS** (`javaScriptEnabled: false`; map, f3, d3, setup, playground, `/learn/data/`):
+  - the notice shows;
+  - no Run, Check, Stop, Reset, Copy, Mark done, Clear progress or Download CSV shows;
+  - every block's code and recorded result shows;
+  - index links land on their heading;
+  - axe 0, and the page fits 375.
+- **Phone** (map, f3, g7, playground, setup, `/learn/data/` at 320 px, 375 px, 375 px with root 200%, and 1280 px at 200%):
+  - no sideways scroll;
+  - index chips, and the band nav stays reachable;
+  - targets ≥ 24px (≥ 44 with `hasTouch`);
+  - code, tables and diagrams scroll inside their box.
+
+  Plus reduced motion (`scroll-behavior` auto) and forced colors (current chip, tab and page underlined).
+- **`learn-walk`:** already every page × 1280/375 × light/dark under axe; it now also covers `/learn/data/` in the layout. Nothing else to add.
+- **`learn-screens`:**
+  - **New pages:** track (`/learn/foundations/`), `playground` (replacing `$B/shots.mjs`) and `data`, so 15 pages × 4 shots.
+  - **Approved-track guard:** after each track's gate, `sha256sum` of its shots (Foundations f3; Database architecture d3; GIS g3, g7; Spatial statistics s4, s5; ETL e2; Power BI p3; Capstone c1) goes to `<state>/approved/<track>.sha256`. Each later run diffs them, and a shot that moved is opened and named at the next gate.
+
+### 5. Track work and the clarity read
+
+- **The read:** per track, before its steps, a worker reads the track page, then each lesson in curriculum order, at 1280 light, as an adult who has done only the prerequisites. It runs every browser block and reads the recorded results.
+- **What it writes,** under `## Clarity reads`, a `### <Track> (<ids>)` with numbered items `<T>-<n>`. Each item gives:
+  - lesson and section;
+  - a quote of 15 words or fewer;
+  - the kind: undefined term, step jump, missing why, an exercise's success unclear, other;
+  - the fix, in final words;
+  - a ruling.
+- **Rulings:**
+  - **accepted (prose):** only if every number in it is in that page's recorded result (`checked/<id>.txt`, `e2e/__snapshots__/<id>.txt`);
+    - each term is defined once, at first use, or linked to where it is;
+    - records, never range; native and introduced only per §3;
+    - it links only built pages;
+    - a reworded `qa-fixes` `has` changes in the same commit, and its `not` never comes back;
+    - `curriculum.json` wording changes with 004 §2 and `course.test.ts`.
+  - **dropped:** with its reason (it breaks a rule above, the prerequisite already covers it, or it wants a better example: then a handoff note).
+  - **block:** it names the block and the real error (a wrong result, a block that fails, an unsolvable exercise); the coordinator rules, and the fix goes the 004 way.
+- **Content changes:** each applied item gets a line under `## Content changes`.
+- **Track polish:** only the track's own files:
+  - its `modules/<id>.html` (prose, `ol.steps`, captions);
+  - its `diagrams/<id>-*` (both schemes, tokens kept);
+  - its `curriculum.json` wording.
+
+  Shared CSS, the layout and the renderers stay out. A shared change a track needs is shared work: rerun learn-screens, and name at the next gate any approved track's shot it moved (§4).
+
+### 6. Order and risks
+
+**Pieces.** Each piece writes its learn-ui checks first. Each one ends with: plain build, an empty hash diff, its specs, a commit.
+
+| # | Piece | Verify |
+|---|---|---|
+| S1 | Tokens, font, stylesheet: the `css/` split; `style.css` and `{{style}}` gone; the head's meta, preload and `@font-face`; `tokenErrors` | build, hashes, learn-walk |
+| S2 | Chrome, with `/learn/data/` in the layout: band list + `{{nav}}`, skip link, footer, the status line reserved; `nav.ts`'s band swap, focus fix and data route; `labMain`; Q11 | learn-map, learn-data, learn-ui focus, CLS (metrics) |
+| S3 | Frame and index: `frame-html.ts` (crumbs, head, `sectionIndex`) for modules, setup, schema pages, data; `toc.ts` | learn-ui index, setup headings, learn-map crawl |
+| S4 | Blocks, copy, dialogs, no JS: `blockHead`, `copy.ts`, prose `.example`, `dialogs.ts`, `scripting: none`; the MH strings | learn-labs, learn-browser, learn-ui copy and no-JS |
+| S5 | Results and cards: `num`, tabs, slip, tag labels | learn-browser, cards tests, the f3 snapshot |
+| S6 | Course pages: map masthead, trays and tags, track page, prev/next cards, playground rail, `ol.steps` | learn-map, MH9 |
+| S7 | Diagram recolour, `checkDiagrams`'s guard, the profile | diagrams tests, shots |
+| S8 | The phone, 200%, reduced-motion and forced-colors pass; learn-screens' new pages; the whole e2e, metrics, hash diff | → Gate 2 |
+
+**What could break:**
+- **A pinned string or selector** (§3): run learn-map, learn-labs and the QA rows in every piece.
+- **"native" or "introduced" in a template comment:** it fails the copy-rule spec.
+- **Editing a closure file** (`cell.ts`, `sql.ts`, `course.ts` …): it makes every lab stale, about 10 minutes of `learn:check`.
+- **A swap leaving the band or the index stale:** handled by swapping the band nav and re-initialising per signal; S2 and S3 test it.
+- **The sticky chip row hiding focus or a target:** `scroll-padding-top`.
+- **An unknown pseudo-class dropping a whole rule:** always `:is(:target-current, .target-current)`.
+- **Diagram contrast:** the Visual direction's AA table, and a token-only swap.
+- **A later shared tweak moving an approved track's shots:** the hash guard.
+- **Disk:** keep only the last two e2e artifact folders.
+
 ## Review (Fable)
 
 ## Review (Astra)
@@ -321,6 +569,27 @@ Visual direction (mocks in `$S/mocks/dist/assets/learn.css`); quotes verbatim fr
 - `shaped-cutouts`: the tag's notch and hole on pseudo-elements, text unclipped ("Apply the mask to an adjacent element rather than the parent element containing text.").
 - `copy-button`: "Copy" as visible text in the head strip ("If the button shows visible text, that text is the name").
 
+Architecture (§2; quotes verbatim from modern-web-guidance):
+- `copy-button`:
+  - a status beside the button, never the button's own text ("a button's children are presentational, so a live region inside one is not reliably announced");
+  - a block id in each name ("several bare "Copy" buttons are indistinguishable to screen readers");
+  - never disabled ("DO NOT disable the button while showing feedback").
+- `accessibility`:
+  - the skip link ("Provide skip links prior to repeated content like site headers with navigation");
+  - one main, swapped whole ("Use one `<main>` landmark per page").
+- `html`:
+  - focus on the target after a swap ("DON'T use `node.focus({ preventScroll: true })` without usability validation"; "DO move focus to the start of newly injected content when it is added in direct response to a user action");
+  - `closedby` ("Use the `closedby="any"` attribute to enable native "light-dismiss"").
+- `dialog`:
+  - invoker commands, with a script fallback ("DO open declaratively with `command="show-modal"` and `commandfor` on a `<button>`");
+  - Close autofocused ("DO put `autofocus` on the primary control or first field.");
+  - no code to return focus ("DON'T write code to return focus on close. The browser returns it to the invoker.").
+- `scrollspy`:
+  - the fallback kept from home D9, the landing line rather than the guide's observer ("For browsers that do not support `scroll-target-group`, you should use a fallback based on the `IntersectionObserver` API": a deviation, reasoned in §2 Rejected alternatives);
+  - `:is()` selectors ("DO NOT use `nav a:target-current, nav a.target-current`").
+- `performance`: font preload ("`preload` | Same-origin asset needed *now* for rendering | Hero images, render-blocking fonts").
+- `visually-stable-font-fallbacks`: `font-size-adjust: .496` ("The `font-size-adjust` property solves this by normalizing the size of the font based on a specific metric").
+
 ## Content changes
 
 ## Code review (Astra)
@@ -336,6 +605,8 @@ Visual direction (mocks in `$S/mocks/dist/assets/learn.css`); quotes verbatim fr
 - 2026-11-29 · Danby (chat): "add an additional google neon high review after astra". `gemini-review` only reviews code (`--code`), so it runs as a final code review right after Astra's: `gemini-review --code origin/main <plan>`, output under `## Code review (Gemini)`, exits 3/4/5 → Skipped.
 
 ## Log
+
+- 2026-11-29 02:01 UTC · Architecture: 11 findings ranked; target design for the shared layer (one bundled stylesheet plus a token drift guard, the home's font lines, chrome, `/learn/data/` in the layout, frame plus build-time section index, `blockHead` and copy, `scripting: none`, diagram recolour); constraints proven (closure of 27 files, hashes, budget ≈ +45 KB); learn-ui.spec plan; clarity-read rules; 8 ordered pieces.
 
 - 2026-11-29 01:49 UTC · Visual direction: concept, tokens (8 reused, 3 new, AA both schemes), type, layouts, components written; 4 mocks + 16 shots in `$S/mocks/`; axe 0 violations ×16, no sideways scroll at 320/375/1280 or 200% text.
 
