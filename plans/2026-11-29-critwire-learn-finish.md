@@ -481,7 +481,7 @@ Each track is three steps. The architecture names no track-specific polish (§5 
 - [x] S11 · Apply Foundations.
 - [x] S12 · Checkpoint 3 (`after foundations`): group foundations, pages `f3`; tour `3-foundations`.
 - [x] S13 · Read Database architecture (d1–d6). d2 holds a `COPY_LINE`. p2–p4 replay d6's star blocks, so after a d6 block fix, `--module p2|p3|p4` is slow; that isn't a regression.
-- [ ] S14 · Apply Database architecture.
+- [x] S14 · Apply Database architecture.
 - [ ] S15 · Checkpoint 4 (`after database-architecture`): group database-architecture, pages `d3`; tour `4-database-architecture`.
 - [ ] S16 · Read GIS in SQL (g1–g7). g7's raster blocks say `-- needs: raster`. A g7 block over 20 s is restructured, never given a longer `statement_timeout`.
 - [ ] S17 · Apply GIS in SQL.
@@ -730,6 +730,33 @@ Ran all 30 browser blocks of d1–d6 at 1280 light (d1 13, d2 15, d6 2; d3–d5 
 - F-20 · f4 Lab step 1 · two subqueries read as side by side · one inside the other, said in order.
 - F-21 · f4 Lab step 3 · aggregate inside a window aggregate · what each part adds up.
 - F-22 · f4 Lab step 4 · "frame" undefined; 2010's `NULL` change · defines a frame; says why 2010 is `NULL`.
+- D-1 · d1 Concept · "constraint" undefined · defines a constraint after the key.
+- D-2 · d1 Worked example · GBIF's backbone undefined · says what it is.
+- D-3 · d1 Lab step 7 · `DEFAULT 'genus'` unexplained · how a default fills existing rows.
+- D-4 · d1 Lab step 7 · "trigger" undefined · defined inline.
+- D-5 · d1 Lab step 8 · `::` (first cast) unexplained · says it converts a type.
+- D-6 · d1 Exercise · identity column fails in DuckDB; numbering unsaid · number photos yourself; why IDENTITY fails here.
+- D-7 · d1 Exercise → Check · probes inserted by position, rejecting a right table in another column order · probes name their columns (004, block files; results unchanged; commit `43a8338`); Check says any order.
+- D-8 · d2 Worked example · first double-quoted name · what double quotes mark.
+- D-9 · d2 Worked example · "its countries" read as where it lives · "the countries with open records of it".
+- D-10 · d2 Lab step 2 · "stricter of the two" unclear · record's vs dataset's license, links the lab data page.
+- D-11 · d2 Exercise · `INTEGER` id overflows · use `BIGINT`, defined.
+- D-12 · d2 Exercise · answer's shape unsaid · five counts in one row, in order.
+- D-13 · d3 Concept · transaction, `BEGIN`/`ROLLBACK` before d4 · one-line definition, links d4.
+- D-14 · d3 Lab step 10 · `::text::text[]` unexplained · why the double cast; paired `unnest`.
+- D-15 · d3 Lab step 16 · BRIN `actual rows`, `lossy` unclear · stand-in count, lossy pages, recheck count.
+- D-16 · d3 Check · likeliest wrong index unnamed; `Incremental Sort` undefined · names `(species_id, year)`, explains Incremental Sort.
+- D-17 · d4 Concept · "DDL" undefined · defined inline.
+- D-18 · d4 Lab step 5 · `pg-session` unlinked · links setup's block, says why.
+- D-19 · d4 Lab step 5 · statement numbers span both windows · says so.
+- D-20 · d4 Exercise, Check · same text twice fails the log key · run 1 and run 2.
+- D-21 · d5 Lab step 1 · "ACLs" undefined · expanded and defined.
+- D-22 · d5 Check · `_`, `\_` in `LIKE` new · defined.
+- D-23 · d6 Worked example · `%` as remainder · explained, 2026 → 2020.
+- D-24 · d6 Worked example · `DECIMAL(12, 2)`, why the bound · type defined; bound refuses NaN; infinity unstorable.
+- D-25 · d6 Lab step 5 · Darwin Core undefined · defined inline.
+- D-26 · d6 Exercise · `||` never shown · defined with `'1990s'`.
+- D-27 · d6 Exercise · answer's shape unsaid · one row, four columns, named.
 
 ## Guides used
 
@@ -778,5 +805,6 @@ Ran all 30 browser blocks of d1–d6 at 1280 light (d1 13, d2 15, d6 2; d3–d5 
 - 2026-11-29 11:18 UTC · S11: applied Foundations: F-13 in its own commit (`check.ts` by-value numeric compare; CK11–CK14 and learn-browser other-form test seen failing first; runaway-query flake fixed, Decisions), then 20 prose items in f1–f4 (Content changes). typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); port --check all ok; hash diff empty; learn-labs/walk/map/browser 90/90; artifacts `$S/runs/s11`, logs `$S/s11/`. No guide consulted (prose and a pure compare). Expected moves at checkpoint 3: f3 shots (prose).
 - 2026-11-29 11:45 UTC · S12: checkpoint 3. Plain build ok; hash diff empty; e2e 229/229 (none skipped/flaky, learn-timing incl., `$S/runs/gate-3`); budget 30/30 ok (LCP ms baseline → now: map 96→100 / 76→84, f3 96→116 / 96→104, playground 76→80 / 72→76; CLS max 0.030); guard (pixel comparer) 15/15, no shared shot moved; gate record 60 shots, foundations approval 4 f3 shots (S11's prose is their baseline); handoff: no done items. Tour `plans/tours/learn/3-foundations{,-answers}.md`. Logs `$S/s12/`.
 - 2026-11-29 12:08 UTC · S13: clarity read Database architecture (architect, 1280 light on :4310): 28 items, 26 accepted, 1 dropped for later (D-28 → handoff H14), 1 block (D-7, d1's Check probes insert by position; accepted, Decisions), 0 design; all 30 browser blocks match their snapshots, 71 recorded PostGIS results read. Plain build ok (`$S/s13/build.log`); origin/main c3c7b2b; handoff: no done items.
+- 2026-11-29 12:58 UTC · S14: applied Database architecture: D-7 in its own commit (`43a8338`: d1-ex's 3 probes name their columns in 004 + block files, Check sentence; learn-browser d1-ex reordered table seen failing first; port --check all ok; learn:check --update moved nothing), then 26 prose items in d1–d6 (Content changes). typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); hash diff empty; learn-labs/walk/map/browser 90/90; artifacts `$S/runs/s14`, logs `$S/s14/`. No guide consulted (prose and a block). Expected moves at checkpoint 4: d3 shots get their baseline (prose); no shared or f3 shot should move.
 
 ## Summary
