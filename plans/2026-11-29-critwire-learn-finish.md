@@ -123,7 +123,7 @@ As the Orca brief's Scope, plus `plans/tours/learn/`. The Orca plan is frozen ap
 
 - [x] Baseline: install, migrate, run typecheck, lint, unit and E2E tests; record the results under Baseline
 - [x] Architecture: `architect` writes findings and the target design
-- [ ] Fable review: `architecture-reviewer`
+- [x] Fable review: `architecture-reviewer`
 - [ ] Astra review: `astra-review` (write "Skipped: <reason>" if it's unavailable)
 - [ ] Revision: `architect` resolves MUST-FIX items (check off as "none needed" if there are none)
 - [ ] Steps: `planner` writes Steps and Verification
@@ -196,6 +196,37 @@ From `60221b1` (handover + Baseline), base `origin/main` `c3c7b2b`. Read: both p
 
 ## Architecture review (Fable)
 
+VERDICT: APPROVE_WITH_CHANGES
+
+From `2724386`. No redesign asked for or needed. C1–C13 cover the Brief's changes (gaps under MISSED), and F1–F6 hold. Checked by reading or running:
+- **F1–F4:** `track.html:1`; `crumbsHtml` private at `frame-html.ts:70`; `learn-map.spec.ts:76` needs `main a[href="/learn/"]`, nothing pins "All tracks"; MH9 `module-html.test.ts:184-185`; `moduleLink` `module-html.ts:257`. The module `<h2>`s are `map-html.ts:58`, not `:56`. 18 bare lab `<ol>`s (g1–g7, s1–s6, e1–e5).
+- **F5, metrics:** `$B/metrics.mjs <out>` runs at HEAD and leaves `$B/metrics.json` alone. V10's node command, run bare on that file: exit 0 (before-first-run +37 KB of 120 KB on the map and f3; CLS ≤ 0.0304; LCP ≤ 116 ms).
+- **Preview:** a plain `caddy file-server` on `dist/` (what `preview start critwire` runs) boots the engine and runs a playground query (10 rows), so the reads can run browser blocks on :4310.
+- **S7:** `recolor.mjs`'s token strings are in all 11 light and 11 dark sources; exporter and profile exist.
+- **Others:** `gemini-review --code <base> <plan>`; `ntfy.env` sets `NTFY_TOPIC`; handoff's last item is H12, none `done`; the repo's `delete_branch_on_merge` is false, so tour links survive the merge; 8.3 GB free.
+
+MUST-FIX:
+
+1. **Piped checks can't fail.** V10 ends `| tee $F/budget.txt` with "Passing: exit 0" (Orca plan `:650-652`); Verification sends every check through `2>&1 | tee` (`:637`); C2.6 repeats it at 8 checkpoints. The Bash tool's shell is bash 5.2 with `pipefail` off (`set -o`): `node -e 'process.exit(1)' | tee /dev/null; echo $?` prints `0`. So a budget FAIL, a failed typecheck, build, `learn:check` or e2e all "exit 0"; Orca's "checked on the Baseline against itself: exit 0" proved nothing. Fix in C2.6 and C11: each piped check starts with `set -o pipefail;` (shell state doesn't carry between calls) or tests `${PIPESTATUS[0]}`.
+2. **Fix and deferral steps against the runner's order.** A session takes the first unticked item under Steps. Three C-items break on that:
+   - **C2.4:** an unintended move is "fixed in `S<c>a` before the checkpoint ticks". Orca's letters sit after `S<c>` (Steps, "Gate fixes"), so the next session reruns the unticked checkpoint, not the fix.
+   - **C5:** uses the other convention (`S<c>a` after a ticked checkpoint, "with that checkpoint's checks") without saying which of C2.1–7 rerun. Group n's approval record exists by then, so C2.4's guard flags the group's own shots.
+   - **C7:** a reverted S7 stays the first unticked item, so the next session redoes S7 instead of S8.
+
+   Fix, one rule: (a) an unintended move is fixed in the same unit, restarting at C2.1, or its fix step is inserted above the unticked `S<c>`; (b) a handoff change to an applied track is `S<c>a` after the ticked `S<c>`: the change, then C2.1–6 again, re-recording the gate record, metrics and the approval records of the groups it meant to change, no new tour (named in the next one); (c) on C7, S7's line moves to just above a later checkpoint, S30 at the latest, so a whole e2e, the guard, the records and a tour cover it.
+3. **C11's V8 can't pass after checkpoint 9.** It allows "only shots named under Decisions and in a tour". A code-review fix (S32+) or `S31a` comes after tour 9, the last, and a shared CSS fix moves most of the 60 shots. Fix: after checkpoint 9, a moved shot is named under Decisions and in the Summary (Orca V8's wording, `:646`).
+
+MISSED:
+
+1. **The Brief's design rule isn't in C1–C13:** a finding that needs a design change the Orca plan didn't approve becomes a handoff "later" item, unless a correctness, accessibility or budget check fails without it (then Decisions). Add it to C10 (review MUST-FIX items) and C6 (read items), so the planner carries it into Steps.
+2. **No step updates `AGENTS.md` or `docs/recovery.md`** (`git diff --stat origin/main...HEAD -- AGENTS.md docs/` is empty). The branch adds build refusals (`tokenErrors`, which ties `docs.css` to `css/tokens.css`; `idErrors`; S7's diagram tokens) and `e2e/learn-ui.spec.ts`; AGENTS.md lists every refusal and spec. S7 changes state outside Git (the profile); AGENTS.md sends that to `docs/recovery.md`. Neither file is in the Orca Scope's In list: add them to S7 and S31 with a Decisions line.
+
+SHOULD-CONSIDER:
+
+1. **Refresh the reference after an intended move.** C2.5 could also re-record the earlier-group shots it just named (line and PNG). Otherwise every later guard and V8 repeat the same `FAILED` lines, and a second, unintended move of the same shot hides behind them. F6 makes `map-*` and `track-*` move at the first title or question edit.
+2. **Tour 2's inputs** are `pages/{map,setup,playground,schema-*}.html` and `data/index.html`, not `modules/<id>.html` as C3 says for every group.
+3. **S6's playground rail keeps** `#playground`, `#playground-sql`, `#playground-result` and `[data-run]`: `$B/metrics.mjs` (the "before" method, not to be edited) and `e2e/helpers.ts` select by them.
+
 ## Architecture review (Astra)
 
 ## Revision notes
@@ -215,5 +246,6 @@ From `60221b1` (handover + Baseline), base `origin/main` `c3c7b2b`. Read: both p
 
 - 2026-11-29 06:58 UTC · Baseline: venv ok, typecheck ok, test 849/849, plain build ok, hash diff empty, e2e 213/213 (`$S/runs/handover`); Orca plan `continued:` added.
 - 2026-11-29 07:04 UTC · Architecture: architect wrote the short section (approved design pointer, brief changes C1–C13, fit F1–F6 for S6/metrics, risks); no code, no checks needed.
+- 2026-11-29 07:13 UTC · Fable review: APPROVE WITH CHANGES, 3 MUST-FIX (pipefail on piped checks; fix/deferral step order vs runner; V8 after checkpoint 9), 2 missed (design-change rule, AGENTS.md/recovery.md); plan-only, no checks needed.
 
 ## Summary
