@@ -174,7 +174,7 @@ Out:
 
 - [x] Baseline
 - [x] Visual direction (frontend-design, mocks in `<state>/mocks/dist/`)
-- [ ] Architecture
+- [x] Architecture
 - [ ] Fable review
 - [ ] Astra review
 - [ ] Revision
