@@ -67,6 +67,11 @@ for (const { name, url, ready } of PAGES) {
     // A page with an editor starts the engine; its screenshots show it ready.
     if (await page.locator("textarea").count()) await waitReady(page);
     await ready?.(page);
+    // Chromium resolves the mono stack's `monospace` to one system font at first layout and to another once a full-page
+    // capture overrides the device metrics (here DejaVu Sans Mono, then Liberation Mono). That first capture paints the
+    // second font but keeps the first layout's page height (f3 at 1280 px: 28 px of blank at the foot), so the first
+    // shot alone differed from every later one and from the comparer's retakes. One throwaway capture first.
+    await page.screenshot({ fullPage: true });
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
       for (const colorScheme of SCHEMES) {
