@@ -1,23 +1,3 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>critwire Learn: lab data</title>
-<meta name="description" content="The open data files every critwire Learn lab reads: a GBIF occurrence sample, map shapes, habitat summaries and a PostGIS loader, with their sources and licenses.">
-<style>
-{{style}}</style>
-<style>
-.scroll { overflow-x: auto; margin: 0 0 1rem; }
-table { border-collapse: collapse; width: 100%; font-size: .95rem; }
-th, td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--line); }
-th { font-weight: 600; }
-.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-td .note { display: block; }
-</style>
-</head>
-<body>
-<main>
 <header>
 <p class="note"><a href="/">critwire</a> / <a href="/learn/">Learn</a></p>
 <h1>Lab data</h1>
@@ -36,8 +16,8 @@ td .note { display: block; }
 <section id="files">
 <h2>Files</h2>
 <p>Each file is a plain download; Parquet files can also be queried in place, for example from DuckDB. The labs also read critwire's species, countries and range-listings files under <a href="/#files"><code>/v1/</code></a>. The lab files sit outside <code>/v1/</code> because they change as the course does: check <a href="/learn/data/manifest.json"><code>manifest.json</code></a>, which lists every file's columns, rows, size, sha256 and sources, and the <code>/v1/</code> files' sha256 the labs were tested with.</p>
-<div class="scroll">
-<table>
+<div class="table-wrap">
+<table class="lab-table">
 <thead><tr><th>File</th><th class="num">Rows</th><th class="num">Size</th><th>Sources</th></tr></thead>
 <tbody>
 {{files}}
@@ -73,8 +53,8 @@ td .note { display: block; }
 <section id="datasets">
 <h2>Datasets</h2>
 <p>The {{datasetCount}} datasets in the sample, with the publisher that shared each, its DOI, its declared license and how many of its records the sample holds. The same list is in <a href="/learn/data/datasets.csv"><code>datasets.csv</code></a>.</p>
-<div class="scroll">
-<table>
+<div class="table-wrap">
+<table class="lab-table">
 <thead><tr><th>Dataset</th><th>Publisher</th><th>DOI</th><th>License</th><th class="num">Records</th></tr></thead>
 <tbody>
 {{datasets}}
@@ -82,6 +62,3 @@ td .note { display: block; }
 </table>
 </div>
 </section>
-</main>
-</body>
-</html>

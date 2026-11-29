@@ -1,16 +1,20 @@
 // Learn's HTML pages (plan D12): each page's main inside site/learn/layout.html, with the home's font (docs.ts FONT,
 // FONT_LICENSE: one file at one URL, cached across the home and Learn) and the bundle's two URLs (assets.ts writeAssets): the map and the track pages (map-html.ts), the playground (with schema
-// v2's tables listed), the three schema pages (schema-html.ts), the setup page and each built module (its fragment's
-// block slots filled by module-html.ts, a module inside its frame).
+// v2's tables listed), the three schema pages (schema-html.ts), /learn/data/ (page.ts, from the published manifest), the
+// setup page and each built module (its fragment's block slots filled by module-html.ts, a module inside its frame).
+// The layout's band lists the course's shared pages, the current one marked (aria-current, set here: the build is the one
+// place the current page is decided; nav.ts swaps the band in with each page), and a page with a description gets its meta.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import type { DownloadKind } from "../../learn/assemble.ts";
 import { SETUP_PAGE, type CoursePage, type Curriculum } from "../../learn/course.ts";
 import { FONT, FONT_LICENSE } from "../docs.ts";
 import { esc, fillSlots } from "../html.ts";
 import type { BundleUrls } from "./assets.ts";
+import type { LabManifest } from "./data.ts";
 import { DRAWN_ERDS, type ErdTexts } from "./erd.ts";
 import { mapMain, trackMain } from "./map-html.ts";
 import { moduleFrame, moduleUrl, renderFragment, type PageContext } from "./module-html.ts";
+import { labMain, labPageTemplate, type LabPageInput } from "./page.ts";
 import { SCHEMA_URLS, schemaMain, tablesList } from "./schema-html.ts";
 
 const learnDir = new URL("../../../site/learn/", import.meta.url);
@@ -21,6 +25,8 @@ export interface LearnPage {
   /** <body data-page>: the bundle's init for it (site/learn/src/app.ts). */
   page: string;
   title: string;
+  /** Its <meta name="description">, if it has one. */
+  description?: string;
   /** Its <main> content (HTML). */
   main: string;
 }
@@ -39,10 +45,12 @@ export interface PagesInput {
   /** site/learn/erd/'s sources (erd.ts). */
   erds: ErdTexts;
   context: CourseContext;
+  /** /learn/data/'s inputs: the published manifest.json, the sample's datasets and their counts. */
+  lab: LabPageInput & { manifest: LabManifest };
 }
 
 /** Every Learn page this build writes. Pure. */
-export function learnPages({ curriculum, pages, downloads, templates, erds, context }: PagesInput): LearnPage[] {
+export function learnPages({ curriculum, pages, downloads, templates, erds, context, lab }: PagesInput): LearnPage[] {
   const out: LearnPage[] = [
     { dir: "", page: "map", title: "Course map", main: mapMain(curriculum, templates.map) },
     ...curriculum.tracks.map((t): LearnPage => ({ dir: `${t.id}/`, page: "track", title: t.title, main: trackMain(curriculum, t, templates.track) })),
@@ -50,6 +58,7 @@ export function learnPages({ curriculum, pages, downloads, templates, erds, cont
     ...DRAWN_ERDS.map((n): LearnPage => ({
       dir: SCHEMA_URLS[n].slice("/learn/".length), page: "schema", title: SCHEMA_TITLES[n], main: schemaMain(n, erds, templates[`schema-${n}`]),
     })),
+    { dir: "data/", page: "data", title: "Lab data", description: DATA_DESCRIPTION, main: labMain(templates.data, lab.manifest, lab) },
   ];
   for (const { page, blocks } of pages) {
     const main = renderFragment(page.html, { ...context, file: page.file, blocks: new Map(blocks.map((b) => [b.id, b])), downloads: downloads.get(page.id) ?? {} });
@@ -71,10 +80,21 @@ export function focusableScrollers(main: string): string {
   return main.replace(SCROLLER, (tag, name: string) => (/\stabindex=/.test(tag) ? tag : `<${name} tabindex="0"${tag.slice(name.length + 1)}`));
 }
 
+const DATA_DESCRIPTION = "The open data files every critwire Learn lab reads: a GBIF occurrence sample, map shapes, habitat summaries and a PostGIS loader, with their sources and licenses.";
+
+// The band's links: the course's shared pages, by their folder under /learn/.
+const BAND: readonly (readonly [dir: string, text: string])[] = [["", "Learn"], ["setup/", "Setup"], ["playground/", "Playground"], ["data/", "Lab data"]];
+
+/** The band's list, the page in `dir` marked current. Pure. */
+export const bandNav = (dir: string) =>
+  `<ul>${BAND.map(([d, text]) => `<li><a href="/learn/${d}"${d === dir ? ' aria-current="page"' : ""}>${esc(text)}</a></li>`).join("")}</ul>`;
+
 /** A page: `main` (HTML) inside `layout`. Pure. */
-export function renderPage(layout: string, bundle: BundleUrls, page: Pick<LearnPage, "page" | "title" | "main">): string {
+export function renderPage(layout: string, bundle: BundleUrls, page: Pick<LearnPage, "dir" | "page" | "title" | "description" | "main">): string {
   return fillSlots(layout, {
     title: esc(page.title),
+    meta: page.description === undefined ? "" : `<meta name="description" content="${esc(page.description)}">\n`,
+    nav: bandNav(page.dir),
     fontUrl: esc(`/${FONT}`),
     fontLicenseUrl: esc(`/${FONT_LICENSE}`),
     css: `<link rel="stylesheet" href="${esc(bundle.css)}">`,
@@ -87,11 +107,12 @@ export function renderPage(layout: string, bundle: BundleUrls, page: Pick<LearnP
 const SCHEMA_TITLES = { schema: "Schema: the browser's tables", lab: "Lab schema: the PostGIS tables", star: "Star schema: what Power BI reads" };
 
 const TEMPLATES = ["map", "track", "playground", "schema-schema", "schema-lab", "schema-star"] as const;
-export type Templates = Record<(typeof TEMPLATES)[number], string>;
+/** site/learn/pages/*.html, and `data`: site/learn/data/index.html. */
+export type Templates = Record<(typeof TEMPLATES)[number] | "data", string>;
 
 export async function readTemplates(): Promise<Templates> {
   const texts = await Promise.all(TEMPLATES.map((t) => readFile(new URL(`pages/${t}.html`, learnDir), "utf8")));
-  return Object.fromEntries(TEMPLATES.map((t, i) => [t, texts[i]!])) as Templates;
+  return { ...Object.fromEntries(TEMPLATES.map((t, i) => [t, texts[i]!])), data: await readFile(labPageTemplate, "utf8") } as Templates;
 }
 
 /** Writes each page under `out`/learn/<dir>index.html. */

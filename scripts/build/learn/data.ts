@@ -1,20 +1,18 @@
 // /learn/data/ (plan D9.3, D9.7–9.9, 004 §4): the lab files. occurrences.{parquet,csv} and datasets.csv, written by
 // DuckDB from derive's rows through one typed table each (the types 004 §4.2 publishes), sorted by key, with fixed
 // writer options; byte copies of data/learn/'s files, checked against their provenance by readBuildInputs; the
-// PostGIS loader postgis/learn_curriculum.sql, generated from those published files (004 §4.3); then manifest.json,
-// index.html and the 120 MB cap over the whole folder.
+// PostGIS loader postgis/learn_curriculum.sql, generated from those published files (004 §4.3); then manifest.json.
+// Its index.html is a Learn page (pages.ts), and site.ts writeLearn checks the 120 MB cap over the whole folder after it.
 import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { formatJson } from "../../json.ts";
 import { OCCURRENCE_COLUMNS, type LearnResult, type OccurrenceRow, type SampleDatasetRow } from "../../derive/sample.ts";
 import { labDataDir, type LabFile } from "../../learn/lab-files.ts";
 import { createTable, sqlPath, withOfflineDuckDb, type ColumnType } from "../duckdb.ts";
-import { styleSheet } from "../html.ts";
 import { childFile } from "../paths.ts";
-import { assertCap, fileSizes, LEARN_CAP, totalBytes } from "./cap.ts";
+import { fileSizes, LEARN_CAP, totalBytes } from "./cap.ts";
 import { credits, LAB_FILES, type Credit, type CreditContext } from "./credits.ts";
 import { labLoader } from "./loader.ts";
-import { labPageTemplate, renderLabPage } from "./page.ts";
 
 const LOADER = "postgis/learn_curriculum.sql";
 
@@ -120,14 +118,7 @@ export async function labManifest(out: URL, { ctx, learn, tables }: { ctx: Credi
   };
 }
 
-// Writes <out>/learn/data/manifest.json and index.html (after writeLearnData and writeLabLoader), then refuses the
-// folder above the cap.
+// Writes <out>/learn/data/manifest.json (after writeLearnData and writeLabLoader).
 export async function writeLabIndex(out: URL, args: { ctx: CreditContext; learn: LearnResult; tables: Record<string, number> }): Promise<void> {
-  const dir = new URL("learn/data/", out);
-  const manifest = await labManifest(out, args);
-  await writeFile(childFile(dir, "manifest.json"), formatJson(manifest));
-  const page = renderLabPage(await readFile(labPageTemplate, "utf8"), await readFile(styleSheet, "utf8"), manifest,
-    { datasets: args.learn.datasets, counts: args.learn.contributions.datasets });
-  await writeFile(childFile(dir, "index.html"), page);
-  assertCap("dist/learn/data/", await fileSizes(dir));
+  await writeFile(childFile(new URL("learn/data/", out), "manifest.json"), formatJson(await labManifest(out, args)));
 }

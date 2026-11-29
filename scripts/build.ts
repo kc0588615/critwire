@@ -1,6 +1,6 @@
 // pnpm build [--draft] (plan §3, D9.1): checks data/ and site/learn/ offline, rebuilds DATABASE_URL from it, then writes the static
 // site to dist/: /v1, the docs page and its font (/fonts/), then /learn/data/, whose lab tables it rebuilds from those bytes and checks, its
-// loader, the Power BI star (d6's star.sql in DuckDB, each result checked against PostGIS's), manifest and index page;
+// loader, the Power BI star (d6's star.sql in DuckDB, each result checked against PostGIS's) and manifest (its index page is written with Learn's pages);
 // each block reading /v1/range-listings.parquet is checked against its snapshot (listing-blocks.ts);
 // both 120 MB caps are enforced; a lab learn:check didn't prove as it is now (site/learn/labs/checked/checked.json)
 // fails a plain build. Then Learn's assets: the vendored engine, the extension mirror and the bundle (plan D8.6).
@@ -82,7 +82,7 @@ console.log(`learn listing blocks: ${listings.length} checked`);
 await writeLabIndex(out, { ctx: labCredits, learn, tables: projection.tables });
 // checked.json against what this build publishes (plan D6): learn:check ran every lab block and download as they are now.
 assertLabsFresh(fileURLToPath(out), pages, labCredits, { draft });
-await writeLearn(out, learnInputs, { draft });
+await writeLearn(out, learnInputs, { draft, lab: { datasets: learn.datasets, counts: learn.contributions.datasets } });
 
 // Every file with its size in bytes, sorted by path (for the PR body).
 const dist = fileURLToPath(out);

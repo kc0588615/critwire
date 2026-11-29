@@ -16,8 +16,9 @@
 // plan §5); c1's feed and its schema (labs/c1-feed.json, labs/c1-feed.schema.json), once the course has c1-feed-file
 // and the feed is written; the drawn ERDs (schema/<name>.svg); the teaching
 // diagrams (diagrams/<name>.svg and <name>-dark.svg); then the pages
-// (pages.ts: the schema pages from the ERD sources), which read checked.json, the star manifest writeStar wrote and the
-// published feed (the Power BI inputs).
+// (pages.ts: the schema pages from the ERD sources, /learn/data/ from its published manifest.json), which read
+// checked.json, the star manifest writeStar wrote and the published feed (the Power BI inputs); then the 120 MB cap over
+// dist/learn/data/, its index.html included.
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
@@ -33,6 +34,9 @@ import { LABS_REQUIREMENTS } from "../../venv.ts";
 import { DUCKDB_EXT, DUCKDB_WASM } from "../../../site/learn/src/assets.ts";
 import type { PowerBiInput } from "./module-html.ts";
 import { TOKENS_CSS, assetErrors, tokenErrors, writeAssets } from "./assets.ts";
+import { assertCap, fileSizes } from "./cap.ts";
+import type { LabManifest } from "./data.ts";
+import type { LabPageInput } from "./page.ts";
 import { docsStyle } from "../docs.ts";
 import { feedAttribution, type CreditContext } from "./credits.ts";
 import { learnPages, readTemplates, writePages } from "./pages.ts";
@@ -102,8 +106,11 @@ export function assertLabsFresh(dist: string, pages: readonly CoursePage[], labC
   else if (errors.length) throw new Error(`site/learn/labs: ${errors.length} error(s):\n${errors.join("\n")}`);
 }
 
-/** Writes the Learn site under `out` (dist/): the assets, the downloads, the ERD SVGs, the diagrams, then the pages. */
-export async function writeLearn(out: URL, { curriculum, pages, erds, svgs, diagrams }: LearnInputs, { draft }: { draft: boolean }): Promise<void> {
+/**
+ * Writes the Learn site under `out` (dist/): the assets, the downloads, the ERD SVGs, the diagrams, then the pages;
+ * `lab`: /learn/data/'s datasets and counts. Then refuses dist/learn/data/ over the cap.
+ */
+export async function writeLearn(out: URL, { curriculum, pages, erds, svgs, diagrams }: LearnInputs, { draft, lab }: { draft: boolean; lab: LabPageInput }): Promise<void> {
   const bundle = await writeAssets(out);
   console.log(`learn assets: engine ${DUCKDB_WASM.version}, extensions ${DUCKDB_EXT.names.join(", ")}, bundle ${bundle.js} ${bundle.css}`);
 
@@ -132,6 +139,7 @@ export async function writeLearn(out: URL, { curriculum, pages, erds, svgs, diag
   for (const [n, text] of diagrams.svgs) await writeFile(new URL(n, drawn), text);
 
   const star = (JSON.parse(await readFile(new URL("learn/data/star/manifest.json", out), "utf8")) as StarManifest).files;
+  const manifest = JSON.parse(await readFile(new URL("learn/data/manifest.json", out), "utf8")) as LabManifest;
   const inputs = new Map<string, PowerBiInput>(Object.entries(star).map(([f, { rows, sha256 }]) => [`star/${f}`, { url: `/learn/data/star/${f}`, rows, sha256 }]));
   if (feed !== undefined) {
     const rows = (JSON.parse(feed) as { cells: unknown[] }).cells.length;
@@ -151,7 +159,9 @@ export async function writeLearn(out: URL, { curriculum, pages, erds, svgs, diag
       erdTitles: { schema: parseErd(erds.schema).title!, lab: parseErd(erds.lab).title! },
       diagrams: diagrams.diagrams,
     },
+    lab: { ...lab, manifest },
   });
   await writePages(out, bundle, html);
   console.log(`learn html: ${html.map((p) => `/learn/${p.dir}`).join(", ")}`);
+  assertCap("dist/learn/data/", await fileSizes(new URL("learn/data/", out)));
 }

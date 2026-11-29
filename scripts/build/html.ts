@@ -1,14 +1,11 @@
 // HTML for the build's pages (plan D9.2): escaping, links and {{slot}} filling, shared by dist/index.html and
-// dist/learn/data/index.html. Pure.
+// Learn's pages. Pure.
 
 const ESCAPES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 export const esc = (value: string | number) => String(value).replace(/[&<>"']/g, (c) => ESCAPES[c]);
 export const link = (href: string, text: string) => `<a href="${esc(href)}">${esc(text)}</a>`;
 // A license's name, linked to its deed when it has one (licenseUrl).
 export const licenseLink = (license: string, url: string | null) => (url === null ? esc(license) : link(url, license));
-
-// site/style.css, inlined into each page through its {{style}} slot.
-export const styleSheet = new URL("../../site/style.css", import.meta.url);
 
 // text, unchanged, for a <style> or <script> slot (fillSlots inserts it verbatim). Throws, naming the file (name), for
 // text that would end the element early: its own end tag in any case, and in a script `<!--` too, whose escape states

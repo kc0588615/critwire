@@ -1,4 +1,4 @@
-/* Base: page, text, code, focus (what site/style.css held for Learn, on the tokens). Flat selectors, no global reset
+/* Base: page, text, code, focus (on the tokens). Flat selectors, no global reset
    beyond box-sizing, so a browser that lacks a newer feature still gets the page. */
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -27,7 +27,8 @@ pre code { overflow-wrap: normal; white-space: pre; }
 pre.wrap code { white-space: pre-wrap; overflow-wrap: anywhere; }
 :not(pre) > code { background: var(--fern); border-radius: 4px; padding: .05em .3em; }
 :where(a, button, summary, textarea, [tabindex="0"]):focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
-main h1[tabindex="-1"]:focus { outline: none; }
+/* main (the skip link's target) and a swap's focus target (nav.ts gives it tabindex="-1") take focus without a ring. */
+main:focus, main [tabindex="-1"]:focus { outline: none; }
 dt { font-weight: 600; margin-top: .75rem; }
 dd { margin: .15rem 0 0 1rem; overflow-wrap: anywhere; }
 dt.group { margin-top: 1.5rem; }

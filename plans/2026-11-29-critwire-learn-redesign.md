@@ -566,7 +566,7 @@ From `04e50d7`. `S=/srv/critter-ai/agent-state/orca/critwire-learn-redesign`, `B
 ### Shared layer
 
 - [x] S1. **Tokens, font, stylesheet** (§2.1, §2.2; F3, F4). Tests first: §4.1 `tokenErrors` in `scripts/build/learn/assets.test.ts`. Code: `site/learn/src/css/{tokens,base,chrome,frame,blocks,results,course}.css`, imported in order by `site/learn/src/learn.css` (still the one CSS entry); today's `learn.css` and `site/style.css` rules move in, one button rule, no hard-coded colour. `tokenErrors` in `scripts/build/learn/assets.ts`, called from `readLearnInputs` (`site.ts`). `layout.html` drops `{{style}}` and gains the `color-scheme` meta, the font preload and the inline `@font-face`, `{{fontUrl}}`/`{{fontLicenseUrl}}` from `docs.ts`'s `FONT`/`FONT_LICENSE`, filled in `pages.ts` (which stops reading `site/style.css`); body `font-size-adjust: .496`. `site/style.css` and `html.ts`'s `styleSheet` stay for `/learn/data/` until S2. Specs: learn-walk, learn-map, learn-labs, learn-screens, learn-timing (setup median ≤ 4,350 ms with the preload).
-- [ ] S2. **Chrome; `/learn/data/` in the layout** (§2.1, §2.3; F1, F2, F6, F8, F11). Tests first: learn-ui History, and the Focus checks for the skip link, `main` without a ring, a swap to a hash, and the band's `aria-current` and description meta following a swap into and out of `/learn/data/`. Code:
+- [x] S2. **Chrome; `/learn/data/` in the layout** (§2.1, §2.3; F1, F2, F6, F8, F11). Tests first: learn-ui History, and the Focus checks for the skip link, `main` without a ring, a swap to a hash, and the band's `aria-current` and description meta following a swap into and out of `/learn/data/`. Code:
   - `layout.html`: skip link; `header.site` (wordmark, `<nav aria-label="Learn">` list from `{{nav}}`, `#engine-status`, `#nav-status`); `{{meta}}`; `<main id="main" tabindex="-1">`; footer font line. `pages.ts` fills `{{nav}}` (`aria-current="page"` on the exact page) and `{{meta}}`. Status-line CSS (`body:has(main textarea)`, `body[data-engine]`).
   - `site/learn/src/nav.ts`: `shown`, same-page `popstate` without a swap, band nav and meta swapped, focus on the hash target else the h1, `LEARN_PAGE` admits `/learn/data/` itself, nothing below it.
   - `/learn/data/`: `site/learn/data/index.html` becomes a main-only fragment (head and `<style>` out, its table rules into `css/results.css`; its crumb stays until S3, so Q11 holds); `page.ts` → `labMain`; `data.ts`'s `writeLabIndex` writes only `manifest.json`; `site.ts`: `learnPages` adds the data page, `writeLearn` reads the published `manifest.json` and calls `assertCap("dist/learn/data/", …)` after writing it (so `index.html` counts); `scripts/build.ts`: line 85 and header lines 2–3 as Decisions approved, nothing else; `site/style.css` and `styleSheet` deleted.
@@ -713,6 +713,15 @@ S1 (quotes verbatim from modern-web-guidance):
 - `color`: `tokens.css`'s forced-colors block maps every colour token, Learn's sheet, on-moss, rust, mat and scrim included ("Define system color fallbacks for color tokens using `@media (forced-colors: active)`."); disabled buttons dashed as well as dimmed.
 - `visually-stable-font-fallbacks`: body `font-size-adjust: 0.496`, none on code, pre and textarea ("The `font-size-adjust` property solves this by normalizing the size of the font based on a specific metric").
 
+S2 (quotes verbatim from modern-web-guidance):
+- `accessibility`:
+  - skip link first in the body, to `<main id="main" tabindex="-1">` ("Provide skip links prior to repeated content like site headers with navigation");
+  - hidden until focused, then fixed at the top corner, so it moves nothing ("a skip link to the main content typically wants fixed positioning at the top-left of the viewport so the rest of the page doesn't shift");
+  - `main` and a swap's `tabindex="-1"` target keep `outline: none`: they take focus only by script or the skip link, never by Tab, as on the home (Architecture §2.7), against "Don't disable browser native focus indicators without providing a replacement custom focus indicator", which is about controls.
+- `navbar`: the band's list, `aria-current="page"` set at build time on the exact page, weight plus a 3px moss underline ("Set it at build time or with JavaScript, and use `[aria-current="page"]` as the CSS styling hook"; "Do not indicate the current page with color alone").
+- `html`: after a swap, focus on the URL's target (`tabindex="-1"` if it can't take it), else the h1, without `preventScroll` ("DO move focus to the start of newly injected content when it is added in direct response to a user action"; "DON'T use `node.focus({ preventScroll: true })` without usability validation").
+- `stack-drill-down` (as in Revision): `nav.ts`'s `shown` page key; a same-page popstate doesn't swap ("Tracked manually because history.state on a popstate event tells us the destination depth but not where we came from.").
+
 ## Content changes
 
 ## Code review (Astra)
@@ -732,6 +741,7 @@ S1 (quotes verbatim from modern-web-guidance):
 - 2026-11-29 · Architect (revision): guide conflict. The `scrollspy` guide wants an `IntersectionObserver` fallback where `scroll-target-group` is missing; Learn keeps home D9's landing-line fallback, because the observer's band picks the wrong section in tall windows (tested on the home).
 - 2026-11-29 · Architect (revision): `docs.css:2`'s comment ("Learn, which keeps site/style.css") goes stale in S2 and stays: docs.css is inlined in `dist/index.html`, which stays byte-identical. The same handoff note names it.
 - 2026-11-29 · S1: the footer's font line (`{{fontLicenseUrl}}`, the home's wording) lands in S1 with the font, not S2, since S1 fills both font slots and `fillSlots` refuses an unused one; S2 keeps the rest of the footer work. Two tokens beyond the Visual direction, so no rule holds a colour: `--mat` (#fff in both schemes; ERDs are drawn for white, out of scope) and `--scrim` (the dialog backdrop).
+- 2026-11-29 · S2: the map's in-main nav is renamed "Course pages" now, not in S6: the band's new `<nav aria-label="Learn">` made axe's `landmark-unique` fail on the map (Finding 8). learn-ui History runs on d1 (keys), not f3: f3 has no in-page link until S3's index, and d1 has editors and `Runs after:` links; S3 adds the index link to the same test. `/learn/data/`'s tables reuse `.table-wrap` (so `focusableScrollers` makes them keyboard-scrollable) and the dictionary table rule, plus `table.lab-table`; its title is now the layout's `Lab data · critwire Learn`.
 
 ## Log
 
@@ -745,6 +755,7 @@ S1 (quotes verbatim from modern-web-guidance):
 - 2026-11-29 03:51 UTC · Gate 1 design: Danby approved (incl. build.ts line); Steps started.
 - 2026-11-29 04:01 UTC · Steps: 31 (S1–S8 = Architecture §6's pieces, S9 gate 2, Read/Apply/Prepare gate per track S10–S30, S31 Verification); approval groups + sha256 guard; Verification V1–V12 (budget command checked on the Baseline, exit 0; release dry run added).
 - 2026-11-29 04:17 UTC · S1: `css/{tokens,base,chrome,frame,blocks,results,course}.css` via `learn.css` (one button rule, no hard-coded colour), head color-scheme meta + font preload + `@font-face`, footer font line, `tokenErrors` (10 tests first, seen failing). typecheck ok; test 834/834; plain build ok, no stale lab; hash diff empty; learn-walk/map/labs/screens/timing 81/81 (setup median 3,564 ms ≤ 4,350); artifacts `$S/runs/s1`.
+- 2026-11-29 04:44 UTC · S2: band (wordmark, `{{nav}}` list with build-time aria-current, status line reserved on editor pages), skip link, `main#main`, `{{meta}}`; `nav.ts` same-page popstate keeps the page, swaps band + description meta, focuses the hash target else h1, admits `/learn/data/`; `/learn/data/` in the layout (`labMain`, manifest-only `writeLabIndex`, cap in `writeLearn`, build.ts line); `site/style.css`, `styleSheet` deleted; map nav "Course pages". learn-ui 4 checks seen failing first. typecheck ok; test 834/834; plain build ok, no stale lab; hash diff empty; learn-ui/data/map/labs/walk 88/88; CLS f3 0 / 0.0304, playground 0 / 0.0304 (1280 / 375; Baseline 0.0137 / 0.0332); artifacts `$S/runs/s2`.
 
 ## Summary
 
