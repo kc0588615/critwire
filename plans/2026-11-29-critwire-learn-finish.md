@@ -526,6 +526,7 @@ Review fix steps (`S32`, `S33`, …) go here, below S31, above the next heading.
   - step 3: move "run `s4-cells` itself again to bring the devil's back" after step 4's export, and say to close that psql session first (`s5_gistar` is a `TEMP VIEW` on `s4_neighbours`, so `s4-cells`' `DROP VIEW s4_neighbours` fails in the same session).
   Each sentence checked against its block file. Checks: Every step's, C16's loop (a module edit); specs learn-labs, learn-walk, learn-map (pinned text). c1's shots move: guard (S8's pixel comparer) against `$S/approved/`, re-record each c1 move (C4), named under Decisions. Content changes logged.
 - [x] S35 · **Fix: `/learn/data/`'s numbers right-aligned** (Astra code MUST-FIX 6). `results.css:51`'s `table.lab-table td`/`th` (0,1,2) outrank `.num` (0,1,0), so Rows, Size and Records left-align, against the rule's own comment. Fix: `table.lab-table :is(th, td).num { text-align: right; }` (or the same selector folded into `.num`'s rule). Tests first: a `learn-ui` check that `/learn/data/`'s `td.num` computes `text-align: right`; seen failing first. Checks: Every step's (plain build; `data/index.html` unchanged); specs learn-ui, learn-screens guard: `data-*` shots move, re-record each (C4, shared group), named under Decisions.
+- [ ] S36 · **Fix: block head strips lose the map's `.tools` margin** (Fable code MUST-FIX 1). `course.css:23-24`'s unscoped `.tools`/`.tools li` (the map's `ul.tools`) also match `blockHead`'s `span.tools` (`frame-html.ts:21`), and `.block-head .tools` (`blocks.css:16`) leaves its `margin-block-end: 1.25rem`, so every head strip is ≈ 59 px, not `--target + .9rem + 1px`, with its tools above the label's centre line. Fix: scope them to the map (`.intro .tools`, `.intro .tools li`); drop the dead `.tools li` from `frame.css:20`. Tests first: a `learn-ui` check that an unwrapped head strip on f3 (1280) is `--target + .9rem + 1px` tall (±1 px) and its label and tools share a centre line (±1 px), and that the map's `ul.tools` keeps its grid; seen failing first. Checks: Every step's (plain build; no page source edited); specs learn-ui, learn-walk, learn-screens guard: every shot with a head strip moves (≈ 44), re-record each (C4, all groups), named under Decisions; the map's shots must not move.
 
 ### After S31: reviews, final Verification, release (no checkboxes)
 
@@ -1158,6 +1159,24 @@ Lead: no MUST-FIX, no fix steps. The 4 SHOULD-CONSIDER items go to the Summary.
 
 ## Code review (Fable)
 
+origin/main `c3c7b2b`, 2026-11-29. `architecture-reviewer` subagent on `git diff origin/main...HEAD` against both plans:
+
+VERDICT: APPROVE_WITH_CHANGES
+
+MUST-FIX:
+1. [site/learn/src/css/course.css:24](site/learn/src/css/course.css#L24) — The map's unscoped `.tools { display: grid; …; margin: 0 0 1.25rem; padding: 0; list-style: none; }` also matches the `<span class="tools">` that `blockHead` puts in every head strip (`scripts/build/learn/frame-html.ts:21`; 309 strips in `dist/`, against one `ul.tools` on the map). `.block-head .tools` (`blocks.css:16`) overrides only `display`, `gap` and `margin-inline-start`, so the 1.25rem bottom margin stays.
+   - Failure: every editor, exercise, lab, Power BI, Show answer and prose-sample strip is ≈ 59 px tall instead of the 39.4 px `blocks.css:6-10` states; Copy and Schema sit ≈ 10 px above the label's centre line; at 375 px a blank band sits under the wrapped buttons. Evidence: `$S/approved/foundations/f3-1280-light.png` y 546–604, `$S/approved/database-architecture/d3-375-dark.png`; the playground strip (no `.tools`) is the intended 39 px; the mock `$S/mocks/shots/f3-1280-light.png` centres label and button. The checkpoints recorded this state as reference, so the guard can't see it.
+   - Fix: scope the map's rules (`.intro .tools`, `.intro .tools li`, `course.css:24-25`), drop the dead `.tools li` from `frame.css:20`. learn-ui check first, seen failing: an unwrapped strip is `--target + .9rem + 1px` tall, label and tools share a centre line. Moves ≈ 44 approved shots (setup, data, f3, d3, g3, g7, s4, s5, e2, p3, c1); re-record per C4, name under Decisions and in the Summary.
+
+SHOULD-CONSIDER:
+1. [site/learn/src/css/blocks.css:56-58](site/learn/src/css/blocks.css#L56) — The verdict has only the moss or rust bar; the approved design adds ✓ / ✗ (Visual direction, "Exercises and hints"; §2.6 "✓/✗ from CSS"), and no Decision drops it. Moss/rust is a red-green pair, so for many readers only the words differ. Add `::before` marks keyed on `data-ok`, or record the drop.
+2. [site/learn/src/nav.ts:44-49](site/learn/src/nav.ts#L44) — A swap keeps the tab's stylesheet and script: after a deploy that changes markup, a tab opened before it shows new pages under old CSS/JS until reload. Compare the fetched page's bundle URLs with the document's and take the full-load fallback when they differ. Helps later deploys, not this one.
+3. [site/learn/src/css/frame.css:7](site/learn/src/css/frame.css#L7) — `content: "/" / ""` has no plain fallback; Firefox < 128 and Safari < 17.4 drop it and the crumbs lose their separators. Put `content: "/";` first.
+4. [scripts/build/learn/module-html.ts:288](scripts/build/learn/module-html.ts#L288) — Module crumbs repeat `{ href: "/learn/", text: "Learn" }` instead of `LEARN_CRUMB` (`frame-html.ts:71`).
+5. [site/learn/src/css/course.css:71](site/learn/src/css/course.css#L71) — At ≥ 64rem, "(a view)" wraps under `species_taxonomy` flush on the rail's rule, outside the links' padding (`$S/approved/shared/playground-1280-light.png`). Keep it on the link's line or indent it.
+
+Lead: MUST-FIX 1 checked and accepted: `course.css:23`'s `.tools` is new on this branch (main had only `.tools li`), `blockHead` emits `span.tools`, and `.block-head .tools` sets no block margin → S36. Not a design change (restores the strip `blocks.css` and the approved mock state). The 5 SHOULD-CONSIDER go to the Summary.
+
 ## Release
 
 ## Decisions
@@ -1185,6 +1204,7 @@ Lead: no MUST-FIX, no fix steps. The 4 SHOULD-CONSIDER items go to the Summary.
 - 2026-11-29 · S33: test is CK15 in `scripts/learn/exercise.test.ts` (where CK1–CK14 live; the step named `check.test.ts`, which is A1's other file). `byValue` now takes a whole `Result` and reads its own `numeric`; `bothNumeric` and the column-order branch's separate `own` helper removed (the main compare now uses the same normalization). Not in learn:check's closure: plain build had no stale lab.
 - 2026-11-29 · S34: c1's 4 shots (capstone group) **re-recorded** (intended): S34's longer Lab steps 1–4; rows above the Lab identical (first differing row 6,024 at 1280, 9,711 at 375), pages 168 / 533 px taller. Guard after: 15/15 (`$S/s34/guard-after.log`). Step 3 also says to run the learner's copy of `s4-cells` in a new session (beyond Astra's text): the same `TEMP VIEW` dependency fails the copy's `DROP VIEW` in a session that ran the worked example's `s5-gistar`.
 - 2026-11-29 · S35: `data-*`'s 4 shots (shared group) **re-recorded** (intended): `table.lab-table :is(th, td).num { text-align: right; }` moves only Rows, Size and Records right (diff image: those columns alone, page height unchanged). Guard after: 15/15 (`$S/s35/guard-after.log`). Shared shots moved after checkpoint 9: named in the Summary (C11).
+- 2026-11-29 · Fable code review: MUST-FIX 1 accepted as real, not a design change (C10): `.tools { … margin: 0 0 1.25rem }` (`course.css:23`, new on this branch; main had `.tools li` only) matches `blockHead`'s `span.tools`, which `.block-head .tools` doesn't reset in the block axis → S36. SHOULD-CONSIDER 1–5 (verdict ✓/✗ marks, swap across deploys, crumb `content` fallback, module crumbs' `LEARN_CRUMB`, playground rail "(a view)" wrap) → Summary.
 
 ## Log
 
@@ -1226,5 +1246,6 @@ Lead: no MUST-FIX, no fix steps. The 4 SHOULD-CONSIDER items go to the Summary.
 - 2026-11-29 22:52 UTC · S34: c1 Lab steps 1–4 run as written (C-18–C-20, checked against `e1-submit.py`, `s1-devil.sql`, `s4-cells.sql`, `s5-gistar.sql`). typecheck ok; test 862/862; C16 loop ok (`checked.json` unchanged); hash diff empty; learn-labs/walk/map/screens 83/83 (`$S/runs/s34`); guard: c1's 4 shots moved, re-recorded, guard-after 15/15; handoff: no done items. Logs `$S/s34/`.
 - 2026-11-29 23:15 UTC · S35: `/learn/data/`'s Rows, Size, Records right-aligned (`results.css`: `table.lab-table :is(th, td).num`); learn-ui Results case seen failing first. typecheck ok; test 862/862; plain build ok; hash diff empty; learn-ui/screens 56/56 (`$S/runs/s35`); guard: data's 4 shots moved, re-recorded, guard-after 15/15; handoff: no done items. No guide consulted (one specificity fix). Logs `$S/s35/`.
 - 2026-11-29 23:22 UTC · Gemini code review: origin/main c3c7b2b; exit 0, APPROVE, no MUST-FIX, 4 SHOULD-CONSIDER (rail link target on wide coarse pointers, playground Copy, crumb-from-fragment test, AGENTS.md `LEARN_SCREENS_APPROVED`) → Summary; plan-only, no checks needed. Raw output `$S/gemini/out.md`.
+- 2026-11-29 23:35 UTC · Fable code review: origin/main c3c7b2b; architecture-reviewer, APPROVE_WITH_CHANGES, 1 MUST-FIX (unscoped map `.tools` margin in every block head strip; confirmed) → S36, 5 SHOULD-CONSIDER → Summary; plan-only, no checks needed.
 
 ## Summary
