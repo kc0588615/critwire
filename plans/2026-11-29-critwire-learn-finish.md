@@ -122,7 +122,7 @@ As the Orca brief's Scope, plus `plans/tours/learn/`. The Orca plan is frozen ap
 ## Stages
 
 - [x] Baseline: install, migrate, run typecheck, lint, unit and E2E tests; record the results under Baseline
-- [ ] Architecture: `architect` writes findings and the target design
+- [x] Architecture: `architect` writes findings and the target design
 - [ ] Fable review: `architecture-reviewer`
 - [ ] Astra review: `astra-review` (write "Skipped: <reason>" if it's unavailable)
 - [ ] Revision: `architect` resolves MUST-FIX items (check off as "none needed" if there are none)
@@ -148,6 +148,52 @@ Pre-existing failures: none. The branch as handed over fits S6 onward: S5's Log 
 
 ## Architecture
 
+From `60221b1` (handover + Baseline), base `origin/main` `c3c7b2b`. Read: both plans, and the files, specs, scripts and commands S6–S31 and V1–V12 name (checked below). No redesign.
+
+**Approved design (binding, unchanged):** `plans/2026-11-29-critwire-learn-redesign.md` (frozen): `## Visual direction`; `## Architecture` §1 Findings, §2 Target design (2.1–2.8), §3 Constraints (27-file closure, hashes, budget), §4 Tests (4.1 failure lists first), §5 Clarity read, §6 Order and risks, `### Revision`; its `## Decisions` (Gate 1's `build.ts` line, diagram profile, ported helpers, scrollspy fallback, `docs.css:2`, S1–S5's calls); `## Steps` (Every step, Shots and approvals, Tracks, Failure modes, Risks) and `## Verification`. Steps keep citing its § numbers and Decisions; new Decisions, logs and ticks go in this plan.
+
+**What this brief changes** (C-ids, for the reviews and the planner)
+
+- **C1 Wording:** `kc0588615/learn-redesign` → `agent/critwire-learn-finish`; coordinator → the lead; `worker_done` → the Log line; "gate n" → "checkpoint n" (numbers 2–9 kept, and `$S/gates/<n>/`, `$S/runs/gate-<n>/`). Gates 1 and 10 and `## Gates` go.
+- **C2 Checkpoints** S9, S12, S15, S18, S21, S24, S27, S30, in this order:
+  1. plain `pnpm build` (stale lab: whole `learn:check`, commit `checked.json`, build again); hash diff empty;
+  2. prune `$S/runs/` to its newest folder; `E2E_ARTIFACTS=$S/runs/gate-<n> pnpm e2e`: all pass, none skipped or flaky;
+  3. the gate record `$S/gates/<n>/screens.sha256` (Orca command);
+  4. from n = 3, the guard over `$S/runs/gate-<n>`: each moved shot opened beside `$S/approved/<group>/`'s; intended → named in the Log, this tour and Decisions; unintended → fixed in `S<c>a` before the checkpoint ticks;
+  5. the approval record of n's group (Orca command, from `$S/runs/gate-<n>`), here, not in the next step: the Read steps drop item 1, S31 drops "approval record: capstone";
+  6. metrics and budget every time (the brief lists them; Orca had them only at S9): `pnpm exec tsx $B/metrics.mjs $S/gates/<n>/metrics.json`, V10's command with that file for `$F/metrics.json`, `| tee $S/gates/<n>/budget.txt`, exit 0;
+  7. the handoff read (C5), then the tour (C3); commit `S<c>: checkpoint <n>` (plan, tours, any fix), push, then ntfy. "`dist/` stays as built, for the preview" goes.
+- **C3 Tours:** `plans/tours/learn/<n>-<group>.md` + `<n>-<group>-answers.md`, group = the Orca Steps' group ids (`2-shared`, `3-foundations`, `4-database-architecture`, `5-gis-in-sql`, `6-spatial-statistics`, `7-etl`, `8-power-bi`, `9-capstone`: 16 files). Writer: a general-purpose subagent at Opus 5.5 high (no named role runs at high); it writes only those two files, from the group's `modules/<id>.html`, `curriculum.json` `skill` lines and both plans. Content: Orca Notes "Tours"; things to try on `https://critwire.com/learn/…`, with the opening line about the release; answers cite `checked/<id>.txt`, `e2e/__snapshots__/<id>.txt` or file + heading; Learn's copy rules hold (records, never range; own words; existing pages only). Each tour also lists moved earlier-group shots (C2.4) and handoff items applied since the last one. ntfy: the brief's command verbatim, after the push.
+- **C4 Reference shots:** checkpoint n's, in `$S/approved/<group>.sha256` + `<group>/`; S8's pixel-comparer fallback, if chosen, reads the same folder.
+- **C5 Danby's word:** `/srv/critter-ai/handoff/critwire.md` (last item H12). Picked up at every session start (lead rules) and read again at each checkpoint. A `Status: done` item about this mission: a tour answer is checked against its `-answers.md`, the verdict in **Picked up:**; a change follows the Decision rules, into its track's Apply if that track isn't applied yet, else a step `S<c>a` after the current checkpoint with that checkpoint's checks. Each goes under Decisions, the item is closed, nothing waits.
+- **C6 Clarity reads** (S10, S13, …, S28): the lead builds, runs `preview start critwire /srv/critter-ai/worktrees/critwire-learn-finish` (absolute: cwd resets between calls), and hands the read to an `architect` subagent (Opus 5.5 xhigh). It writes only `### <Track>` under this plan's `## Clarity reads`; any scratch script (Playwright on :4310) goes under `/srv/critter-ai/agent-state/missions/critwire-learn-finish/`. The lead then runs `preview stop critwire`, rules on block items under Decisions in the same unit, and appends dropped "better example" items to one handoff item for the mission (`Blocks: nothing`; one push, not one per track), since the reader can't edit the handoff file. Plan-only commit.
+- **C7 S7's "escalate":** a handoff item, the SVG diff saved in the mission state folder; revert S7 whole (its guard refuses the unrecoloured diagrams) and go on with S8; `MISSION_BLOCKED` only if nothing else can go ahead. S7 then lands before S31. Setup (shared) and d3 show diagrams, so a late S7 moves recorded shots: name them per C2.4.
+- **C8 Logs:** this plan gets `## Clarity reads`, `## Content changes`, `## Guides used`, `## Code review (Gemini)` and `## Code review (Fable)` (the Steps stage adds them). V12 and the Summary read content changes and guides across both plans.
+- **C9 Base `origin/main` for everything:** `astra-review --code origin/main`, `gemini-review --code origin/main <plan>`, Fable on `git diff origin/main...HEAD`, the rebase, `gh pr create --base main`.
+- **C10 After S31:** Astra → Gemini → Fable code reviews (Fable = `architecture-reviewer` on the diff against both plans; `Skipped:` if out of credits), each over S1–S5 too. MUST-FIX fixes become S32, S33…, each with its own checks. Then the lead's full Verification into `$F/`, the Summary, and the `deploy` release (no preview stop).
+- **C11 Verification:** V8 passes when empty, or only shots named under Decisions and in a tour. V12: `plans/tours/learn/` holds the 16 files; each `Status: done` handoff item about the mission is closed and has its Decisions line. "A review or preview fix" → "a review fix". `$F/e2e` is emptied before each rerun of V7.
+- **C12 Summary:** the mission brief's list replaces Orca's (no per-stop asks, no three Orca lines). Orca Decisions' "at Deliver, a handoff note" (share `copy.ts`, `toc.ts` and the tokens with the home; `docs.css:2` stale) is added in the Summary unit.
+- **C13 Disk:** e2e artifacts only under `$S/runs/` (checkpoint runs included): prune it to the newest folder before a run writes. Never prune `$S/gates/` (hashes, metrics, budget: KB), `$S/approved/`, `$B/` or `$S/final/`.
+
+**Baseline and fit** (S6–S31, V1–V12 against `60221b1`)
+
+- **Baseline:** green, nothing to fix; `$S/runs/` = `s5`, `handover`. Free disk is 8.3 GB now (the brief's 9.5 GB was before the worktree and the handover run).
+- **Exist and fit:** `map-html.ts`, `module-html.ts`, `pages/{map,track,playground}.html`, `css/course.css`, `diagrams.ts` + `.test.ts`, the 22 diagram sources and 22 SVGs, `e2e/learn-{screens,ui,timing}.spec.ts`, `$B/{metrics,shots,serve}.mjs` (V10's keys match `$B/metrics.json`), `$S/mocks/build/recolor.mjs`, `~/.diagram-design/profiles/critwire.md`, diagram-design 2.6.136's `export_svg.py` (stdlib only; cache and marketplace copies identical), the `preview` script, `gemini-review --code <base> <plan>`, `ntfy.env` (`NTFY_TOPIC` set), V11's `e2e/Caddyfile` variables, `playwright.release.config.ts`. S6's 18 bare lab `<ol>`s are there (g1–g7, s1–s6, e1–e5; f3 already has `class="steps"`). Q13 and Q14's text are on the map and in `trackMain`'s summary.
+- **F1 · S6 track page:** `pages/track.html:1` is still `<p class="crumbs"><a href="/learn/">All tracks</a></p>`, because S3 framed only modules, setup, the schemas and data. S6 gives it the frame's breadcrumbs (Learn / track) by exporting `crumbsHtml` (`frame-html.ts:70`, now private). It doesn't use `framed`, which would index the module `<h2>`s (`map-html.ts:56`), and §2.5 gives tracks no index. Nothing pins "All tracks"; learn-map needs `main a[href="/learn/"]`, which the crumb keeps.
+- **F2 · S6 files:** add `css/base.css` (S5 left the tag recipe's `:is()` there for S6's module tags; Orca Decisions S5) and `frame-html.ts` (F1). The playground rail may touch `schema-html.ts` (`tablesList`). All are in Scope and outside the closure.
+- **F3 · S6 map nav:** "Course pages" was done in S2 (Orca Decisions S2, `map.html:12`); S6 only keeps it.
+- **F4 · Prev/next:** MH9's `Previous: Title d1 (d1)` strings (`module-html.test.ts:184-185`) change with `moduleLink` (`module-html.ts:257`) in S6's commit, as written. The e2e select by `a[rel=next][href]` and `nav.prev-next a[href]` (`learn-browser.spec.ts:507,569`, `learn-ui.spec.ts:245`), so they're unaffected.
+- **F5 · Metrics:** `$B/metrics.mjs` with no argument overwrites `$B/metrics.json`, the "before". Always pass an out path.
+- **F6 · Expected guard hits:** the `map` shots show every module title, and `track` (`/learn/foundations/`) shows Foundations' skills and questions. Any `curriculum.json` wording change moves recorded shared shots: intended, named per C2.4.
+- No other misfit found.
+
+**Risks**
+
+- **Size:** S6–S31 is 26 steps, plus 4 stages, 3 code reviews, the final Verification and the release. 8 checkpoints × ≈ 15 min e2e + metrics (the handover run took 14.7 min). V1–V12 (≈ 40 min) runs up to three times (S31, the final Verification, the release rebase).
+- **Disk:** after the runs, `$B/e2e` and `$S/final/e2e` (≈ 1 GB each), ≈ 6 GB stays free.
+- **Shared state:** `preview start` replaces any other critwire preview (one unit per project). `critwire_dev` is shared with `/srv/critter-ai/critwire`, so don't run there meanwhile. The Orca worktree is never written.
+- **Links:** tour links point at the branch, so `gh pr merge` runs without `--delete-branch`.
+
 ## Architecture review (Fable)
 
 ## Architecture review (Astra)
@@ -168,5 +214,6 @@ Pre-existing failures: none. The branch as handed over fits S6 onward: S5's Log 
 ## Log
 
 - 2026-11-29 06:58 UTC · Baseline: venv ok, typecheck ok, test 849/849, plain build ok, hash diff empty, e2e 213/213 (`$S/runs/handover`); Orca plan `continued:` added.
+- 2026-11-29 07:04 UTC · Architecture: architect wrote the short section (approved design pointer, brief changes C1–C13, fit F1–F6 for S6/metrics, risks); no code, no checks needed.
 
 ## Summary
