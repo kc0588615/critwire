@@ -1,5 +1,5 @@
 ---
-status: active
+status: handed-over
 mode: orca-mission
 run: run_73e34d4b631d
 release: deploy
@@ -791,6 +791,7 @@ S5 (quotes verbatim from modern-web-guidance):
 - 2026-11-29 05:09 UTC · S3: `frame-html.ts` (`framed`, `sectionIndex`, `splitHead`) frames modules, setup, the 3 schema pages and `/learn/data/` (Breadcrumbs nav, head, index when ≥ 3 h2s, body); `idErrors` thrown by `renderPage` (all 47 pages pass); `focusableScrollers` matches class tokens; `toc.ts` (scrollspy, landing-line fallback, page signal) from `app.ts`; rail ≥ 64rem, sticky chip row with fades below; Q11, MH9 updated. Tests first: FH1–8, PG1–7 seen failing (15). typecheck ok; test 849/849; plain build ok, no stale lab; hash diff empty; learn-ui/labs/map/data/walk 94/94; artifacts `$S/runs/s3`.
 - 2026-11-29 06:01 UTC · S4: every block one card via `blockHead` (label, engine, Copy and Schema at the end; `.block-body`), prose samples wrapped by `examples()` with their own strip; `copy.ts` (home `report()`, one delegated click, unhides only with the Clipboard API; a hidden Copy keeps its box, so nothing moves); Schema/Lab schema by `command="show-modal"` + `commandfor`, `dialogs.ts` fallback, `closedby="any"`, Close autofocus, `a.schema-link` without JS; `@media (scripting: none)` hides controls; `.primary` Run/Check; MH4, MH11 strings. Tests first: learn-ui Copy, No JS, dialog Focus (16) seen failing. typecheck ok; test 849/849; plain build ok, no stale lab; hash diff empty; learn-ui/labs/browser/data/walk/map 131/131; artifacts `$S/runs/s4`.
 - 2026-11-29 06:35 UTC · S5: result slip (sheet, rule, joined to the card; empty region keeps no box, stays a live region); number columns `th.num`/`td.num` from the engine's Arrow types (`Result.numeric`: integer, float, DECIMAL, so HUGEINT sums too), 2px ink head rule; Cards/Table tabs without `aria-controls`, selected = ink + 3px `::after` bar (no size change), hidden panel `until-found` + `beforematch`; cards as regions (`img.photo`, `hgroup.label` specimen tag, extras, `footer.credit`), tag recipe in `base.css`. Tests first: CR11, CR12 strings and learn-ui Results (2) seen failing. typecheck ok; test 849/849; plain build ok, no stale lab; hash diff empty; learn-ui/browser/screens/walk/labs/map 129/129 (f3 snapshot unchanged); artifacts `$S/runs/s5`.
+- 2026-11-29 06:36 UTC · Handed over to the VPS runner (mission critwire-learn-finish) after S5; Danby, 2026-11-29 (confirmed in chat: "yes, hand over").
 
 ## Summary
 
