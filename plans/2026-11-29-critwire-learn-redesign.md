@@ -172,7 +172,7 @@ Out:
 
 ## Stages
 
-- [ ] Baseline
+- [x] Baseline
 - [ ] Visual direction (frontend-design, mocks in `<state>/mocks/dist/`)
 - [ ] Architecture
 - [ ] Fable review
