@@ -493,7 +493,7 @@ Each track is three steps. The architecture names no track-specific polish (§5 
 - [x] S23 · Apply ETL.
 - [x] S24 · Checkpoint 7 (`after etl`): group etl, pages `e2`; tour `7-etl`.
 - [x] S25 · Read Power BI (p1–p4). `.m`/`.dax` blocks; a `.dax` block's `// twin:` is a PostGIS block of its page.
-- [ ] S26 · Apply Power BI.
+- [x] S26 · Apply Power BI.
 - [ ] S27 · Checkpoint 8 (`after power-bi`): group power-bi, pages `p3`; tour `8-power-bi`.
 - [ ] S28 · Read Capstone (c1). A fix to `c1-feed-file` rewrites `checked/c1-feed.json` through `learn:check --update`, and the build checks the feed's credits.
 - [ ] S29 · Apply Capstone.
@@ -1030,6 +1030,37 @@ Scripts and outputs (`read.mjs`, `results.json`, page text, HTML and full-page s
 - E-34 · e5 Lab step 2 · "each line is one process" wrong for indented lines, run 7 · `run` lines vs read-back lines.
 - E-35 · e5 Scheduling it (cron) · crontab fields, `>>`, `2>&1` undefined · five fields explained, `17 4 * * 1` read; redirects explained.
 - E-36 · e5 Scheduling it (systemd) · `%h`, `Type=oneshot` undefined · both explained.
+- P-1 · p1 Concept · Power BI Service undefined · defined where first used.
+- P-2 · p1 Concept · "model" undefined · defined, p2 linked.
+- P-3 · p1 Concept · why 65001 means UTF-8 · Windows' number for UTF-8.
+- P-4 · p1 Concept · M's `let`, `in`, `&` unexplained · one sentence on each.
+- P-5 · p1 Lab step 1 · manifest's place unsaid · `star/manifest.json` linked, its `rows` named for step 2.
+- P-6 · p1 Lab step 1 · why a double leaves a trailing digit · holds most decimal fractions only approximately.
+- P-7 · p1 Lab step 2 · Desktop's views and Data pane never introduced · the four views and the Data pane named.
+- P-8 · p1 Lab step 4 · workspace, semantic model undefined · both defined.
+- P-9 · p1 Lab step 5 · `learn_powerbi` login no reader holds (`d5-reporting` rolls back) · any login that reads the lab, d5 shows how to make one.
+- P-10 · p1 Lab step 5 · TLS undefined · the encryption HTTPS uses.
+- P-11 · p1 Exercise · `p1-ex`'s M functions never shown · each named and explained, f3 linked for the join kind.
+- P-12 · p2 Concept · *:1 vs d6's one-to-many · same relationship from its two ends.
+- P-13 · p2 Concept · "Both directions" misread; ambiguous path undefined · the setting Both and an ambiguous path defined.
+- P-14 · p2 Concept · multiplying join called drill across (wrong) · fan-out; drill across is the cure.
+- P-15 · p2 Worked example · DAX `table[column]`, `[Measure]` names unexplained · explained.
+- P-16 · p2 Lab step 2 · how to add a visual unsaid · Visualizations pane, Data pane.
+- P-17 · p2 Lab step 5 · second slicer duplicates step 2's · "Beside step 2's slicer".
+- P-18 · p2 Result · Seven seas read as "at sea" (wrong) · Natural Earth's continent for far-off island countries.
+- P-19 · p2 Result · core region undefined · defined.
+- P-20 · p3 Concept · "where a species lives" (range word) · records-only wording.
+- P-21 · p3 Worked example · `VAR`, `RETURN`, `IF`, `ISBLANK`, `COALESCE` unexplained · one sentence each.
+- P-22 · p3 Worked example · `VALUES` undefined · defined.
+- P-23 · p3 Lab step 3 · where a visual's filter is set · Filters pane path.
+- P-24 · p3 Lab step 5 · `RELATEDTABLE` undefined · defined.
+- P-25 · p3 Check · record-to-area ratio defined only in s6 (off path) · defined here, s6 linked.
+- P-26 · p3 Check · rounded shares don't add to 1 · "before rounding".
+- P-27 · p4 Concept · "GPS collars of s1" (off path) · GPS collars described, s1 linked.
+- P-28 · p4 Concept · DOI, GBIF download, derived dataset undefined · all three defined.
+- P-29 · p4 Worked example · fact filters the dimension against p2's direction · table filter keeps the rows it points at.
+- P-30 · p4 Lab step 3 · "fixes" (s1's word, off path) · positions logged by GPS collars.
+- P-31 · p4 Exercise · tie order and 0-not-blank unstated · tiebreaks and 0 named.
 
 ## Guides used
 
@@ -1093,5 +1124,6 @@ Scripts and outputs (`read.mjs`, `results.json`, page text, HTML and full-page s
 - 2026-11-29 17:56 UTC · S23: applied ETL: 35 prose items (38 edits) in e1–e5 (S22's `fixes.py` via `s23/apply.py`; Content changes); no block, no result moved; native/introduced still only in `e4-list-rows`. typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); port --check all ok; hash diff empty; learn-labs/walk/map/browser 90/90 (QA rows incl.); artifacts `$S/runs/s23`, logs `$S/s23/`; origin/main c3c7b2b; handoff: no done items. No guide consulted (prose). Expected moves at checkpoint 7: e2 shots (prose).
 - 2026-11-29 18:31 UTC · S24: checkpoint 7. Plain build ok; hash diff empty; e2e 229/229 (none skipped/flaky, learn-timing incl., `$S/runs/gate-7`); budget 30/30 ok (LCP ms baseline → now: map 96→104 / 76→84, f3 96→160 / 96→108, playground 76→84 / 72→76; CLS max 0.030); guard 15/15, no recorded shot moved (no `--update` since S18); gate record 60 shots, etl approval 4 e2 shots; guard-after 15/15 over the new approvals; handoff: no done items. Tour `plans/tours/learn/7-etl{,-answers}.md` (numbers spot-checked against `checked/e2-copy`, `e3-snapshot`, `e5-ex`). Logs `$S/s24/`.
 - 2026-11-29 18:58 UTC · S25: clarity read Power BI (architect, 1280 light on :4310): 34 items, 31 accepted (2 correct wrong text: P-14 d6's fan-out vs drill across, P-18 Seven seas isn't "at sea"; P-9 rewords p1's `learn_powerbi` login, which no reader holds since `d5-reporting` rolls back), 3 dropped (P-32, P-33 for later → handoff H14; P-34 covered by d6), 0 block, 0 design; no browser blocks on p1–p4, 6 PostGIS twins rerun as critwire_lab equal `checked/`, 8 `.m`/`.dax` blocks read against twins and star CSVs; simulate.py: 31 edits, 11 qa-fixes rows, 0 problems (`/srv/critter-ai/agent-state/missions/critwire-learn-finish/s25/`). Plain build ok (`$S/s25/build.log`); origin/main c3c7b2b; handoff: no done items.
+- 2026-11-29 19:17 UTC · S26: applied Power BI: 31 prose items (31 edits) in p1–p4 (S25's `fixes.py --apply`; files equal S25's simulated `after/`; Content changes); no block, no result moved; no native/introduced added, p4's 4 "range" kept. typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); port --check all ok; hash diff empty; learn-labs/walk/map/browser 90/90 (QA rows incl.); artifacts `$S/runs/s26`, logs `$S/s26/`; handoff: no done items. No guide consulted (prose). Expected moves at checkpoint 8: p3 shots (prose).
 
 ## Summary
