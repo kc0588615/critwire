@@ -338,6 +338,16 @@ WHERE photo_url IS NOT NULL;
 SELECT count(*) AS photos, count(DISTINCT species_id) AS species, count(DISTINCT license) AS licenses
 FROM species_photos;`;
 
+// D1_TABLE with credit before license and url last: right, in another column order.
+const D1_REORDERED = `CREATE TABLE species_photos (
+  photo_id   INTEGER PRIMARY KEY,
+  species_id INTEGER NOT NULL REFERENCES species (id),
+  credit     VARCHAR NOT NULL CHECK (trim(credit) <> ''),
+  license    VARCHAR NOT NULL CHECK (license LIKE 'CC%' OR license = 'Public domain'),
+  url        VARCHAR NOT NULL UNIQUE
+);
+`;
+
 // A fixed wrong answer for each exercise and skip check, and the hint it gets.
 const WRONG: Record<string, { sql: string; hint: string }> = {
   // The NOT LIKE alone: a NULL license is neither CC nor not, so the two animals with no photo drop out.
@@ -600,6 +610,13 @@ test("d1-ex: a table missing a unique, foreign key or CHECK constraint is reject
     await expect(verdict).toHaveAttribute("data-ok", "false");
   }
   await block.locator("textarea").fill(D1_TABLE + D1_FILL);
+  await runBlock(block);
+  await expect(verdict).toHaveText("Correct.");
+  // The same table, its columns declared in another order: the probes name their columns, so it passes too.
+  await block.locator("textarea").fill(D1_REORDERED + D1_FILL.replace(
+    "INSERT INTO species_photos\n",
+    "INSERT INTO species_photos (photo_id, species_id, url, license, credit)\n",
+  ));
   await runBlock(block);
   await expect(verdict).toHaveText("Correct.");
   expect(offOrigin).toEqual([]);
