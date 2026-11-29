@@ -187,7 +187,7 @@ Out:
 - [x] Astra review
 - [x] Revision
 - [x] Gate 1 `design` (Danby)
-- [ ] Steps (planner)
+- [x] Steps (planner)
 - [ ] Shared layer steps
 - [ ] Gate 2 `after shared layer`: tour of how the course works
 - [ ] Foundations (f1–f4): clarity read, ruling, steps
@@ -543,9 +543,123 @@ SHOULD-CONSIDER:
 
 ## Steps
 
+From `04e50d7`. `S=/srv/critter-ai/agent-state/orca/critwire-learn-redesign`, `B=$S/baseline`. S1–S8 are Architecture §6's pieces under the same numbers (§2, §4 and Decisions cite them); S9 prepares gate 2; then three steps per track, in curriculum order; S31 runs Verification.
+
+**Every step**
+- **Start:** `git fetch origin --prune`; clean tree on `kc0588615/learn-redesign`; read the § parts it names.
+- **Tests first:** its §4.1 unit tests and its `e2e/learn-ui.spec.ts` checks, seen failing before the code (Failure modes).
+- **Checks:** `pnpm typecheck`; `pnpm test`; plain `pnpm build`; **the hash diff** (`{ find dist/learn/data -type f ! -path dist/learn/data/index.html; echo dist/index.html; } | LC_ALL=C sort | xargs sha256sum | diff $B/hashes.txt -`: no output); then `E2E_ARTIFACTS=$S/runs/s<n> pnpm exec playwright test <its specs>`. Only gate steps run the whole suite.
+- **Finish:** tick it, one Log line (UTC, what, checks), commit code and plan as `S<n>: …` (why; ends with the Co-Authored-By line), push.
+- **Labs stay fresh (§3):** no edit to, or new import into, the 27-file closure. If plain build says `lab <id> is stale`, undo that edit, or run a whole `pnpm learn:check` and commit `checked.json` in the same commit.
+- **Pinned text (§3):** a step that changes a template, renderer or lesson has learn-map, learn-labs and learn-walk (QA rows, axe) among its specs.
+- **Disk:** keep the newest two folders under `$S/runs/`, deleting older ones before a run writes; never delete `$B/`, `$S/approved/` or `$S/final/`.
+- **Too big:** split into `S<n>a`, `S<n>b`, each with its own checks; do the first.
+- **Gate fixes:** what Danby asks for at a gate is fixed before it resolves (Brief). The coordinator adds `S<p>a`, `S<p>b`… after that gate's prepare step `S<p>`; the last reruns `S<p>`'s checks. Letters keep every S-number cited here valid.
+
+**Shots and approvals** (§4.3)
+- `SHOTS=$(echo {map,track,setup,schema-lab,playground,data,f3,d3,g3,g7,s4,s5,e2,p3,c1}-{1280,375}-{light,dark}.png)`: learn-screens' 60 shots after S8, at the top of `E2E_ARTIFACTS`.
+- **Groups,** with the gate that approves each: shared (2): map, track, setup, schema-lab, playground, data · foundations (3): f3 · database-architecture (4): d3 · gis-in-sql (5): g3, g7 · spatial-statistics (6): s4, s5 · etl (7): e2 · power-bi (8): p3 · capstone (9): c1.
+- **Gate record** (each prepare step): `mkdir -p $S/gates/<n> && (cd $S/runs/gate-<n> && sha256sum $SHOTS) > $S/gates/<n>/screens.sha256`.
+- **Approval record** (first thing after Danby approves gate n, from its last run): `grep -E '  (<pages>)-' $S/gates/<n>/screens.sha256 > $S/approved/<group>.sha256` (pages `|`-joined, as `(g3|g7)`); copy those PNGs from `$S/runs/gate-<n>/` to `$S/approved/<group>/`.
+- **Guard:** `(cd <run> && sha256sum -c --quiet $S/approved/*.sha256)`. Each `FAILED` line is a moved approved shot: open it beside `$S/approved/<group>/`'s and name it, with its cause, in the Log line and worker_done for the next gate (Brief). If S8 chose the pixel comparer, use the record and guard commands it wrote under Decisions instead.
+
+### Shared layer
+
+- [ ] S1. **Tokens, font, stylesheet** (§2.1, §2.2; F3, F4). Tests first: §4.1 `tokenErrors` in `scripts/build/learn/assets.test.ts`. Code: `site/learn/src/css/{tokens,base,chrome,frame,blocks,results,course}.css`, imported in order by `site/learn/src/learn.css` (still the one CSS entry); today's `learn.css` and `site/style.css` rules move in, one button rule, no hard-coded colour. `tokenErrors` in `scripts/build/learn/assets.ts`, called from `readLearnInputs` (`site.ts`). `layout.html` drops `{{style}}` and gains the `color-scheme` meta, the font preload and the inline `@font-face`, `{{fontUrl}}`/`{{fontLicenseUrl}}` from `docs.ts`'s `FONT`/`FONT_LICENSE`, filled in `pages.ts` (which stops reading `site/style.css`); body `font-size-adjust: .496`. `site/style.css` and `html.ts`'s `styleSheet` stay for `/learn/data/` until S2. Specs: learn-walk, learn-map, learn-labs, learn-screens, learn-timing (setup median ≤ 4,350 ms with the preload).
+- [ ] S2. **Chrome; `/learn/data/` in the layout** (§2.1, §2.3; F1, F2, F6, F8, F11). Tests first: learn-ui History, and the Focus checks for the skip link, `main` without a ring, a swap to a hash, and the band's `aria-current` and description meta following a swap into and out of `/learn/data/`. Code:
+  - `layout.html`: skip link; `header.site` (wordmark, `<nav aria-label="Learn">` list from `{{nav}}`, `#engine-status`, `#nav-status`); `{{meta}}`; `<main id="main" tabindex="-1">`; footer font line. `pages.ts` fills `{{nav}}` (`aria-current="page"` on the exact page) and `{{meta}}`. Status-line CSS (`body:has(main textarea)`, `body[data-engine]`).
+  - `site/learn/src/nav.ts`: `shown`, same-page `popstate` without a swap, band nav and meta swapped, focus on the hash target else the h1, `LEARN_PAGE` admits `/learn/data/` itself, nothing below it.
+  - `/learn/data/`: `site/learn/data/index.html` becomes a main-only fragment (head and `<style>` out, its table rules into `css/results.css`; its crumb stays until S3, so Q11 holds); `page.ts` → `labMain`; `data.ts`'s `writeLabIndex` writes only `manifest.json`; `site.ts`: `learnPages` adds the data page, `writeLearn` reads the published `manifest.json` and calls `assertCap("dist/learn/data/", …)` after writing it (so `index.html` counts); `scripts/build.ts`: line 85 and header lines 2–3 as Decisions approved, nothing else; `site/style.css` and `styleSheet` deleted.
+  - Specs: learn-ui, learn-data, learn-map, learn-labs (its copy rule scans `data/index.html`), learn-walk. Then `pnpm exec tsx $B/metrics.mjs $S/runs/s2/metrics.json`: f3 and playground CLS ≤ 0.05 at both widths; Log the values (Baseline 0.0137 / 0.0332).
+- [ ] S3. **Frame and lesson index** (§2.5; F7, F8, F12). Tests first: §4.1 `sectionIndex` (new `scripts/build/learn/frame-html.test.ts`), `idErrors` and `focusableScrollers` (new `scripts/build/learn/pages.test.ts`); learn-ui Index. Code: `scripts/build/learn/frame-html.ts` (`framed`, `sectionIndex`), used by the renderers of modules (`module-html.ts`), setup, the schema pages (`schema-html.ts`) and `/learn/data/` (`labMain`: its crumb and section nav give way to the frame's); `idErrors` in `pages.ts`, thrown by `renderPage` naming the page; `focusableScrollers`' class-token match; `site/learn/src/toc.ts`, run by `app.ts` on the page's signal; rail and chip row in `css/frame.css` (`scroll-padding-top`). Same commit: `e2e/qa-fixes.ts` Q11's `has` to the new crumb (it has no `not`); MH9's head strings. Specs: learn-ui, learn-labs (setup's four h2s), learn-map (crawl), learn-data, learn-walk.
+- [ ] S4. **Blocks, copy, dialogs, no JS** (§2.4, §2.6, §2.7; F5, F9, F10). Tests first: learn-ui Copy, No JS, and the dialog Focus check. Code: `blockHead(b, { label, tools })` in `module-html.ts` for the editor, exercise, skip, lab and Power BI heads; `examples(html)` in `frame-html.ts`, on each page's fragment before its block slots fill and on `labMain`'s output; `site/learn/src/copy.ts` (the home's `report()`) and `dialogs.ts` (only without invoker commands); Schema buttons with `command`/`commandfor` beside `a.schema-link`; `<dialog closedby="any">`, Close `autofocus`; `pages/module.ts` drops `wireCopy` and `wireDialog`; `app.ts` runs copy and dialogs on the page's signal; the `@media (scripting: none)` rules. Same commit: MH4, MH5, MH16 strings. Specs: learn-ui, learn-labs (reads `pre` text), learn-browser, learn-data, learn-walk, learn-map.
+- [ ] S5. **Results and cards** (§2.6 Results). `site/learn/src/results.ts`: the slip, `.result-summary`, `th.num`/`td.num` (every non-NULL value in the column a number, read from the Result; `cell.ts` untouched: closure), tabs without `aria-controls`, selected = weight + bar. `cards.ts`: tag labels, `scripts/learn/cards.test.ts`'s strings in the same commit. CSS in `css/results.css`. Specs: learn-browser, learn-screens (f3's snapshot match; `e2e/__snapshots__/` untouched), learn-walk.
+- [ ] S6. **Course pages** (§2.6 Map/track, Prev/next, Lab steps; Visual direction's Layout). Map masthead in `main` (h1, lead, a fresh inline-SVG tag drawing); `section.track#<id>` trays of `li[data-module]` tags (`.module-title`, `.badges` tools and hours only, `.prereqs`, `.done` "✓ done"); the map's nav named "Course pages"; the track page; `nav.prev-next` cards; the playground's rail; `class="steps"` on the 18 bare lab `<ol>`s (g1–g7, s1–s6, e1–e5; a class only). Files: `map-html.ts`, `module-html.ts`, `pages/{map,track,playground}.html`, `css/course.css`, those modules. Same commit: MH9's prev/next strings. Specs: learn-map (h1s, `.track-hours`, titles, `#nav-status`, `.badges li`, link text = title), learn-browser (playground), learn-labs, learn-walk (Q13, Q14).
+- [ ] S7. **Diagrams** (§2.8; Decisions: the profile). Tests first: §4.1 diagram tokens in `scripts/build/learn/diagrams.test.ts`. Code: `DIAGRAM_TOKENS` and `checkDiagrams`' guard in `scripts/build/learn/diagrams.ts`. Then, in order: copy `~/.diagram-design/profiles/critwire.md` to `$S/diagram-profile/critwire.md.orig`; swap the token block of the 22 sources `site/learn/diagrams/*.html` by `$S/mocks/build/recolor.mjs`'s table; re-export each to its `.svg` with diagram-design's `export_svg.py --system-fonts` (no hand edit); each of the 22 SVGs equals `git show HEAD:<file>` once both `:root` token blocks are cut (a scratchpad script; any other difference stops the step: escalate); set the profile's Tokens table, `notes:` and `updated:` from `DIAGRAM_TOKENS` and save the result as `$S/diagram-profile/critwire.md`; add the handoff item for WSL's copy (`/srv/critter-ai/handoff/critwire.md`, with Decisions' restore steps). Specs: learn-walk, learn-screens (g3, g7, s4, e2), learn-labs.
+- [ ] S8. **Phone, 200% text, reduced motion, forced colors; learn-screens** (§2.7, §4.2 Phone, §4.3). Tests first: learn-ui Phone, reduced motion and forced colors. Code: the CSS fixes they need (targets 24/44 px, the forced-colors token map and underlines, diagram images `forced-color-adjust: none`). `e2e/learn-screens.spec.ts` adds `track` (`/learn/foundations/`), `playground` and `data` (15 pages × 4 = `$SHOTS`) and awaits `document.fonts.ready` and every `img`'s `decode()` before each shot. Two-run check on one build: learn-screens into `$S/runs/s8-a` and `$S/runs/s8-b`, then `diff <(cd $S/runs/s8-a && sha256sum $SHOTS) <(cd $S/runs/s8-b && sha256sum $SHOTS)`. No output: the sha256 guard above. Any line: the pixel comparer of §4.3 (`toHaveScreenshot` against `$S/approved/`, on only when an env var names that folder, so plain `pnpm e2e` passes before any approval), with its record and guard commands under Decisions. Specs: learn-ui, learn-screens, learn-walk, learn-map.
+- [ ] S9. **Prepare gate 2** (`after shared layer`). Plain `pnpm build` (a stale lab: whole `pnpm learn:check`, commit `checked.json`, build again); the hash diff; `E2E_ARTIFACTS=$S/runs/gate-2 pnpm e2e`: every test passes, none skipped or flaky, learn-timing included; the gate record; `pnpm exec tsx $B/metrics.mjs $S/gates/2/metrics.json` and V10's budget command on it, exit 0. `dist/` stays as built, for the preview. Log: test count, metrics before → after. The tour, preview and gate are the coordinator's.
+
+### Tracks
+
+Each track is three steps. The architecture names no track-specific polish (§5 keeps polish to a track's own files; the lab lists' `ol.steps` is S6's), so polish the read or Danby asks for goes into Apply.
+
+- **Read** (reads only; the plan is the one file it changes):
+  1. The approval record of the gate before it.
+  2. Plain `pnpm build`; `preview start critwire` (:4310; `preview stop critwire` at the end). Read the track page, then each lesson in curriculum order at 1280 light, per §5: as an adult who did only the prerequisites, running every browser block, reading every recorded result (`site/learn/labs/checked/<id>.txt`, `e2e/__snapshots__/<id>.txt`).
+  3. Under `## Clarity reads`, `### <Track> (<ids>)`: items `<L>-<n>` (L = F, D, G, S, E, P, C), each with lesson and section, a quote of ≤ 15 words, the kind, the fix in final words, and its ruling by §5 and the Brief's Decision rules: accepted; dropped with its reason (a better-example item also noted in the handoff file); or block, naming the block and its real error.
+  4. Commit the plan only, `S<n>: clarity read <track>`. worker_done lists the block items; the coordinator rules on them under Decisions before Apply.
+- **Apply:**
+  - Each accepted item in its lesson (`site/learn/modules/<id>.html`; a title or question in `curriculum.json`, with 004 §2 and `scripts/learn/course.test.ts`), plus what Danby asked of this track at an earlier gate. One line each under `## Content changes`: item · lesson · what was unclear · what changed.
+  - Test rules (Brief): a reworded `qa-fixes.ts` `has` changes in the same commit, and its `not` never comes back; `COPY_LINE` byte for byte on d2, f3, s1; native and introduced nowhere else but the block `e4-list-rows`; setup's headings stay.
+  - Block fixes the coordinator approved, each its own commit, the 004 way: `plans/004-learn-curriculum.md`, the block file and its recorded result together; `pnpm learn:port --check all`; `pnpm build --draft && pnpm learn:check --update && pnpm build`; `checked/`, `checked.json` and snapshots committed with 004.
+  - Specs: learn-labs, learn-walk, learn-map, learn-browser.
+- **Prepare gate n:** plain `pnpm build` (a stale lab: whole `pnpm learn:check`, commit `checked.json`, build again); the hash diff; `E2E_ARTIFACTS=$S/runs/gate-<n> pnpm e2e`: every test passes, none skipped or flaky; the gate record; the guard over `$S/runs/gate-<n>`, every moved shot named. `dist/` stays as built, for the preview.
+
+- [ ] S10. Read Foundations (f1–f4); approval record: shared (gate 2). f3 holds a `COPY_LINE`.
+- [ ] S11. Apply Foundations.
+- [ ] S12. Prepare gate 3 (`after foundations`).
+- [ ] S13. Read Database architecture (d1–d6); approval record: foundations (gate 3). d2 holds a `COPY_LINE`; d6's star blocks are replayed by p2–p4 (a d6 block fix: `--module p2|p3|p4` is slow, not a regression).
+- [ ] S14. Apply Database architecture.
+- [ ] S15. Prepare gate 4 (`after database-architecture`).
+- [ ] S16. Read GIS in SQL (g1–g7); approval record: database-architecture (gate 4). g7's raster blocks say `-- needs: raster`; a g7 block over 20 s is restructured, never given a longer `statement_timeout`.
+- [ ] S17. Apply GIS in SQL.
+- [ ] S18. Prepare gate 5 (`after gis-in-sql`).
+- [ ] S19. Read Spatial statistics (s1–s6); approval record: gis-in-sql (gate 5). s1 holds a `COPY_LINE`; SQL and PySAL agree for Moran, Gi\*, LISA and zonal (`scripts/learn/agree.ts`), so a block fix changes its pair; `--module s5` is slow.
+- [ ] S20. Apply Spatial statistics.
+- [ ] S21. Prepare gate 6 (`after spatial-statistics`).
+- [ ] S22. Read ETL (e1–e5); approval record: spatial-statistics (gate 6). native and introduced stay in `e4-list-rows`, never e4's prose.
+- [ ] S23. Apply ETL.
+- [ ] S24. Prepare gate 7 (`after etl`).
+- [ ] S25. Read Power BI (p1–p4); approval record: etl (gate 7). `.m`/`.dax` blocks; a `.dax` block's `// twin:` is a PostGIS block of its page.
+- [ ] S26. Apply Power BI.
+- [ ] S27. Prepare gate 8 (`after power-bi`).
+- [ ] S28. Read Capstone (c1); approval record: power-bi (gate 8). A fix to `c1-feed-file` rewrites `checked/c1-feed.json` through `learn:check --update`; the build checks the feed's credits.
+- [ ] S29. Apply Capstone.
+- [ ] S30. Prepare gate 9 (`after capstone`).
+- [ ] S31. **Verification:** approval record: capstone (gate 9); then `## Verification` V1–V12 into `$S/final/`. A failure gets a fix step `S31a` with its checks, then V1–V12 again.
+
+### Failure modes
+
+Unit tests first, from §4.1's failure lists (owner's rule; no E2E sees a build refusal): `tokenErrors` (S1), `sectionIndex`, `idErrors`, `focusableScrollers` (S3), the diagram tokens (S7). Each is written and seen failing before its code, and lands in the same commit. No other build refusal is planned; a step that adds one lists its failures here first.
+
+### Risks
+
+- **Base drift:** `origin/main` is `c3c7b2b` today. If it moves, Release's rebase reruns Verification, and a file main changed under `dist/learn/data/` or `dist/index.html` shows in V6: explain it under Decisions. A docs.css change on main makes `tokenErrors` refuse: tokens.css follows it.
+- **learn-timing** (setup ≤ 4,350 ms): the preload and the bigger stylesheet add bytes; S1 and every gate run it.
+- **Shot hashes moving with nothing changed:** S8's two-run check picks the guard.
+- **Disk:** 7.7 GB free; an e2e run is ≈ 0.95 GB. Two in `$S/runs/`, plus `$B/e2e` and `$S/final/e2e`: ≈ 4 GB at the end.
+
 ## Clarity reads
 
 ## Verification
+
+Final checks, on the final commit, from the repo root, one at a time. `S`, `B` and `SHOTS` as in Steps; `F=$S/final`. Before: `git fetch origin --prune`; `git status --porcelain` empty; `ss -ltn | grep -E ':310[0-2]\b'` empty; `$S/runs/` pruned to its newest folder; `mkdir -p $F`. Each check's output goes to `$F/<V>.log` (`2>&1 | tee`). A review or preview fix afterwards reruns V1–V12 into `$F/` (Brief).
+
+1. **V1** `pnpm typecheck`: exit 0.
+2. **V2** `pnpm test`: 0 failures; Baseline's 824 plus §4.1's new tests.
+3. **V3** `pnpm build` (plain): exit 0.
+4. **V4** `pnpm learn:port --check all`: every ported file equals 004 (Baseline: 34 pages, 552 files).
+5. **V5** `pnpm learn:check` (whole, ≈ 10 min, `.venv-learn`): ok, every block equal to its recorded result. Then `git status --porcelain`: empty, or only `site/learn/labs/checked/checked.json`, committed as `Verification: checked.json` and pushed, then V3 again.
+6. **V6** the hash diff, `> $F/hashes.diff`: empty, `dist/index.html` included. Any line is explained under Decisions.
+7. **V7** `E2E_ARTIFACTS=$F/e2e pnpm e2e`: every test passes, none skipped or flaky (Baseline's 185, learn-screens' 3 new pages, learn-ui's), learn-walk (axe on every Learn page at 1280 and 375, light and dark; QA rows), learn-screens and learn-timing included. `pnpm exec playwright test --list e2e/learn-ui.spec.ts` lists tests for history, copy, the index, focus, no JS and the phone. **Artifact:** `$F/e2e/` (`playwright-report/`, `results.json`, traces and screenshots in `test-results/`, the 60 shots); reproduce: `pnpm build && E2E_ARTIFACTS=<dir> pnpm e2e`.
+8. **V8** the guard over `$F/e2e`, `> $F/approved.check 2>&1`: empty, or only shots already named at their gates, listed in the Summary.
+9. **V9** screens: `mkdir -p $F/screens && (cd $F/e2e && cp $SHOTS $F/screens/)`, then `pnpm exec tsx $B/shots.mjs $F/shots` (the playground by the Baseline's method). Names match `$B/screens/` for before and after; track and data are new.
+10. **V10** `pnpm exec tsx $B/metrics.mjs $F/metrics.json`, then the budget:
+    ```sh
+    node -e 'const [b,f]=process.argv.slice(1).map((p)=>require(p).pages),body=(p,k)=>p.requests.before.filter((r)=>r.kind===k).reduce((a,r)=>a+r.body,0);let bad=0;for(const k of Object.keys(b)){const o=b[k],n=f[k];for(const [m,v,lim,eq] of [["cls",n.clsMax,0.05],["lcp",n.lcpMedianMs,o.lcpMedianMs+150],["before",n.beforeFirstRun.bytes,o.beforeFirstRun.bytes+120000],["engine",body(n,"engine"),body(o,"engine"),1],["extension",body(n,"extension"),body(o,"extension"),1]]){const ok=eq?v===lim:v<=lim;bad+=!ok;console.log(k,m,v,ok?"ok":"FAIL",eq?"=":"<=",lim)}}process.exit(bad?1:0)' $B/metrics.json $F/metrics.json | tee $F/budget.txt
+    ```
+    Passing: exit 0. Per page (map, f3, playground) and width (1280, 375): CLS ≤ 0.05; LCP median ≤ the Baseline's + 150 ms; bytes before the first run ≤ the Baseline's + 120,000; the engine's and extension's body bytes equal the Baseline's (they load as today). Checked on the Baseline against itself: exit 0.
+11. **V11** the release smoke's dry run (its config's local mode), so the live smoke, QA rows on the origin included, passes before the merge:
+    ```sh
+    mkdir -p $F/release-dry
+    CRITWIRE_DIST=$PWD/dist CRITWIRE_FIXTURES=$PWD/e2e/fixtures E2E_ARTIFACTS=$F/release-dry caddy run --config e2e/Caddyfile --adapter caddyfile >/dev/null 2>&1 & C=$!
+    curl -sf --retry 30 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:3100/
+    RELEASE_ORIGIN=http://127.0.0.1:3100 E2E_ARTIFACTS=$F/release-dry pnpm exec playwright test -c playwright.release.config.ts; R=$?; kill $C; exit $R
+    ```
+    Passing: exit 0.
+12. **V12** the plan's logs: one `## Content changes` line per applied item, counted per track; every guide named in code or Decisions under `## Guides used`, with its quote; `$S/tours/` holds a tour and its answers for stops 2–9; `## Gates` holds Danby's words at every stop.
+
+Then the Log line (each V's result) and the Summary's numbers: test and e2e counts; metrics before and after (`$B/metrics.json`, `$F/metrics.json`); the hash diff; content changes per track. Commit `Verification: …`, push.
 
 ## Guides used
 
@@ -623,6 +737,7 @@ Revision (quotes verbatim from modern-web-guidance):
 - 2026-11-29 02:14 UTC · Fable review: APPROVE WITH CHANGES, 4 MUST-FIX (in-page links refetch the page through `nav.ts`'s popstate, measured on d1; `scripts/build.ts` outside Scope; S1 breaks the build until S2; no failure lists for the new build refusals), 5 SHOULD-CONSIDER. Findings, closure, esbuild and `scripting: none` claims checked by running them.
 - 2026-11-29 02:26 UTC · Revision: 7 MUST-FIX resolved (same-page popstate no swap; build.ts cut to one line, PENDING Danby at gate design, in-Scope fallback; style.css removal S1→S2; refusal failure lists + unit tests first, page-wide `idErrors`; diagrams recoloured via sources + re-export, proven byte-stable, profile restore in Decisions), 7 SHOULD-CONSIDER taken; section 249 → 187 lines.
 - 2026-11-29 03:51 UTC · Gate 1 design: Danby approved (incl. build.ts line); Steps started.
+- 2026-11-29 04:01 UTC · Steps: 31 (S1–S8 = Architecture §6's pieces, S9 gate 2, Read/Apply/Prepare gate per track S10–S30, S31 Verification); approval groups + sha256 guard; Verification V1–V12 (budget command checked on the Baseline, exit 0; release dry run added).
 
 ## Summary
 
