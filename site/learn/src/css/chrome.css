@@ -8,7 +8,7 @@
 /* The band: one fern strip on every Learn page. The nav is a list, so no middle dots. */
 header.site { background: var(--fern); border-block-end: 1px solid var(--rule); }
 .band { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1.5rem; max-inline-size: var(--wide); margin-inline: auto; padding: .7rem var(--gutter); }
-.wordmark { color: var(--ink); font-size: 1.35rem; font-weight: 800; letter-spacing: -.03em; text-decoration: none; }
+.wordmark { display: inline-flex; align-items: center; min-block-size: var(--target); color: var(--ink); font-size: 1.35rem; font-weight: 800; letter-spacing: -.03em; text-decoration: none; }
 .wordmark:hover { text-decoration: underline; }
 header.site nav ul { display: flex; flex-wrap: wrap; gap: .1rem .35rem; margin: 0; }
 header.site nav a { display: inline-flex; align-items: center; min-block-size: var(--target); padding-inline: .55rem; color: var(--ink); text-decoration: none; }

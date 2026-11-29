@@ -10,8 +10,16 @@ body {
   /* Atkinson Hyperlegible Next's x-height (OS/2 sxHeight 496 / unitsPerEm 1000), as on the home: the fallback is
      scaled to it while the web font loads (visually-stable-font-fallbacks). */
   font-size-adjust: 0.496;
+  /* A long number or name breaks rather than push the page sideways at 320 px or 200% text (only when it would
+     overflow, so it never changes a line that fits). */
+  overflow-wrap: break-word;
 }
 code, pre, textarea { font-size-adjust: none; }
+/* A same-page jump scrolls smoothly unless the reader asks for less motion (motion guide: opt in under no-preference);
+   a swap to a new page lands at once (nav.ts). */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
 main { max-inline-size: var(--column); margin: 0 auto; padding: 1.5rem var(--gutter) 4rem; }
 h1, h2, h3 { text-wrap: balance; }
 p, li, dd { text-wrap: pretty; }
@@ -36,7 +44,8 @@ dt.group { margin-top: 1.5rem; }
 nav ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
 .note { color: var(--lichen); font-size: .95rem; }
 details { border: 1px solid var(--rule); border-radius: var(--radius); padding: .5rem .75rem; }
-summary { cursor: pointer; font-weight: 600; }
+/* A summary is a control: at least --target tall, its line centred in it. */
+summary { cursor: pointer; font-weight: 600; padding-block: max(0px, (var(--target) - 1lh) / 2); }
 details ul { margin-top: .75rem; padding-left: 1.25rem; }
 details li { margin-bottom: .4rem; overflow-wrap: anywhere; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -46,10 +55,15 @@ details li { margin-bottom: .4rem; overflow-wrap: anywhere; }
 button {
   font: inherit; font-size: .9rem; line-height: 1.4; padding: .2rem .8rem; border-radius: var(--radius); cursor: pointer;
   border: 1px solid var(--moss); background: var(--paper); color: var(--moss);
+  min-block-size: var(--target); min-inline-size: var(--target);
 }
 .buttons button { font-size: .95rem; padding: .3rem .9rem; }
 .buttons .primary, button[aria-pressed="true"] { background: var(--moss); color: var(--on-moss); }
 button:disabled { border-style: dashed; opacity: .55; cursor: not-allowed; }
+/* Forced colors: disabled in the system's own colour, at full strength (opacity would dim it below the theme's contrast). */
+@media (forced-colors: active) {
+  button:disabled { color: GrayText; border-color: GrayText; opacity: 1; }
+}
 
 /* The specimen tag (Visual direction): a notched label with a punched hole, for module tags (the map's and track pages'
    entries, a lesson's id in its h1, prev/next's .tag) and the species cards' labels. ::before is the outline, ::after

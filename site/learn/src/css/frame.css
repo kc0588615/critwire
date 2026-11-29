@@ -5,6 +5,7 @@
    itself in ink and weight, not colour alone. */
 nav.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .35rem; margin: 0 0 .5rem; padding: 0; list-style: none; }
 nav.crumbs li + li::before { content: "/" / ""; margin-inline-end: .35rem; color: var(--lichen); }
+nav.crumbs a { display: inline-flex; align-items: center; justify-content: center; min-block-size: var(--target); min-inline-size: var(--target); }
 nav.crumbs a[aria-current="page"] { color: var(--ink); font-weight: 600; text-decoration: none; }
 nav.crumbs a[aria-current="page"]:hover { text-decoration: underline; }
 .lesson-head { padding-block-end: .25rem; }

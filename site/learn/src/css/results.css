@@ -30,6 +30,9 @@
 .tabs [role="tab"]:focus-visible { outline-offset: -3px; }
 .tabs [role="tab"][aria-selected="true"] { color: var(--ink); }
 .tabs [role="tab"][aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 0; border-bottom: 3px solid var(--moss); }
+@media (forced-colors: active) {
+  .tabs [role="tab"][aria-selected="true"] { text-decoration: underline; }
+}
 
 /* Species cards: the photo, then its specimen label (base.css's tag) with the name and scientific name. */
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); gap: 1rem; }

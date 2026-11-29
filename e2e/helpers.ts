@@ -22,6 +22,9 @@ export const repoPath = (path: string) => fileURLToPath(new URL(path, repo));
 export const distPath = (path: string) => repoPath(`dist/${path}`);
 
 export const ARTIFACTS = resolve(process.env.E2E_ARTIFACTS ?? repoPath("e2e-artifacts"));
+// Learn's approved screenshots (redesign §4.3, S8's pixel comparer): <dir>/<group>/<page>-<width>-<scheme>.png. Set,
+// learn-screens compares each shot the folder holds against it; unset (plain pnpm e2e), it compares nothing.
+export const SCREENS_APPROVED = process.env.LEARN_SCREENS_APPROVED ? resolve(process.env.LEARN_SCREENS_APPROVED) : undefined;
 export const ORIGIN = "http://127.0.0.1:3100";
 export const SECOND_ORIGIN = "http://127.0.0.1:3101";
 

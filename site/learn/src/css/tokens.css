@@ -20,7 +20,8 @@
   --on-moss: #ffffff;
   /* A failed check or an error, always with words. */
   --rust: #a3381f;
-  /* The ERDs are drawn for white (their style is out of scope), so they keep a white mat in both schemes. */
+  /* The ERDs are drawn for white (their style is out of scope), so they keep a white mat in every scheme, forced colors
+     included (blocks.css: the images opt out of forced recolouring). */
   --mat: #ffffff;
   --scrim: rgb(0 0 0 / .5);
   --gutter: 1.25rem;
@@ -38,7 +39,7 @@
   :root { --paper: #111813; --ink: #e3eae5; --lichen: #a3b0a8; --moss: #7fd1a3; --fern: #1b2821; --rule: #2e3d34; --pollen: #d9b84a; --sheet: #0c120e; --on-moss: #111813; --rust: #f29a85; }
 }
 @media (forced-colors: active) {
-  :root { --paper: Canvas; --ink: CanvasText; --lichen: CanvasText; --moss: LinkText; --fern: Canvas; --rule: CanvasText; --pollen: Highlight; --on-pollen: HighlightText; --sheet: Canvas; --on-moss: ButtonText; --rust: CanvasText; --mat: Canvas; --scrim: Canvas; }
+  :root { --paper: Canvas; --ink: CanvasText; --lichen: CanvasText; --moss: LinkText; --fern: Canvas; --rule: CanvasText; --pollen: Highlight; --on-pollen: HighlightText; --sheet: Canvas; --on-moss: ButtonText; --rust: CanvasText; --scrim: Canvas; }
 }
 @media (pointer: coarse) {
   :root { --target: 2.75rem; }

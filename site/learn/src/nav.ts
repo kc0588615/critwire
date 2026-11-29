@@ -24,9 +24,10 @@ function learnLink(e: MouseEvent): URL | undefined {
 const pageKey = (url: URL | Location) => url.pathname + url.search;
 
 // `el` takes focus as a target: an element that can't gets tabindex="-1" (focusable, not in the tab order).
+// The caller scrolls: a new page lands at once, never by the smooth scroll that same-page jumps get (base.css).
 function focusTarget(el: HTMLElement): void {
   if (el.tabIndex < 0 && !el.hasAttribute("tabindex")) el.tabIndex = -1;
-  el.focus();
+  el.focus({ preventScroll: true });
 }
 
 export function installNav(onSwap: () => void): void {
@@ -56,9 +57,9 @@ export function installNav(onSwap: () => void): void {
       const h1 = main.querySelector("h1");
       if (target) {
         focusTarget(target);
-        target.scrollIntoView();
+        target.scrollIntoView({ behavior: "instant" });
       } else {
-        window.scrollTo(0, 0);
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         if (h1) focusTarget(h1);
       }
       document.getElementById("nav-status")!.textContent = doc.title;

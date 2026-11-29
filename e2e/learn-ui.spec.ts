@@ -2,7 +2,7 @@
 // the learner's work (S2; the index link, S3), the section index (S3), focus: the skip link, `main` without a ring, a
 // swap to a hash, the band's aria-current and the description meta following a swap (S2), a dialog's (S4); copy
 // buttons (S4) and the pages without JavaScript (S4); results (S5): number columns, the Cards and Table tabs, the card's
-// specimen label. Every test opens its page through learnContext (each off-origin
+// specimen label; small screens, large text and touch, reduced motion and forced colors (S8). Every test opens its page through learnContext (each off-origin
 // request aborted and recorded) and ends with no page error and no off-origin request.
 import { expect, test, type Browser, type BrowserContextOptions, type Locator, type Page } from "@playwright/test";
 import axe from "axe-core";
@@ -499,7 +499,8 @@ async function noScriptAxe(browser: Browser, path: string): Promise<string[]> {
 test.describe("No JS", () => {
   for (const path of [MAP, F3, D3, SETUP, PLAYGROUND, DATA]) {
     test(`${path}: the notice, no button, every block's code and recorded result, links that work, axe clean, fits 375`, async ({ browser }) => {
-      const { page, close } = await openLearn(browser, path, { viewport: { width: 375, height: 812 }, javaScriptEnabled: false });
+      // Reduced motion: the index link's jump lands at once (S8's smooth scroll), so the Schema link holds still to click.
+      const { page, close } = await openLearn(browser, path, { viewport: { width: 375, height: 812 }, javaScriptEnabled: false, reducedMotion: "reduce" });
       await expect(page.locator("main p.notice")).toBeVisible();
       // No Run, Check, Stop, Reset, Copy, Mark done, Clear progress, Download CSV or Schema button: no button at all.
       await expect(page.locator("button:visible")).toHaveCount(0);
@@ -628,5 +629,143 @@ test.describe("Results", () => {
     expect(label[1]).toMatch(/^polygon/);
     await expect(card.locator(":scope > .photo")).toHaveCSS("aspect-ratio", "4 / 3");
     await close();
+  });
+});
+
+// S8 (§2.7, §4.2 Phone): small screens and large text, touch, reduced motion and forced colors.
+const G7 = "/learn/gis-in-sql/raster/";
+const SCHEMA_LAB = "/learn/schema/lab/";
+// The controls a reader aims at: buttons, disclosure summaries, the band, crumbs, index chips, prev/next, the rail's
+// tables and the result tabs. Links inside sentences, lists of text links and table cells are exempt (WCAG 2.5.8).
+const CONTROLS = [
+  "main button", "main summary", "header.site a:not(.skip)", "nav.crumbs a", "nav.toc a", "nav.prev-next a",
+  ".tables-rail ul a", ".tabs [role=tab]",
+].join(", ");
+// 375 with root text at 200%; 1280 at 200% zoom is a 640 px layout viewport.
+const FITS = [
+  { name: "320", width: 320, text: 1 }, { name: "375", width: 375, text: 1 },
+  { name: "375, text 200%", width: 375, text: 2 }, { name: "1280 at 200%", width: 640, text: 1 },
+];
+
+// What doesn't fit at this size: the page's sideways scroll, a control under `min` px or off screen sideways, a band link
+// or index chip out of reach, and code, tables or diagrams wider than their box that don't scroll inside it.
+async function fitProblems(page: Page, min: number): Promise<string[]> {
+  return page.evaluate(({ controls, min }) => {
+    const out: string[] = [];
+    const describe = (e: Element) => `${e.tagName.toLowerCase()}${e.className && typeof e.className === "string" ? `.${e.className.split(" ").join(".")}` : ""} "${(e.textContent ?? "").trim().slice(0, 30)}"`;
+    if (document.documentElement.scrollWidth > innerWidth) out.push(`page scrolls sideways: ${document.documentElement.scrollWidth} > ${innerWidth}`);
+    for (const e of document.querySelectorAll(controls)) {
+      if (!e.checkVisibility({ visibilityProperty: true })) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width < min - .5 || r.height < min - .5) out.push(`target ${describe(e)}: ${r.width.toFixed(1)}×${r.height.toFixed(1)}`);
+      // Band links wrap, never leave the screen; an index chip may sit off screen only inside its own scrolling row.
+      const row = e.closest("nav.toc ul, .tabs");
+      const scrolls = row && ["auto", "scroll"].includes(getComputedStyle(row).overflowX);
+      if (!scrolls && (r.left < -.5 || r.right > innerWidth + .5)) out.push(`off screen ${describe(e)}: ${r.left.toFixed(1)}…${r.right.toFixed(1)}`);
+    }
+    for (const e of document.querySelectorAll("main pre, main .table-wrap, main figure.diagram, main textarea")) {
+      const r = e.getBoundingClientRect();
+      if (r.width === 0) continue;
+      if (r.right > innerWidth + .5) out.push(`box past the screen ${describe(e)}: right ${r.right.toFixed(1)}`);
+      if (e.scrollWidth > e.clientWidth && !["auto", "scroll"].includes(getComputedStyle(e).overflowX)) out.push(`overflows without scrolling ${describe(e)}`);
+    }
+    return out;
+  }, { controls: CONTROLS, min });
+}
+
+test.describe("Phone", () => {
+  for (const path of [MAP, F3, G7, PLAYGROUND, SETUP, DATA]) {
+    test(`${path}: no sideways scroll at 320, 375, 375 with text 200% and 1280 at 200%; targets ≥ 24 px; code, tables and diagrams scroll in their box`, async ({ browser }) => {
+      const { page, close } = await openLearn(browser, path, { viewport: { width: 1280, height: 900 } });
+      if (await page.locator("main textarea").count()) await waitReady(page);
+      for (const fit of FITS) {
+        await page.setViewportSize({ width: fit.width, height: 800 });
+        await page.evaluate((text) => (document.documentElement.style.fontSize = text === 1 ? "" : `${text * 100}%`), fit.text);
+        // Past toc.ts's resize debounce (100 ms), which brings the current chip back into view.
+        await page.waitForTimeout(400);
+        expect(await fitProblems(page, 24), `${path} at ${fit.name}`).toEqual([]);
+        // The index is reachable: focusing the last chip, as Tab does, brings it into view inside its row.
+        const chips = page.locator("main nav.toc a");
+        if (await chips.count()) {
+          // (From the first chip: focusing the chip that already has focus scrolls nothing.)
+          await chips.first().focus();
+          await chips.last().focus();
+          await expect(chips.last(), `${fit.name}: the last chip`).toBeInViewport();
+        }
+      }
+      await close();
+    });
+  }
+
+  for (const path of [MAP, F3, PLAYGROUND, SETUP]) {
+    test(`${path}: on a touch screen (pointer: coarse) every control is ≥ 44 px at 375`, async ({ browser }) => {
+      const { page, close } = await openLearn(browser, path, { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+      expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches), "a coarse pointer").toBe(true);
+      if (await page.locator("main textarea").count()) await waitReady(page);
+      expect(await fitProblems(page, 44)).toEqual([]);
+      await close();
+    });
+  }
+});
+
+test.describe("Reduced motion", () => {
+  test("anchor jumps scroll smoothly only with no motion preference; with reduce they're instant and nothing animates", async ({ browser }) => {
+    for (const reducedMotion of ["no-preference", "reduce"] as const) {
+      const { page, close } = await openLearn(browser, F3, { viewport: { width: 375, height: 812 }, reducedMotion });
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), reducedMotion).toBe(reducedMotion === "reduce" ? "auto" : "smooth");
+      if (reducedMotion === "reduce") {
+        await waitReady(page);
+        // The chip row's end fades follow the reader's own scroll (a scroll timeline), so they stay; nothing runs on time.
+        expect(await page.evaluate(() => document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline).length), "time-based animations").toBe(0);
+        const href = (await page.locator("main nav.toc a").last().getAttribute("href"))!;
+        await page.locator(`main nav.toc a[href="${href}"]`).click();
+        // Instant: the heading is in place at once, with no frames between.
+        expect(await page.evaluate((id) => document.getElementById(id)!.getBoundingClientRect().top < innerHeight, href.slice(1))).toBe(true);
+      }
+      await close();
+    }
+  });
+});
+
+test.describe("Forced colors", () => {
+  test("the current chip, the selected tab and the band's page are underlined; tags have a border; disabled is GrayText; images keep their colours on a white mat", async ({ browser }) => {
+    test.setTimeout(90_000);
+    const opts = { viewport: { width: 1280, height: 900 }, forcedColors: "active" as const, reducedMotion: "reduce" as const };
+    const f3 = await openLearn(browser, F3, opts);
+    const page = f3.page;
+    expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)).toBe(true);
+    const line = (l: Locator, pseudo?: string) => l.evaluate((e, p) => getComputedStyle(e, p).textDecorationLine, pseudo);
+    await expect.poll(() => line(page.locator("main nav.toc a[aria-current]")), "the current chip").toContain("underline");
+    expect(await page.locator("h1 .module-id").evaluate((e) => getComputedStyle(e).borderTopStyle), "the lesson's tag").toBe("solid");
+    // Disabled controls (Stop, before a run) are GrayText, the system's word for it.
+    const gray = await page.evaluate(() => {
+      const probe = document.body.appendChild(Object.assign(document.createElement("span"), { style: "color: GrayText" }));
+      const c = getComputedStyle(probe).color;
+      probe.remove();
+      return c;
+    });
+    await waitReady(page);
+    const stop = page.locator("main button[data-stop]").first();
+    await expect(stop).toBeDisabled();
+    expect(await stop.evaluate((b) => getComputedStyle(b).color), "a disabled button").toBe(gray);
+    await f3.close();
+
+    const playground = await openLearn(browser, PLAYGROUND, opts);
+    await waitReady(playground.page);
+    await runPlayground(playground.page, "-- show: cards\nSELECT id FROM species ORDER BY id LIMIT 2");
+    expect(await line(playground.page.locator('header.site nav a[aria-current="page"]')), "the band's current page").toContain("underline");
+    const tab = playground.page.locator('#playground-result [role="tab"][aria-selected="true"]');
+    expect(await line(tab), "the selected tab").toContain("underline");
+    await playground.close();
+
+    // Diagrams and ERDs are pictures whose colours are their content: no forced recolouring, and the ERDs (drawn for
+    // white) keep their white mat.
+    for (const [path, sel, mat] of [[G7, "main figure.diagram img", false], [SCHEMA_LAB, "main figure.erd img", true]] as const) {
+      const p = await openLearn(browser, path, opts);
+      const img = p.page.locator(sel).first();
+      expect(await img.evaluate((i) => getComputedStyle(i).forcedColorAdjust), path).toBe("none");
+      if (mat) expect(await img.evaluate((i) => getComputedStyle(i).backgroundColor), `${path} mat`).toBe("rgb(255, 255, 255)");
+      await p.close();
+    }
   });
 });

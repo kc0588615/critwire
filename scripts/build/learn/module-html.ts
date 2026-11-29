@@ -204,7 +204,8 @@ function powerBiHtml(b: Block, ctx: PageContext): string {
   return [
     `<div class="block powerbi" id="q-${b.id}">`,
     codeHead(b, `Power BI (${b.file.endsWith(".dax") ? "DAX" : "M"})`, []),
-    `<table class="inputs"><caption>The files it reads</caption><thead><tr><th scope="col">File</th><th scope="col">Rows</th><th scope="col">sha256</th></tr></thead><tbody>${inputs.join("")}</tbody></table>`,
+    // In a scrolling box (pages.ts gives it tabindex="0"): the sha256s outgrow a phone at large text.
+    `<div class="table-wrap"><table class="inputs"><caption>The files it reads</caption><thead><tr><th scope="col">File</th><th scope="col">Rows</th><th scope="col">sha256</th></tr></thead><tbody>${inputs.join("")}</tbody></table></div>`,
     `<p class="untested">Not run by critwire: Power BI Desktop is Windows-only.</p>`,
     ...twin,
     `</div>`,
