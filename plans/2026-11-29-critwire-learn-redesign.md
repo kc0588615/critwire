@@ -40,6 +40,14 @@ Danby wants Learn, the part of critwire built for learners, to feel as friendly 
 
 ### Gates
 
+### Gate 1 · design · 2026-11-29
+
+Shown: Visual direction, mocks (preview 4310, `$S/mocks/shots/`), revised Architecture (§5 clarity read, §6 S1–S8), PENDING `scripts/build.ts` line; coordinator recommended approve + yes on the line.
+
+Danby: "ok, i approve"
+
+Recorded as approval of the gate and of the recommendation, including the one `scripts/build.ts` line.
+
 Ten stops:
 
 1. `design`: after Revision. Danby sees:
@@ -178,7 +186,7 @@ Out:
 - [x] Fable review
 - [x] Astra review
 - [x] Revision
-- [ ] Gate 1 `design` (Danby)
+- [x] Gate 1 `design` (Danby)
 - [ ] Steps (planner)
 - [ ] Shared layer steps
 - [ ] Gate 2 `after shared layer`: tour of how the course works
@@ -599,7 +607,7 @@ Revision (quotes verbatim from modern-web-guidance):
 ## Decisions
 
 - 2026-11-29 · Danby (chat): "add an additional google neon high review after astra". `gemini-review` only reviews code (`--code`), so it runs as a final code review right after Astra's: `gemini-review --code origin/main <plan>`, output under `## Code review (Gemini)`, exits 3/4/5 → Skipped.
-- 2026-11-29 · Architect (revision): **PENDING Danby at gate design:** one line in `scripts/build.ts`, outside the Brief's Scope, so `/learn/data/` joins Learn's layout (F2). Line 85 becomes `await writeLearn(out, learnInputs, { draft, lab: { datasets: learn.datasets, counts: learn.contributions.datasets } });`, and the header comment (lines 2–3) says the data page is written with Learn's pages. Why: the page's dataset table needs those two values, which only `build.ts` holds (`data.ts:129-130`), and only `writeLearn` knows the bundle's hashed names. Nothing else outside Scope changes; `manifest.json` and every other `/learn/data/` file stay byte-identical. If declined: `writeLearn` reads the datasets and per-dataset counts from the published `datasets.csv` and `occurrences.parquet` (offline DuckDB, as it reads `star/manifest.json` today): ≈ 12 more lines in `site.ts` and a second source for counts derive already wrote.
+- 2026-11-29 · Architect (revision): **Approved by Danby at gate design (2026-11-29, "ok, i approve" to the recommendation):** one line in `scripts/build.ts`, outside the Brief's Scope, so `/learn/data/` joins Learn's layout (F2). Line 85 becomes `await writeLearn(out, learnInputs, { draft, lab: { datasets: learn.datasets, counts: learn.contributions.datasets } });`, and the header comment (lines 2–3) says the data page is written with Learn's pages. Why: the page's dataset table needs those two values, which only `build.ts` holds (`data.ts:129-130`), and only `writeLearn` knows the bundle's hashed names. Nothing else outside Scope changes; `manifest.json` and every other `/learn/data/` file stay byte-identical. If declined: `writeLearn` reads the datasets and per-dataset counts from the published `datasets.csv` and `occurrences.parquet` (offline DuckDB, as it reads `star/manifest.json` today): ≈ 12 more lines in `site.ts` and a second source for counts derive already wrote.
 - 2026-11-29 · Architect (revision): the diagram-design profile `critwire` lives outside git, one per machine. S7 sets its Tokens table's light and dark values to `DIAGRAM_TOKENS` (`scripts/build/learn/diagrams.ts`, the copy in git) and its `notes:`/`updated:` lines. First it saves the original as `/srv/critter-ai/agent-state/orca/critwire-learn-redesign/diagram-profile/critwire.md.orig`, then the result beside it as `critwire.md`. Restore, on the VPS (`/home/critter-ai/.diagram-design/profiles/critwire.md`) or on WSL (`~/.diagram-design/profiles/critwire.md`): copy the saved `critwire.md` over it (to WSL: `scp` it from the VPS), or set the table from `DIAGRAM_TOKENS` by hand; to undo, copy `critwire.md.orig` instead. WSL's copy is Danby's to change: S7 adds a handoff item. Until a machine is updated, a diagram drawn there starts in the default skin and `checkDiagrams` refuses it, naming the fix.
 - 2026-11-29 · Architect (revision): `copy.ts` and `toc.ts` port docs.js's `report()` and scrollspy rather than share them, because the home's files are out of Scope and `dist/index.html` stays byte-identical. Tokens get a drift guard (`tokenErrors`); these two don't. At Deliver, a handoff note proposes sharing them (and the tokens file) once a change may touch the home.
 - 2026-11-29 · Architect (revision): guide conflict. The `scrollspy` guide wants an `IntersectionObserver` fallback where `scroll-target-group` is missing; Learn keeps home D9's landing-line fallback, because the observer's band picks the wrong section in tall windows (tested on the home).
@@ -614,6 +622,7 @@ Revision (quotes verbatim from modern-web-guidance):
 - 2026-11-29 02:14 UTC · Astra architecture review: APPROVE_WITH_CHANGES, 3 MUST-FIX (in-page nav wipes editors; style.css removal S1→S2; diagram recolor via HTML sources + re-export).
 - 2026-11-29 02:14 UTC · Fable review: APPROVE WITH CHANGES, 4 MUST-FIX (in-page links refetch the page through `nav.ts`'s popstate, measured on d1; `scripts/build.ts` outside Scope; S1 breaks the build until S2; no failure lists for the new build refusals), 5 SHOULD-CONSIDER. Findings, closure, esbuild and `scripting: none` claims checked by running them.
 - 2026-11-29 02:26 UTC · Revision: 7 MUST-FIX resolved (same-page popstate no swap; build.ts cut to one line, PENDING Danby at gate design, in-Scope fallback; style.css removal S1→S2; refusal failure lists + unit tests first, page-wide `idErrors`; diagrams recoloured via sources + re-export, proven byte-stable, profile restore in Decisions), 7 SHOULD-CONSIDER taken; section 249 → 187 lines.
+- 2026-11-29 03:51 UTC · Gate 1 design: Danby approved (incl. build.ts line); Steps started.
 
 ## Summary
 
