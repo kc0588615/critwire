@@ -203,6 +203,38 @@ Out:
 
 ## Baseline
 
+From `a19bc86` (origin/main c3c7b2b + plan). `.env` had all 3 vars (`CRITWIRE_DB_TARGET=critwire_dev`); `node_modules` present. `B=/srv/critter-ai/agent-state/orca/critwire-learn-redesign/baseline` (logs `$B/<check>.log`).
+
+| Check | Result |
+|---|---|
+| `pnpm learn:venv` | ok (`.venv-learn`, Python 3.12.3) |
+| `pnpm typecheck` | ok |
+| `pnpm test` | 824/824 pass |
+| `pnpm build` (plain) | ok; `dist/learn/data/` 96,026,726 B |
+| `pnpm learn:port --check all` | ok: 34 pages, 552 files equal 004 |
+| `pnpm learn:check` (whole, 9m31s) | ok: 283 blocks linted, 157 PostGIS + 33 Python equal recorded; `checked.json` unchanged; tree clean |
+| `E2E_ARTIFACTS=$B/e2e pnpm e2e` | 185/185 pass, 0 skipped/flaky (12.5 min); report `$B/e2e/playwright-report/` |
+
+Pre-existing failures: none.
+
+- **Hashes:** `$B/hashes.txt` (25 files: `dist/learn/data/**` minus `index.html`, plus `dist/index.html`). After `pnpm build`, from the repo root: `{ find dist/learn/data -type f ! -path dist/learn/data/index.html; echo dist/index.html; } | LC_ALL=C sort | xargs sha256sum | diff $B/hashes.txt -` (no output = identical).
+- **Screens:** `$B/screens/`: learn-screens' 48 (`<page>-<1280|375>-<light|dark>.png`: map, f3, d3, g3, g7, s4, s5, e2, p3, c1, schema-lab, setup) + `playground-*` ×4 from `$B/shots.mjs`.
+- **Metrics:** `$B/metrics.mjs` → `$B/metrics.json`: web-modernize's method (Playwright headless Chromium vs local `e2e/Caddyfile` :3100, zstd, no throttling, fresh context per load), 5 cold loads, light. "Before first run" = bytes (body + headers) once the engine is ready and the network idle, before any click; "total" adds f3's first browser block (`f3-brazil-list`) / one playground query. The engine loads all data at boot, so the runs fetch nothing: total = before. The worker script reports 0 body bytes (Worker fetch), same both times.
+
+| Page | LCP median 1280 / 375 | CLS max 1280 / 375 | Before first run (page assets) | Total |
+|---|---|---|---|---|
+| `/learn/` map | 96 / 76 ms | 0 / 0 | 73,735 B, 3 req (all page) | 73,735 B |
+| f3 `/learn/foundations/join/` | 96 / 96 ms | 0.0137 / 0.0332 | 9,364,144 B, 13 req (page 102,206) | 9,364,144 B |
+| `/learn/playground/` | 76 / 72 ms | 0.0135 / 0.0332 | 9,333,726 B, 12 req (page 71,788) | 9,333,726 B |
+
+Engine 7,978,292 B + extension 744,435 B (zstd) dominate; budget's +120 KB applies to the before-first-run total (page assets split out in `metrics.json` `byKind`).
+
+Rerun at the end, from the repo root after plain `pnpm build`, :3100 free (`ss -ltn`), one at a time:
+- `E2E_ARTIFACTS=<dir> pnpm e2e` (learn-screens shots land in `<dir>/`)
+- `pnpm exec tsx $B/shots.mjs <dir>` (playground ×4)
+- `pnpm exec tsx $B/metrics.mjs <out.json>`
+- the hash diff above.
+
 ## Visual direction
 
 ## Architecture
@@ -230,6 +262,8 @@ Out:
 ## Decisions
 
 ## Log
+
+- 2026-11-29 01:23 UTC · Baseline: typecheck ok, test 824/824, plain build ok, port check 552 equal, learn:check ok (nothing stale), e2e 185/185; 25 hashes, 52 screens, metrics recorded in `$B`.
 
 - 2026-11-29 00:51 UTC · Coordinator: plan written, Run run_73e34d4b631d, skill pack web installed, Baseline worker started.
 
