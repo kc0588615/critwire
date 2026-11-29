@@ -121,7 +121,7 @@ As the Orca brief's Scope, plus `plans/tours/learn/`. The Orca plan is frozen ap
 
 ## Stages
 
-- [ ] Baseline: install, migrate, run typecheck, lint, unit and E2E tests; record the results under Baseline
+- [x] Baseline: install, migrate, run typecheck, lint, unit and E2E tests; record the results under Baseline
 - [ ] Architecture: `architect` writes findings and the target design
 - [ ] Fable review: `architecture-reviewer`
 - [ ] Astra review: `astra-review` (write "Skipped: <reason>" if it's unavailable)
@@ -129,6 +129,22 @@ As the Orca brief's Scope, plus `plans/tours/learn/`. The Orca plan is frozen ap
 - [ ] Steps: `planner` writes Steps and Verification
 
 ## Baseline
+
+From `2e42316` (= `kc0588615/learn-redesign` `250d4dd` + mission start; S1–S5 ticked in the Orca plan). Base `origin/main` `c3c7b2b`, unchanged since the Orca Baseline. `S=/srv/critter-ai/agent-state/orca/critwire-learn-redesign`, `B=$S/baseline` (the "before", not redone). Logs: `/srv/critter-ai/agent-state/missions/critwire-learn-finish/baseline/<check>.log`.
+
+| Check | Result |
+|---|---|
+| `.env` | `DATABASE_URL`, `LEARN_PG_URL` → `critwire_dev`; `CRITWIRE_DB_TARGET=critwire_dev` |
+| `node_modules` | present |
+| `pnpm learn:venv` | ok (`.venv-learn` created; worktree had none) |
+| `pnpm typecheck` | ok |
+| `pnpm test` | 849/849 pass (Orca Baseline 824 + S1–S5's 25) |
+| `pnpm build` (plain) | ok, no stale lab; `dist/learn/data/` 96,026,555 B |
+| hash diff vs `$B/hashes.txt` | empty (25 files, `dist/index.html` included) |
+| `E2E_ARTIFACTS=$S/runs/handover pnpm e2e` | 213/213 pass, 0 skipped/flaky (14.7 min); 70 PNGs; report `$S/runs/handover/playwright-report/` |
+| lint | no lint script in the repo (typecheck stands in) |
+
+Pre-existing failures: none. The branch as handed over fits S6 onward: S5's Log line matches the tree. `$S/runs/` holds `s5` and `handover` (s4 deleted). Handoff file: no `Status: done` items. Orca plan: frontmatter already `status: handed-over` (control room); added `continued:`.
 
 ## Architecture
 
@@ -150,5 +166,7 @@ As the Orca brief's Scope, plus `plans/tours/learn/`. The Orca plan is frozen ap
 ## Decisions
 
 ## Log
+
+- 2026-11-29 06:58 UTC · Baseline: venv ok, typecheck ok, test 849/849, plain build ok, hash diff empty, e2e 213/213 (`$S/runs/handover`); Orca plan `continued:` added.
 
 ## Summary

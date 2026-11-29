@@ -1,5 +1,6 @@
 ---
 status: handed-over
+continued: plans/2026-11-29-critwire-learn-finish.md
 mode: orca-mission
 run: run_73e34d4b631d
 release: deploy
