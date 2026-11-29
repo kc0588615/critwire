@@ -662,16 +662,12 @@ Architecture (§2; quotes verbatim from modern-web-guidance):
 
 ## Log
 
-- 2026-11-29 02:14 UTC · Fable review: APPROVE WITH CHANGES, 4 MUST-FIX (in-page links refetch the page through `nav.ts`'s popstate, measured on d1; `scripts/build.ts` outside Scope; S1 breaks the build until S2; no failure lists for the new build refusals), 5 SHOULD-CONSIDER. Findings, closure, esbuild and `scripting: none` claims checked by running them.
-
-- 2026-11-29 02:01 UTC · Architecture: 11 findings ranked; target design for the shared layer (one bundled stylesheet plus a token drift guard, the home's font lines, chrome, `/learn/data/` in the layout, frame plus build-time section index, `blockHead` and copy, `scripting: none`, diagram recolour); constraints proven (closure of 27 files, hashes, budget ≈ +45 KB); learn-ui.spec plan; clarity-read rules; 8 ordered pieces.
-
-- 2026-11-29 01:49 UTC · Visual direction: concept, tokens (8 reused, 3 new, AA both schemes), type, layouts, components written; 4 mocks + 16 shots in `$S/mocks/`; axe 0 violations ×16, no sideways scroll at 320/375/1280 or 200% text.
-
-- 2026-11-29 01:23 UTC · Baseline: typecheck ok, test 824/824, plain build ok, port check 552 equal, learn:check ok (nothing stale), e2e 185/185; 25 hashes, 52 screens, metrics recorded in `$B`.
-
 - 2026-11-29 00:51 UTC · Coordinator: plan written, Run run_73e34d4b631d, skill pack web installed, Baseline worker started.
+- 2026-11-29 01:23 UTC · Baseline: typecheck ok, test 824/824, plain build ok, port check 552 equal, learn:check ok (nothing stale), e2e 185/185; 25 hashes, 52 screens, metrics recorded in `$B`.
+- 2026-11-29 01:49 UTC · Visual direction: concept, tokens (8 reused, 3 new, AA both schemes), type, layouts, components written; 4 mocks + 16 shots in `$S/mocks/`; axe 0 violations ×16, no sideways scroll at 320/375/1280 or 200% text.
+- 2026-11-29 02:01 UTC · Architecture: 11 findings ranked; target design for the shared layer (one bundled stylesheet plus a token drift guard, the home's font lines, chrome, `/learn/data/` in the layout, frame plus build-time section index, `blockHead` and copy, `scripting: none`, diagram recolour); constraints proven (closure of 27 files, hashes, budget ≈ +45 KB); learn-ui.spec plan; clarity-read rules; 8 ordered pieces.
 - 2026-11-29 02:14 UTC · Astra architecture review: APPROVE_WITH_CHANGES, 3 MUST-FIX (in-page nav wipes editors; style.css removal S1→S2; diagram recolor via HTML sources + re-export).
+- 2026-11-29 02:14 UTC · Fable review: APPROVE WITH CHANGES, 4 MUST-FIX (in-page links refetch the page through `nav.ts`'s popstate, measured on d1; `scripts/build.ts` outside Scope; S1 breaks the build until S2; no failure lists for the new build refusals), 5 SHOULD-CONSIDER. Findings, closure, esbuild and `scripting: none` claims checked by running them.
 
 ## Summary
 
