@@ -237,6 +237,55 @@ Rerun at the end, from the repo root after plain `pnpm build`, :3100 free (`ss -
 
 ## Visual direction
 
+**Concept: a field course from the specimen cabinet.** The home page is the cabinet's label; Learn is its course drawer. Every module is a specimen tag with its catalog number (f1…c1), every lab a bench card: run the query, read the result slip. Tags label modules and animals only, so they stay the one bold thing; the rest is the home's calm paper, greens and font.
+
+**Mocks** (`S=/srv/critter-ai/agent-state/orca/critwire-learn-redesign`): `$S/mocks/dist/index.html` → map, f3, g7, playground; `?theme=light|dark` pins a scheme. View: `preview start critwire $S/mocks` (:4310). Real content and results (DuckDB over the built files), local font, no outside request; rebuild steps `$S/mocks/README.md`. Shots: `$S/mocks/shots/<page>-<1280|375>-<light|dark>.png` (16). `$S/mocks/dist/assets/learn.css` is the direction as CSS: a reference, not the final code. Mock-only: tokens use `light-dark()` so `?theme=` works; real pages keep the home's media-query tokens and no toggle (web-modernize D5).
+**Checks:** axe-core 4.14.0, all `details` open: **0 violations in all 16 views** (`shots/axe.json`). No sideways scroll at 1280/375; `build/text200.mjs` (`shots/text200.txt`): none at 320 px, 375 and 1280 px with root text 200%, or 640 px (1280 at 200% zoom).
+
+**Tokens.** First eight reused from `site/docs.css` unchanged; three new; contrast = text on that background (light / dark), all AA.
+
+| Token | Light | Dark | Role | Contrast |
+|---|---|---|---|---|
+| paper | #f6f8f3 | #111813 | page | ink 14.61 / 14.75 |
+| fern | #e1ede4 | #1b2821 | site band, block head strips, code, track trays | ink 12.97 / 12.51, lichen 5.31 / 6.80, moss 5.37 / 8.42 |
+| ink | #1b2620 | #e3eae5 | text | |
+| lichen | #55625a | #a3b0a8 | secondary text; field and button edges (≥ 3:1) | paper 5.99 / 8.02 |
+| moss | #1f6b45 | #7fd1a3 | links, Run/Check fill, focus ring, current marks | paper 6.05 / 9.92 |
+| rule | #cbd8ce | #2e3d34 | decorative dividers only | |
+| pollen / on-pollen | #f2d36b / #1b2620 | #d9b84a / #1b2620 | current index entry | 10.64 / 8.11 |
+| **sheet** (new) | #fdfefc | #0c120e | editor field, result slip | ink 15.44 / 15.49, lichen 6.33 / 8.42, moss 6.39 / 10.42 |
+| **on-moss** (new) | #ffffff | #111813 | text on Run, Check, pressed Mark done | 6.47 / 9.92 |
+| **rust** (new) | #a3381f | #f29a85 | failed check, errors; always with words | paper 6.25 / 8.37, fern 5.55 / 7.10, sheet 6.61 / 8.78 |
+| diagram accent (SVG only) | #7d5a00 | #d9b84a | replaces the diagrams' orange | paper 5.89 / 9.37, fern 5.23 / 7.95 |
+
+Pollen on paper is 1.37:1, so the current index entry also gets weight and a 3px moss rail segment; the band's current page gets weight and a 3px moss underline (5.37 / 8.42 on fern). Colour never carries a state alone.
+
+**Type.** Atkinson Hyperlegible Next (`site/fonts/`) everywhere but code; code and editors `ui-monospace`. Module ids in Atkinson (it tells l/1 and 0/O apart); block ids stay mono (they're file names). Body 1.0625rem/1.65, `font-size-adjust: 0.496`. Map h1 the home's `clamp(2.75rem, 1.5rem + 5vw, 5rem)`; other h1 `clamp(2.25rem, 1.6rem + 2.6vw, 3.25rem)` 800, −.03em; h2 `clamp(1.5rem, 1.3rem + .9vw, 1.9rem)`; h3 1.2rem; small .875–.95rem; code blocks .9rem/1.5 (inline .88em); editor .92rem/1.5. Sentence case; no all-caps labels.
+
+**Layout.** One breakpoint, 64rem (rem, so it moves with text size). Column 56rem for blocks, tables and figures; running text capped at 44rem; wide 76rem; gutter 1.25rem (1rem under 40rem). Every page: a fern band (wordmark; nav list Learn / Setup / Playground / Lab data with `aria-current="page"`; engine status at the end), one `main`, a footer with the font's license line.
+- **Map:** masthead inside the band (h1, lead, a fresh inline-SVG tag drawing: globe and record dots); intro beside the course links (flex-wrap: links drop under at any text size); tools as four moss-ruled notes; seven tracks as fern trays of module tags (`ol.modules`, `auto-fit minmax(16rem)`).
+- **Track page:** crumbs, h1, intro at the measure, then its tray of module tags as on the map.
+- **Lesson:** ≥ 64rem, `main` is a grid: index rail (12rem, sticky) beside the lesson head (crumbs, h1 + module tag, tool and hours chips, prereqs, lead) and body. Below, the index is the home's sticky chip row with edge fades.
+- **Setup, schema pages, `/learn/data/`:** the lesson layout without a module tag (each has sections); setup's check block a bench card; ERDs in scrolling figures; `/learn/data/`'s file table in the results-table style, rows and sizes right-aligned.
+- **Playground:** ≥ 64rem, tables rail | title, lead and the editor across the column; below, title first, tables as wrapping chips, then the editor.
+
+**Components.**
+- **Editor + Run (bench card):** fern head strip (label, block id, engine; Copy and Schema at the end), body on sheet; textarea lichen-edged, `field-sizing: content`, `resize: vertical`, no soft wrap; Run/Check moss primary, others paper with a lichen edge, disabled dashed. Shortcut hint at the end of the row.
+- **Results:** a sheet slip under a rule: row count, then the table (2px ink header rule, tabular numerals, number columns right-aligned, `NULL` spelled out) in a focusable `.table-wrap` that scrolls on its own. `-- show: cards`: Cards / Table tabs (selected = ink + 3px moss bar) over 4:3 photo frames with tag labels and credits. Recorded results (`pre.recorded`): paper with a dashed lichen edge; code samples (`pre.code`): fern.
+- **Exercises and hints:** same bench card; verdict line with moss (correct) or rust bar plus ✓ / ✗ and the words; Show answer is a fern `details` after the slip.
+- **Skip notes** ("Already know this?"): the exercise card with a dashed edge: optional, visibly.
+- **Diagrams, maps and charts:** Learn draws no live maps or charts; its maps (g7's cell maps) are diagram SVGs. Recoloured (below), they sit unframed on the page at column width; under 52rem at drawn size, scrolling in a focusable figure (9px labels can't shrink).
+- **Copy:** text "Copy" in the head strip, outside the `<pre>`; "Copied" status beside it (home's pattern).
+- **Lesson index:** the home's scrollspy (`scroll-target-group`, `:target-current`, `aria-current`); rail or chip row as above.
+- **Prev/next:** two lichen-edged link cards (Previous / Next, title, small module tag) in a nav named for the track. Lab steps: `ol.steps`, numbers in a moss ring (a real sequence).
+
+**Specimen tag:** module tags on the map and track pages, the module id in a lesson's h1, prev/next, species-card labels, the map's drawing. Never buttons, headings or block ids. `::before` (lichen outline) and `::after` (fill) clipped to the notched polygon, hole a radial gradient; the element itself is never clipped, so text and focus ring stay whole. Done module: paper fill plus "✓ done".
+**Motion:** smooth anchor scroll only under `prefers-reduced-motion: no-preference`; scroll-linked chip-row fades (`@supports`); Copy → Copied. No entrance or hover animation. **Forced colors:** tokens map to system colours; current entry, tab and page underlined; disabled GrayText; tags fall back to a border; diagram images `forced-color-adjust: none` (drawn for paper).
+**375 px:** one column; band wraps (wordmark, nav row, status); index a chip row; code, tables, editors and diagrams scroll inside their own box, never the page; targets ≥ 24px, 44px on coarse pointers; button rows wrap.
+
+**Stays as is:** ERD drawings (`site/learn/erd/*.svg`); diagram geometry, text and system fonts (offline SVGs via `<img>`, so no web font); page content and order; every text and id the tests read (`pre.code`, block ids, recorded results); the noscript notice.
+**Proposals for the architect:** block head strip with Schema in it; lesson head, index and body inside the `main` grid (one banner, all content in landmarks); crumbs as `nav aria-label="Breadcrumbs"` + `ol`, CSS separators; band nav as a list (no middle dots); h2 ids for the index; `ol.steps` on every lab list (g7's is bare); `num` class on number columns; tabs without `aria-controls`; footer font line; map's in-main nav named "Course pages". **Diagram recolor:** swap the token block all 11 SVG pairs and their HTML sources share (light / dark): paper → #f6f8f3 / #111813, paper-2 → fern, ink → ink, muted and soft → lichen, rule-solid → #b5c4b9 / rgba(163,176,168,.30), accent → #7d5a00 / #d9b84a, rule, accent-tint and read re-tinted; exact table `$S/mocks/build/recolor.mjs`. Updating the diagram-design profile (`~/.diagram-design/profiles/critwire.md`) to match is the architect's call.
+
 ## Architecture
 
 ## Review (Fable)
@@ -251,6 +300,27 @@ Rerun at the end, from the repo root after plain `pnpm build`, :3100 free (`ss -
 
 ## Guides used
 
+Visual direction (mocks in `$S/mocks/dist/assets/learn.css`); quotes verbatim from modern-web-guidance:
+- `frontend-design` (skill): concept, one bold element (module tags), no all-caps labels, no middle-dot meta in the band, numbered markers only on real sequences (`ol.steps`).
+- `dark-mode`: both schemes designed, `color-scheme` meta and `:root` ("place a `<meta>` tag in your `<head>`").
+- `dark-mode-toggle`: no toggle on real pages; `?theme=` is mock-only ("Most sites do not need a persistent color scheme toggle in the site UI").
+- `color`: token table's AA ratios, lichen edges and moss marks ≥ 3:1 ("Maintain a minimum contrast ratio of 3:1 for user interface component boundaries and states"); forced-colors token map ("Define system color fallbacks for color tokens using `@media (forced-colors: active)`"); diagrams keep their colours ("Use `forced-color-adjust: none` only where color is essential information").
+- `motion`: smooth scroll only, gated; no entrance animation ("Use `@media (prefers-reduced-motion: no-preference)` when the reduced-motion strategy is to **not have the animation at all**").
+- `respect-os-text-scale`: rem breakpoint, map intro by flex-wrap, `text200.mjs` probe ("Responsive breakpoints MUST NOT assume that text will remain at its default size."; "Test that text can be resized to at least 200% of its default size without loss of content or functionality").
+- `typography`: fluid h1/h2 ("combine viewport-relative and font-relative units in `clamp()`", "keep the maximum no more than 2.5 times the minimum"); 44rem measure ("Cap paragraph blocks to a maximum of 80 characters width."); balanced headings ("Use `text-wrap: balance` for balanced headlines and headline-like content").
+- `accessibility`: moss ring with offset ("Use `:focus-visible` when styling focus indicators", "Pair custom focus outlines with `outline-offset`"); index, lesson head and playground rail inside `main` ("Place all content within landmarks").
+- `scrollspy`: lesson index ("Apply the `scroll-target-group: auto` property to the container of your navigation links"; "the visual state must be mirrored with `aria-current`").
+- `scrollability-affordance-hints`: chip-row edge fades ("MANDATORY: Register `--fade-start` and `--fade-end` with `@property`.").
+- `state-aware-sticky-headers`: anchors clear the sticky chip row ("Add `scroll-padding-top` to the scrollport and set the value to be equal or greater than the sticky element's height.").
+- `navbar`: band nav current page by weight + underline ("Use `aria-current="page"` to identify the current page."; "Do not indicate the current page with color alone").
+- `breadcrumbs`: lesson crumbs ("Wrap the trail in `<nav aria-label="Breadcrumbs">` containing an ordered list (`<ol>`)"; "Dividers are decorative. Do not put them in the markup as text.").
+- `tabs`: Cards / Table ("Do not indicate the selected tab with color alone (WCAG 1.4.1). Add a shape, such as an underline."; "Do not add `aria-controls` to the tabs: no screen reader uses it.").
+- `responsive-table` and `form-factor-adaptation`: tables, code, editors and diagrams scroll in their own focusable box ("Add a `tabindex="0"` attribute to the container, to ensure that people using only a keyboard can consistently scroll the table."; "may scroll horizontally inside its own container while the page doesn't"); `--target` sizes ("Make every control at least 24×24 CSS pixels (WCAG 2.5.8), and at least 44×44 on touch screens").
+- `browser-ui-theming`: editor field ("Use `field-sizing: content` to make text fields size to content."; "For `<textarea>` elements, use `resize: vertical`"); no `scrollbar-width: thin` copied from the home ("use the `scrollbar-width` with any value other than `auto`").
+- `css-layout`: module trays, species cards, prev/next ("Use `repeat(auto-fit, minmax(200px, 1fr))` for responsive card grids").
+- `shaped-cutouts`: the tag's notch and hole on pseudo-elements, text unclipped ("Apply the mask to an adjacent element rather than the parent element containing text.").
+- `copy-button`: "Copy" as visible text in the head strip ("If the button shows visible text, that text is the name").
+
 ## Content changes
 
 ## Code review (Astra)
@@ -262,6 +332,8 @@ Rerun at the end, from the repo root after plain `pnpm build`, :3100 free (`ss -
 ## Decisions
 
 ## Log
+
+- 2026-11-29 01:49 UTC · Visual direction: concept, tokens (8 reused, 3 new, AA both schemes), type, layouts, components written; 4 mocks + 16 shots in `$S/mocks/`; axe 0 violations ×16, no sideways scroll at 320/375/1280 or 200% text.
 
 - 2026-11-29 01:23 UTC · Baseline: typecheck ok, test 824/824, plain build ok, port check 552 equal, learn:check ok (nothing stale), e2e 185/185; 25 hashes, 52 screens, metrics recorded in `$B`.
 
