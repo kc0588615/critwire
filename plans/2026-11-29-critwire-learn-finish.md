@@ -479,7 +479,7 @@ Each track is three steps. The architecture names no track-specific polish (§5 
 
 - [x] S10 · Read Foundations (f1–f4). f3 holds a `COPY_LINE`.
 - [x] S11 · Apply Foundations.
-- [ ] S12 · Checkpoint 3 (`after foundations`): group foundations, pages `f3`; tour `3-foundations`.
+- [x] S12 · Checkpoint 3 (`after foundations`): group foundations, pages `f3`; tour `3-foundations`.
 - [ ] S13 · Read Database architecture (d1–d6). d2 holds a `COPY_LINE`. p2–p4 replay d6's star blocks, so after a d6 block fix, `--module p2|p3|p4` is slow; that isn't a regression.
 - [ ] S14 · Apply Database architecture.
 - [ ] S15 · Checkpoint 4 (`after database-architecture`): group database-architecture, pages `d3`; tour `4-database-architecture`.
@@ -739,5 +739,6 @@ Ran all 31 browser blocks of f1–f4 (6, 7, 13, 5) at 1280 light: each on-page r
 - 2026-11-29 10:18 UTC · S9: checkpoint 2. Plain build ok; hash diff empty; e2e 228/228 (none skipped/flaky, learn-timing incl., `$S/runs/gate-2`); budget 30/30 ok (LCP ms before → after: map 96→96 / 76→84, f3 96→164 / 96→108, playground 76→84 / 72→80; CLS max 0.033→0.030; before-first-run +38,803 B per page, cap +120,000); gate record 60 shots, shared approval 24 shots; no guard (n = 2); handoff: no done items. Fix: learn-screens `test.slow()` in compare mode (Decisions); typecheck ok, test 857/857, compare-mode learn-screens 15/15. Tour `plans/tours/learn/2-shared{,-answers}.md`. Logs `$S/s9/`.
 - 2026-11-29 10:33 UTC · S10: clarity read Foundations (architect, 1280 light on :4310): 23 items, 20 accepted, 2 dropped for later (F-18, F-23 → handoff H14), 1 block (F-13, Check's sum-vs-count compare; accepted, Decisions), 0 design; all 31 browser blocks match their snapshots. Plain build ok (`$S/s10/build.log`); origin/main c3c7b2b; handoff: no done items.
 - 2026-11-29 11:18 UTC · S11: applied Foundations: F-13 in its own commit (`check.ts` by-value numeric compare; CK11–CK14 and learn-browser other-form test seen failing first; runaway-query flake fixed, Decisions), then 20 prose items in f1–f4 (Content changes). typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); port --check all ok; hash diff empty; learn-labs/walk/map/browser 90/90; artifacts `$S/runs/s11`, logs `$S/s11/`. No guide consulted (prose and a pure compare). Expected moves at checkpoint 3: f3 shots (prose).
+- 2026-11-29 11:45 UTC · S12: checkpoint 3. Plain build ok; hash diff empty; e2e 229/229 (none skipped/flaky, learn-timing incl., `$S/runs/gate-3`); budget 30/30 ok (LCP ms baseline → now: map 96→100 / 76→84, f3 96→116 / 96→104, playground 76→80 / 72→76; CLS max 0.030); guard (pixel comparer) 15/15, no shared shot moved; gate record 60 shots, foundations approval 4 f3 shots (S11's prose is their baseline); handoff: no done items. Tour `plans/tours/learn/3-foundations{,-answers}.md`. Logs `$S/s12/`.
 
 ## Summary
