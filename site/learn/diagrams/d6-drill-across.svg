@@ -3,9 +3,9 @@
         <title id="d6-drill-across-title">Sum each fact to the shared dimension, then join: joining two facts row to row multiplies their rows</title>
         <desc id="d6-drill-across-desc">Joining fact_records (2 rows for Trinidad and Tobago) to fact_country_habitat (22 rows) gives 44 rows, doubles the habitat area and drops Åland; summing each fact by country first and joining on dim_country gives each number once.</desc>
 <defs>
-      <style>#d6-drill-across-root { --paper: #f5f5f5; --paper-2: #ececec; --ink: #2d3142; --muted: #4f5d75; --soft: #5a6580;
-      --rule: rgba(45,49,66,0.12); --rule-solid: #bfc0c0; --accent: #bf4520; --accent-tint: rgba(191,69,32,0.08);
-      --read: rgba(45,49,66,0.14);
+      <style>#d6-drill-across-root { --paper: #f6f8f3; --paper-2: #e1ede4; --ink: #1b2620; --muted: #55625a; --soft: #55625a;
+      --rule: rgba(27,38,32,0.12); --rule-solid: #b5c4b9; --accent: #7d5a00; --accent-tint: rgba(125,90,0,0.10);
+      --read: rgba(27,38,32,0.14);
       --font-sans: 'Geist', system-ui, sans-serif;
       --font-serif: 'Instrument Serif', 'Noto Serif', serif;
       --font-mono: 'Geist Mono', ui-monospace, monospace; }
