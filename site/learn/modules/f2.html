@@ -5,9 +5,9 @@
 {{skip:f2-skip}}
 
 <h2>Concept</h2>
+<p>The table is <code>occurrences</code>, the lab sample of open GBIF records (<a href="/learn/data/">the lab data page</a> says how it was drawn): one row per record of an animal at a place and, usually, a date. <code>basis_of_record</code> says what kind of evidence it is: a person's observation (<code>HUMAN_OBSERVATION</code>), a camera trap or GPS collar (<code>MACHINE_OBSERVATION</code>), a museum specimen (<code>PRESERVED_SPECIMEN</code>), a tissue or DNA sample (<code>MATERIAL_SAMPLE</code>), a specimen cited in a publication (<code>MATERIAL_CITATION</code>), or, when the publisher didn't say which, <code>OBSERVATION</code> or <code>OCCURRENCE</code>. Each record also names its dataset (<code>dataset_key</code>): the collection a museum, a survey or an app published it in; the table <code>datasets</code> gives each one's title and publisher.</p>
 <p>An aggregate function turns many rows into one value: <code>count(*)</code> counts rows, <code>count(year)</code> counts the rows where <code>year</code> isn't <code>NULL</code>, <code>count(DISTINCT dataset_key)</code> counts different values, and <code>sum</code>, <code>min</code>, <code>max</code> and <code>avg</code> do what they say; all but <code>count(*)</code> skip <code>NULL</code>s. <code>GROUP BY</code> splits the rows into groups, one per distinct value of its columns (<code>NULL</code> makes a group of its own), and the aggregates then run once per group, so every column you select must be grouped or aggregated.</p>
 <p>The clauses now run in this order: <code>FROM</code>, <code>WHERE</code> (filters rows), <code>GROUP BY</code>, <code>HAVING</code> (filters groups, so it can use aggregates), <code>SELECT</code>, <code>ORDER BY</code>. <code>CASE WHEN … THEN … ELSE … END</code> computes a value row by row: use it to put rows into buckets, or inside <code>sum</code> to count only some rows, which turns one grouped query into a small cross-tab.</p>
-<p>The table is <code>occurrences</code>, the lab sample of open GBIF records (<a href="/learn/data/">the lab data page</a> says how it was drawn): one row per record of an animal at a place and, usually, a date. <code>basis_of_record</code> says what kind of evidence it is: a person's observation, a camera trap or GPS collar (<code>MACHINE_OBSERVATION</code>), a museum specimen, a tissue sample.</p>
 
 <h2>Worked example</h2>
 <p>How many records does the sample hold per year, and by basis of record? First the whole table in one row:</p>
@@ -16,7 +16,7 @@
 {{block:f2-years}}
 <p>Records by basis of record:</p>
 {{block:f2-basis}}
-<p>Both at once: one row per basis of record, one column per period, each a <code>sum</code> of a <code>CASE</code> that is 1 for the rows in that period. A record with no year falls in no period, so it gets a column of its own.</p>
+<p>Both at once: one row per basis of record, one column per period, each a <code>sum</code> of a <code>CASE</code> that is 1 for the rows in that period (<code>BETWEEN 1900 AND 1999</code> includes both ends). A record with no year falls in no period, so it gets a column of its own: <code>count(*) - count(year)</code>, every row less the rows that have a year.</p>
 {{block:f2-periods}}
 
 <h2>Lab</h2>
@@ -30,7 +30,7 @@
 </ol>
 
 <h2>Result</h2>
-<p>The oldest record is from 1599, and some records have no year at all: ask <code>min</code> and <code>count(year)</code> before trusting a date column. Human observations dominate, and almost all of them are recent; most records before 1900 are museum specimens. Many species stop at exactly 2,000 records: that is the sample's cap per species, not a fact about the animals, and step 1's top rows are a tie for that reason. Every dataset in <code>datasets</code> contributed at least one record, and only two licenses remain, because the sample keeps only CC0 1.0 and CC BY 4.0 records.</p>
+<p>The oldest record is from 1599, and some records have no year at all: ask <code>min</code> and <code>count(year)</code> before trusting a date column. Human observations dominate, and almost all of them are recent; most records before 1900 are museum specimens. Many species stop at exactly 2,000 records: that is the sample's cap per species, not a fact about the animals, and step 1's top rows are a tie for that reason. Every dataset in <code>datasets</code> contributed at least one record: the records name 400 different datasets, as many as <code>datasets</code> has rows (<a href="/learn/setup/">Set up your tools</a> counts them). Only two licenses remain, because the sample keeps only CC0 1.0 and CC BY 4.0 records.</p>
 
 <h2>Exercise</h2>
 <p>For each basis of record with at least 1,000 records, show <code>basis_of_record</code>, its records, how many species and how many datasets they come from, and how many have no year, largest first.</p>

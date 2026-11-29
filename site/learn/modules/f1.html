@@ -5,11 +5,12 @@
 {{skip:f1-skip}}
 
 <h2>Concept</h2>
-<p>A query reads tables and returns a new table; it never changes the data. Its clauses run in a fixed order, whatever order you write them in: <code>FROM</code> picks the table, <code>WHERE</code> keeps the rows whose condition is true, <code>SELECT</code> picks and names the columns, <code>ORDER BY</code> sorts, and <code>LIMIT</code> keeps the first rows. A table has no order of its own, so a result without <code>ORDER BY</code> can come back in any order, and "the first five" means nothing without it. Sort on something unique (add <code>id</code> last), so that ties always fall the same way.</p>
+<p>A query reads tables and returns a new table; it never changes the data. It is built from clauses, each a keyword and what follows it. You write them in one order, <code>SELECT … FROM … WHERE … ORDER BY … LIMIT</code>, but they run in another: <code>FROM</code> picks the table, <code>WHERE</code> keeps the rows whose condition is true, <code>SELECT</code> picks and names the columns, <code>ORDER BY</code> sorts, and <code>LIMIT</code> keeps the first rows. A table has no order of its own, so a result without <code>ORDER BY</code> can come back in any order, and "the first five" means nothing without it. Sort on something unique (add <code>id</code> last), so that ties always fall the same way.</p>
+<p>A condition can combine tests: <code>AND</code> is true when both are, <code>OR</code> when at least one is, and <code>NOT</code> turns true into false and false into true. <code>LIKE</code> compares text with a pattern in which <code>%</code> stands for any run of characters, even none: <code>photo_license LIKE 'CC%'</code> is true for every license that starts with CC.</p>
 <p><code>NULL</code> is a missing value: not zero, not empty text, but "unknown". Any comparison with an unknown value is itself unknown, neither true nor false, and <code>WHERE</code> keeps only the rows where the condition is true. So <code>= NULL</code> never matches, and <code>NOT LIKE 'CC%'</code> silently drops the rows whose license is <code>NULL</code>, because "is an unknown license not CC?" is unknown too. Test for a missing value with <code>IS NULL</code> or <code>IS NOT NULL</code>; <code>coalesce(x, 'default')</code> replaces one.</p>
 
 <h2>Worked example</h2>
-<p>Which animals have no photo? <code>photo_url</code> is <code>NULL</code> where critwire has none:</p>
+<p>Which animals have no photo? <code>photo_url</code> is <code>NULL</code> where critwire has none. The query's first line is a comment: SQL ignores everything after <code>--</code> on a line, and this page reads <code>-- show: cards</code> as "draw each row as a card" (the Table tab shows the plain rows):</p>
 {{block:f1-no-photo}}
 <p>The same question asked with <code>=</code> finds nothing, whatever the data:</p>
 {{block:f1-equals-null}}
@@ -19,11 +20,11 @@
 <h2>Lab</h2>
 <p>Which mammals does critwire list, by common name?</p>
 <ol class="steps">
-<li><p><code>species</code> has no class column; the view <code>species_taxonomy</code> has one row per species with its class, order, family and genus. Look at its first rows:</p>
+<li><p><code>species</code> has no class column; the view <code>species_taxonomy</code> has one row per species with its class, order, family and genus. A view is a stored query you read like a table (<a href="/learn/schema/#species_taxonomy">the Schema page</a> says how this one is built). Look at its first rows:</p>
 {{block:f1-taxonomy}}</li>
 <li><p>Keep the species whose id is among the mammals' ids. <code>IN (…)</code> is true when a value is in a list, and the list can be another query's result. <a href="/learn/foundations/join/">Joins (f3)</a> are the usual way to do this.</p>
 {{block:f1-mammals}}</li>
-<li><p>A page shows a few rows at a time: <code>LIMIT</code> takes a page and <code>OFFSET</code> skips the pages before it. The second page of five:</p>
+<li><p>A page shows a few rows at a time. <code>LIMIT 5</code> keeps five rows and <code>OFFSET 5</code> first skips five rows (rows, not pages), so together they give the second page of five, rows 6 to 10:</p>
 {{block:f1-page}}</li>
 </ol>
 
@@ -31,14 +32,14 @@
 <p>Two animals have no photo, and <code>= NULL</code> counts zero of them. The mammals come back A to Z; the second page is rows 6 to 10 of that same order, which is only stable because the sort ends on a unique column. In "Already know this?", dropping <code>OR photo_license IS NULL</code> loses exactly the two animals with no photo: a mistake that looks like a correct result.</p>
 
 <h2>Exercise</h2>
-<p>critwire links each animal to other catalogues through outside ids (<code>gbif_id</code>, <code>ncbi_id</code>, <code>inaturalist_id</code>, <code>wikidata_id</code>). Which animals are missing at least one of them? Show <code>id</code>, <code>common_name</code> and the four ids, by <code>id</code>.</p>
+<p>critwire links each animal to other catalogues through outside ids (<code>gbif_id</code>, <code>ncbi_id</code>, <code>inaturalist_id</code>, <code>wikidata_id</code>). GBIF, the Global Biodiversity Information Facility, pools species records from museums, surveys and observers' apps; the lab's records come from it. Which animals are missing at least one of them? Show <code>id</code>, <code>common_name</code> and the four ids, by <code>id</code>.</p>
 {{exercise:f1-ex}}
 <details><summary>About the answer</summary>
 <p>The three animals with no GBIF id are the ones whose identity in GBIF critwire hasn't settled (their <code>range_status</code> says so), so they have no records in the lab sample either. <a href="/learn/foundations/join/">Joins (f3)</a> find them again with an anti join.</p>
 </details>
 
 <h2>Check</h2>
-<p>Your rows must equal the answer's, column by column, in any row order. "Already know this?" is checked the same way. Check runs the answer on the tables as loaded, so if you changed them in the playground, Reset database first.</p>
+<p>Your rows must equal the answer's, column by column, in any row order. Column names don't count; the order of the columns does. "Already know this?" is checked the same way. Check runs the answer on the tables as loaded, so if you changed them in the playground, Reset database first.</p>
 
 <h2>Dialects</h2>
 <ul>

@@ -478,7 +478,7 @@ Each track is three steps. The architecture names no track-specific polish (§5 
 - **Checkpoint n:** see Checkpoint n above.
 
 - [x] S10 · Read Foundations (f1–f4). f3 holds a `COPY_LINE`.
-- [ ] S11 · Apply Foundations.
+- [x] S11 · Apply Foundations.
 - [ ] S12 · Checkpoint 3 (`after foundations`): group foundations, pages `f3`; tour `3-foundations`.
 - [ ] S13 · Read Database architecture (d1–d6). d2 holds a `COPY_LINE`. p2–p4 replay d6's star blocks, so after a d6 block fix, `--module p2|p3|p4` is slow; that isn't a regression.
 - [ ] S14 · Apply Database architecture.
@@ -673,6 +673,28 @@ Ran all 31 browser blocks of f1–f4 (6, 7, 13, 5) at 1280 light: each on-page r
 
 ## Content changes
 
+- F-1 · f1 Concept · "clauses" undefined; read as "write them in any order" · defines a clause, gives the written order, then the run order.
+- F-2 · f1 Concept · `f1-ex` needs `OR`, never taught · new paragraph on `AND`, `OR`, `NOT`.
+- F-3 · f1 Concept · `LIKE` and `%` undefined · same paragraph defines `LIKE` and `%`, with `'CC%'`.
+- F-4 · f1 Worked example · `-- show: cards` unexplained · says what a comment is and what the page does with that one.
+- F-5 · f1 Lab step 1 · "view" undefined · defines a view, links `/learn/schema/#species_taxonomy`.
+- F-6 · f1 Lab step 3 · `OFFSET` read as counting pages · `LIMIT 5` / `OFFSET 5` count rows; rows 6 to 10.
+- F-7 · f1 Exercise · GBIF never expanded · one sentence on what GBIF is.
+- F-8 · f1 Check · whether column names count · "Column names don't count; the order of the columns does."
+- F-9 · f2 Concept · `year`, `dataset_key` used before the table · table paragraph moved to the top; datasets defined.
+- F-10 · f2 Concept · 6 of `f2-basis`'s 7 values unnamed · each basis value named.
+- F-11 · f2 Worked example · `BETWEEN`, `count(*) - count(year)` unexplained · both explained.
+- F-12 · f2 Result · why every dataset contributed · 400 datasets named = 400 rows (setup counts).
+- F-13 · f2, f4 exercises and skips (Check) · right `sum` answers rejected against a `count` · `check.ts` compares numeric columns by value (commit `0eaf736`; no block, result or 004 change).
+- F-14 · f3 Concept · `s.id` dot notation · explained.
+- F-15 · f3 Concept · "a country holds many animals" (says where animals live) · "has records of many animals".
+- F-16 · f3 Concept · `NOT EXISTS` / correlated subquery not shown before the exercise · one worked example of it.
+- F-17 · f3 Lab step 5 · `GROUP BY west, south` against f2's run order · why it works, and where it doesn't.
+- F-19 · f4 Worked example · "one CTE each" (two CTEs) · names the two CTEs and the main query.
+- F-20 · f4 Lab step 1 · two subqueries read as side by side · one inside the other, said in order.
+- F-21 · f4 Lab step 3 · aggregate inside a window aggregate · what each part adds up.
+- F-22 · f4 Lab step 4 · "frame" undefined; 2010's `NULL` change · defines a frame; says why 2010 is `NULL`.
+
 ## Guides used
 
 - S8 · `color`: ERD and diagram images opt out of forced recolouring, the ERDs on a white mat (`--mat` left out of the forced map), and disabled buttons take `GrayText` at full opacity ("Use `forced-color-adjust: none` only where color is essential information"; "Define system color fallbacks for color tokens using `@media (forced-colors: active)`").
@@ -701,6 +723,7 @@ Ran all 31 browser blocks of f1–f4 (6, 7, 13, 5) at 1280 light: each on-page r
 - 2026-11-29 · S8 (code): `button` and `summary` take `--target` as a minimum (summary by block padding, so its marker stays); crumbs and the wordmark `inline-flex` at `--target`; `body { overflow-wrap: break-word }` (g7's long coordinates and a citation pushed 375 px at 200% text sideways; only breaks what would overflow); a Power BI block's inputs table sits in `div.table-wrap` (setup's sha256s, 379 px at 200%; `module-html.ts`, not a closure file). `nav.ts`: a swap lands with `behavior: "instant"` and `focus({ preventScroll: true })`, so the new smooth scroll applies only to same-page jumps. Forced colors: selected tab `text-decoration: underline` (its bar stays). learn-ui's No JS test runs with `reducedMotion: "reduce"`, as the repo's other anchor-clicking tests do: with smooth scroll the Schema link was still moving when clicked. For S31's AGENTS.md pass: `LEARN_SCREENS_APPROVED` and learn-ui's S8 checks belong in its e2e lines.
 - 2026-11-29 · S9: learn-screens in compare mode (`LEARN_SCREENS_APPROVED`) is `test.slow()` (90 s): proving the new `$S/approved/shared/` with the comparer (not required at n = 2, run so checkpoint 3's guard isn't its first use), data's test overran 30 s (each full-page `toHaveScreenshot` shoots again until two match) and passed in 40.5 s with it; plain `pnpm e2e` unchanged. All 24 shared shots matched on that second run (`$S/s9/guard-preview.log`). Tour 2 says Power BI blocks are copied from the page (no `.m`/`.dax` download exists) and dark mode follows the device (no site switch).
 - 2026-11-29 · S10 (block F-13): **accepted**, fixed in Check, not in a block. Real error (an exercise unsolvable by the taught method): DuckDB's `sum` of integers is HUGEINT, which `engine.ts` `cell` hands over as DECIMAL text (`decimalText`), while `count` comes as BigInt; `check.ts` `cellEq` then falls to `===` and rejects the right rows (`f2-ex` by Concept's `sum(CASE …)`, `f2-skip` by `FILTER`, `f4-skip` by `count(year)`). S11 does it as its own commit: failure cases first in `scripts/learn/exercise.test.ts` (sum vs count both ways; scaled DECIMAL vs DOUBLE; VARCHAR `'175'` still ≠ 175; learn-browser's wrong answers still fail), then `checkResult` compares a column both results mark numeric (`Result.numeric`, S5) by value, DECIMAL text as BigInt when integral, else Number. No block, result or 004 change; `check.ts` isn't in learn-check's closure, so labs stay fresh. Not a design change. Other tracks' browser exercises get the same fix; later reads needn't re-report it. F-18, F-23 (for later) → handoff H14.
+- 2026-11-29 · S11: learn-browser's runaway query (`range(10⁸) × range(10⁸)`, both Reset/Stop tests) ran DuckDB-WASM out of memory (488 MB) within seconds, since its cross join holds one side (≈ 800 MB) in memory; when the error beat the test's busy check, the test failed (3 of 5 runs on the S11 build; passed at gate 2 by timing). Now one shared `ENDLESS` with a 20,000-row side: 2·10¹² rows, runs until Stop or Reset, 12/12. A test fix, not a product change; in F-13's commit, as it surfaced in that commit's check. F-13's other-form answers (`f2-ex` by `sum(CASE …)`, `f2-skip` by `FILTER`, `f4-skip` by `count(year)`) are a learn-browser test, seen failing on the old build. The column-order hint reads each result's own numeric columns by value (positions no longer line up there); the verdict needs both.
 
 ## Log
 
@@ -715,5 +738,6 @@ Ran all 31 browser blocks of f1–f4 (6, 7, 13, 5) at 1280 light: each on-page r
 - 2026-11-29 09:36 UTC · S8: learn-ui Phone (6 pages × 320/375/375 text 200%/640, targets ≥ 24; 4 pages ≥ 44 on touch), Reduced motion, Forced colors seen failing first; CSS fixes (targets, summary, crumbs, wordmark, break-word, smooth scroll under no-preference, forced tab underline, GrayText disabled, images `forced-color-adjust: none` + white ERD mat), Power BI inputs in `table-wrap`, `nav.ts` instant swap scroll; learn-screens + track/playground/data (15 × 4) waiting for fonts and image decode from a fixed state. Two-run check: 1 line (antialiasing) → pixel comparer (Decisions). typecheck ok; test 857/857; plain build ok; hash diff empty; learn-ui/screens/walk/map/labs/browser 144/144; artifacts `$S/runs/s8`, logs `$S/s8/`.
 - 2026-11-29 10:18 UTC · S9: checkpoint 2. Plain build ok; hash diff empty; e2e 228/228 (none skipped/flaky, learn-timing incl., `$S/runs/gate-2`); budget 30/30 ok (LCP ms before → after: map 96→96 / 76→84, f3 96→164 / 96→108, playground 76→84 / 72→80; CLS max 0.033→0.030; before-first-run +38,803 B per page, cap +120,000); gate record 60 shots, shared approval 24 shots; no guard (n = 2); handoff: no done items. Fix: learn-screens `test.slow()` in compare mode (Decisions); typecheck ok, test 857/857, compare-mode learn-screens 15/15. Tour `plans/tours/learn/2-shared{,-answers}.md`. Logs `$S/s9/`.
 - 2026-11-29 10:33 UTC · S10: clarity read Foundations (architect, 1280 light on :4310): 23 items, 20 accepted, 2 dropped for later (F-18, F-23 → handoff H14), 1 block (F-13, Check's sum-vs-count compare; accepted, Decisions), 0 design; all 31 browser blocks match their snapshots. Plain build ok (`$S/s10/build.log`); origin/main c3c7b2b; handoff: no done items.
+- 2026-11-29 11:18 UTC · S11: applied Foundations: F-13 in its own commit (`check.ts` by-value numeric compare; CK11–CK14 and learn-browser other-form test seen failing first; runaway-query flake fixed, Decisions), then 20 prose items in f1–f4 (Content changes). typecheck ok; test 861/861; learn loop ok (whole learn:check ok, `checked.json` unchanged); port --check all ok; hash diff empty; learn-labs/walk/map/browser 90/90; artifacts `$S/runs/s11`, logs `$S/s11/`. No guide consulted (prose and a pure compare). Expected moves at checkpoint 3: f3 shots (prose).
 
 ## Summary
