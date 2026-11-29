@@ -177,7 +177,7 @@ Out:
 - [x] Architecture
 - [x] Fable review
 - [x] Astra review
-- [ ] Revision
+- [x] Revision
 - [ ] Gate 1 `design` (Danby)
 - [ ] Steps (planner)
 - [ ] Shared layer steps
