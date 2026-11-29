@@ -23,6 +23,7 @@ import { pageSlots, type Curriculum, type Module, type Slot, type TOOLS } from "
 import type { Stamp } from "../../learn/freshness.ts";
 import { esc, link } from "../html.ts";
 import { diagramHtml, type Diagram } from "./diagrams.ts";
+import { framed, splitHead } from "./frame-html.ts";
 
 export interface PageContext {
   /** The fragment's path, for errors. */
@@ -248,18 +249,25 @@ export function prerequisites(m: Module, curriculum: Curriculum): string {
   return `<p class="prereqs">Prerequisites: ${list.join(", ")}</p>`;
 }
 
-/** A module page's main: title and id, badges, prerequisites, `body`, Mark done, Previous and Next among built modules of its track. */
+/** A module page's main, in its frame (frame-html.ts): crumbs (Learn, its track, itself), title and id, badges,
+ *  prerequisites and `body`'s lead; the index; the rest of `body`, Mark done, Previous and Next among built modules of
+ *  its track. */
 export function moduleFrame(m: Module, curriculum: Curriculum, body: string): string {
   const track = curriculum.modules.filter((x) => x.track === m.track && x.state === "built");
   const i = track.indexOf(m);
   const near = [i > 0 ? moduleLink(track[i - 1]!, "prev") : "", i >= 0 && i < track.length - 1 ? moduleLink(track[i + 1]!, "next") : ""].filter(Boolean);
   const trackTitle = curriculum.tracks.find((t) => t.id === m.track)!.title;
-  return [
-    `<h1>${esc(m.title)} <span class="module-id">${m.id}</span></h1>`,
-    badges(m),
-    prerequisites(m, curriculum),
-    body,
-    `<p class="module-end"><button type="button" class="mark-done" data-module="${m.id}" aria-pressed="false">Mark done</button></p>`,
-    ...(near.length ? [`<nav class="prev-next" aria-label="${esc(trackTitle)}">${near.join(" ")}</nav>`] : []),
-  ].join("\n");
+  const file = `site/learn/modules/${m.id}.html`;
+  const { head: lead, body: rest } = splitHead(body, file);
+  return framed({
+    crumbs: [{ href: "/learn/", text: "Learn" }, { href: `/learn/${m.track}/`, text: trackTitle }, { href: moduleUrl(m), text: m.title }],
+    head: [`<h1>${esc(m.title)} <span class="module-id">${m.id}</span></h1>`, badges(m), prerequisites(m, curriculum), lead].filter(Boolean).join("\n"),
+    body: [
+      rest,
+      `<p class="module-end"><button type="button" class="mark-done" data-module="${m.id}" aria-pressed="false">Mark done</button></p>`,
+      ...(near.length ? [`<nav class="prev-next" aria-label="${esc(trackTitle)}">${near.join(" ")}</nav>`] : []),
+    ].join("\n"),
+    label: "In this lesson",
+    file,
+  });
 }

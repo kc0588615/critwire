@@ -28,6 +28,8 @@
   --column: 56rem;
   --wide: 76rem;
   --index: 12rem;
+  /* The sticky chip row's height or more: where an anchor lands below it (frame.css). */
+  --chip-row: 4.5rem;
   --radius: 6px;
   --card-radius: 10px;
   --target: 1.5rem;

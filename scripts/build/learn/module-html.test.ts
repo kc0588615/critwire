@@ -165,19 +165,22 @@ const CURRICULUM: Curriculum = {
   modules: [mod("f1", { track: "foundations" }), mod("d1"), mod("d2", { state: "planned" }), mod("d3", { prereqs: ["f1", "d2"] }), mod("d4", { state: "planned" }), mod("d5")],
 };
 
-test("MH9 the frame: title and id, badges, prerequisites linked only when built, Previous/Next among built modules of the track", () => {
+test("MH9 the frame: crumbs, title and id, badges, prerequisites linked only when built, the lead, Previous/Next among built modules of the track", () => {
   const d3 = CURRICULUM.modules[3]!;
   assert.equal(moduleUrl(d3), "/learn/database-architecture/s-d3/");
-  const html = moduleFrame(d3, CURRICULUM, "<p>body</p>");
-  assert.ok(html.startsWith('<h1>Title d3 <span class="module-id">d3</span></h1>'));
+  const html = moduleFrame(d3, CURRICULUM, '<p class="lead">Lead d3.</p>\n<p>body</p>');
+  assert.ok(html.startsWith('<div class="lesson">\n<div class="lesson-head">\n<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="/learn/">Learn</a></li>'
+    + '<li><a href="/learn/database-architecture/">Database architecture</a></li><li><a href="/learn/database-architecture/s-d3/" aria-current="page">Title d3</a></li></ol></nav>\n'
+    + '<h1>Title d3 <span class="module-id">d3</span></h1>\n'), html);
   assert.ok(html.includes("<li>PostgreSQL with PostGIS</li><li>Browser</li><li>2.5 hours</li>"));
-  assert.ok(html.includes('Prerequisites: <a href="/learn/foundations/s-f1/">Title f1</a> (f1), Title d2 (d2, in preparation)'));
-  assert.ok(html.includes("<p>body</p>"));
+  assert.ok(html.includes('Prerequisites: <a href="/learn/foundations/s-f1/">Title f1</a> (f1), Title d2 (d2, in preparation)</p>\n<p class="lead">Lead d3.</p>\n</div>'));
+  assert.ok(html.includes('<div class="lesson-body">\n<p>body</p>'));
   assert.ok(html.includes('<button type="button" class="mark-done" data-module="d3" aria-pressed="false">Mark done</button>'));
   assert.ok(html.includes('<a rel="prev" href="/learn/database-architecture/s-d1/">Previous: Title d1 (d1)</a>'));
   assert.ok(html.includes('<a rel="next" href="/learn/database-architecture/s-d5/">Next: Title d5 (d5)</a>'));
-  const f1 = moduleFrame(CURRICULUM.modules[0]!, CURRICULUM, "");
+  const f1 = moduleFrame(CURRICULUM.modules[0]!, CURRICULUM, '<p class="lead">L.</p>');
   assert.ok(!f1.includes('rel="prev"') && !f1.includes('rel="next"') && !f1.includes("Prerequisites"));
+  assert.throws(() => moduleFrame(d3, CURRICULUM, "<p>body</p>"), /site\/learn\/modules\/d3\.html: the page doesn't start with its <h1> and <p class="lead">/);
 });
 
 /** The part of `html` from block `id`'s element to the next block's. */

@@ -12,6 +12,7 @@ import { esc, fillSlots } from "../html.ts";
 import type { BundleUrls } from "./assets.ts";
 import type { LabManifest } from "./data.ts";
 import { DRAWN_ERDS, type ErdTexts } from "./erd.ts";
+import { framed, splitHead, type Crumb } from "./frame-html.ts";
 import { mapMain, trackMain } from "./map-html.ts";
 import { moduleFrame, moduleUrl, renderFragment, type PageContext } from "./module-html.ts";
 import { labMain, labPageTemplate, type LabPageInput } from "./page.ts";
@@ -51,19 +52,23 @@ export interface PagesInput {
 
 /** Every Learn page this build writes. Pure. */
 export function learnPages({ curriculum, pages, downloads, templates, erds, context, lab }: PagesInput): LearnPage[] {
+  // A shared page with sections, in its frame: Learn, then the page itself.
+  const frame = (dir: string, title: string, html: string, file: string) =>
+    framed({ crumbs: [LEARN_CRUMB, { href: `/learn/${dir}`, text: title }], ...splitHead(html, file), label: "On this page", file });
   const out: LearnPage[] = [
     { dir: "", page: "map", title: "Course map", main: mapMain(curriculum, templates.map) },
     ...curriculum.tracks.map((t): LearnPage => ({ dir: `${t.id}/`, page: "track", title: t.title, main: trackMain(curriculum, t, templates.track) })),
     { dir: "playground/", page: "playground", title: "Playground", main: fillSlots(templates.playground, { tables: tablesList(erds) }, "site/learn/pages/playground.html") },
     ...DRAWN_ERDS.map((n): LearnPage => ({
-      dir: SCHEMA_URLS[n].slice("/learn/".length), page: "schema", title: SCHEMA_TITLES[n], main: schemaMain(n, erds, templates[`schema-${n}`]),
+      dir: SCHEMA_URLS[n].slice("/learn/".length), page: "schema", title: SCHEMA_TITLES[n],
+      main: frame(SCHEMA_URLS[n].slice("/learn/".length), SCHEMA_TITLES[n], schemaMain(n, erds, templates[`schema-${n}`]), `site/learn/pages/schema-${n}.html`),
     })),
-    { dir: "data/", page: "data", title: "Lab data", description: DATA_DESCRIPTION, main: labMain(templates.data, lab.manifest, lab) },
+    { dir: "data/", page: "data", title: "Lab data", description: DATA_DESCRIPTION, main: frame("data/", "Lab data", labMain(templates.data, lab.manifest, lab), "site/learn/data/index.html") },
   ];
   for (const { page, blocks } of pages) {
     const main = renderFragment(page.html, { ...context, file: page.file, blocks: new Map(blocks.map((b) => [b.id, b])), downloads: downloads.get(page.id) ?? {} });
     if (page.id === SETUP_PAGE) {
-      out.push({ dir: "setup/", page: "module", title: "Set up your tools", main });
+      out.push({ dir: "setup/", page: "module", title: SETUP_TITLE, main: frame("setup/", SETUP_TITLE, main, page.file) });
       continue;
     }
     const m = curriculum.modules.find((x) => x.id === page.id)!;
@@ -72,13 +77,40 @@ export function learnPages({ curriculum, pages, downloads, templates, erds, cont
   return out;
 }
 
-// What can scroll sideways. A block's code is escaped, so `<pre` only comes from our own markup.
-const SCROLLER = /<(pre(?=[\s>])|[a-z]+(?=\s[^<>]*class="(?:table-wrap|diagram)"))[^<>]*>/g;
+// What can scroll sideways: a <pre>, or an element whose class list holds the token table-wrap or diagram. A block's
+// code is escaped, so `<pre` and `class="` only come from our own markup.
+const SCROLLER = /<(pre(?=[\s>])|[a-z]+(?=[^<>]*?\sclass="(?:[^"]*\s)?(?:table-wrap|diagram)(?:\s[^"]*)?"))[^<>]*>/g;
 
 /** `main` with every sideways scroller in the tab order, so the keyboard can scroll it (WCAG 2.1.1). Pure. */
 export function focusableScrollers(main: string): string {
   return main.replace(SCROLLER, (tag, name: string) => (/\stabindex=/.test(tag) ? tag : `<${name} tabindex="0"${tag.slice(name.length + 1)}`));
 }
+
+// What a page's ids must answer: each id once; each in-page link, copy button, invoker and aria-labelledby token names
+// one. Attribute values are escaped everywhere (esc), so these only match our own markup.
+const ID = /\sid="([^"]*)"/g;
+const REFS = [/\shref="#([^"]*)"/g, /\sdata-copy="([^"]*)"/g, /\scommandfor="([^"]*)"/g] as const;
+const LABELLED = /\saria-labelledby="([^"]*)"/g;
+
+/** Why a rendered page's ids don't hold: an id given twice, a reference naming no id, a bare href="#". Pure. */
+export function idErrors(html: string): string[] {
+  const counts = new Map<string, number>();
+  for (const [, id] of html.matchAll(ID)) counts.set(id!, (counts.get(id!) ?? 0) + 1);
+  const errors = [...counts].filter(([, n]) => n > 1).map(([id, n]) => `id "${id}" appears ${n} times`);
+  for (const re of REFS) for (const [all, id] of html.matchAll(re)) {
+    const ref = all.trim();
+    if (id === "") errors.push(`${ref} names no id`);
+    else if (!counts.has(id!)) errors.push(`${ref} names no id on the page`);
+  }
+  for (const [all, ids] of html.matchAll(LABELLED)) {
+    const missing = ids!.split(/\s+/).filter((id) => !counts.has(id));
+    if (missing.length) errors.push(`${all.trim()} names no id on the page: ${missing.join(" ")}`);
+  }
+  return errors;
+}
+
+const LEARN_CRUMB: Crumb = { href: "/learn/", text: "Learn" };
+const SETUP_TITLE = "Set up your tools";
 
 const DATA_DESCRIPTION = "The open data files every critwire Learn lab reads: a GBIF occurrence sample, map shapes, habitat summaries and a PostGIS loader, with their sources and licenses.";
 
@@ -89,9 +121,9 @@ const BAND: readonly (readonly [dir: string, text: string])[] = [["", "Learn"], 
 export const bandNav = (dir: string) =>
   `<ul>${BAND.map(([d, text]) => `<li><a href="/learn/${d}"${d === dir ? ' aria-current="page"' : ""}>${esc(text)}</a></li>`).join("")}</ul>`;
 
-/** A page: `main` (HTML) inside `layout`. Pure. */
+/** A page: `main` (HTML) inside `layout`. Refuses a page whose ids don't hold (idErrors), naming it. Pure. */
 export function renderPage(layout: string, bundle: BundleUrls, page: Pick<LearnPage, "dir" | "page" | "title" | "description" | "main">): string {
-  return fillSlots(layout, {
+  const html = fillSlots(layout, {
     title: esc(page.title),
     meta: page.description === undefined ? "" : `<meta name="description" content="${esc(page.description)}">\n`,
     nav: bandNav(page.dir),
@@ -102,6 +134,9 @@ export function renderPage(layout: string, bundle: BundleUrls, page: Pick<LearnP
     page: esc(page.page),
     main: focusableScrollers(page.main),
   }, "site/learn/layout.html");
+  const errors = idErrors(html);
+  if (errors.length) throw new Error(`/learn/${page.dir}: ${errors.join("; ")}`);
+  return html;
 }
 
 const SCHEMA_TITLES = { schema: "Schema: the browser's tables", lab: "Lab schema: the PostGIS tables", star: "Star schema: what Power BI reads" };
