@@ -41,12 +41,12 @@ details ul { margin-top: .75rem; padding-left: 1.25rem; }
 details li { margin-bottom: .4rem; overflow-wrap: anywhere; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Buttons: one rule. Outlined on paper; the first of a row (Run, Check) and a pressed toggle are moss-filled. Disabled
+/* Buttons: one rule. Outlined on paper; the primary of a row (Run, Check) and a pressed toggle are moss-filled. Disabled
    is dashed as well as dimmed, so it never rests on colour alone. */
 button {
   font: inherit; font-size: .9rem; line-height: 1.4; padding: .2rem .8rem; border-radius: var(--radius); cursor: pointer;
   border: 1px solid var(--moss); background: var(--paper); color: var(--moss);
 }
 .buttons button { font-size: .95rem; padding: .3rem .9rem; }
-.buttons button:first-child, button[aria-pressed="true"] { background: var(--moss); color: var(--on-moss); }
+.buttons .primary, button[aria-pressed="true"] { background: var(--moss); color: var(--on-moss); }
 button:disabled { border-style: dashed; opacity: .55; cursor: not-allowed; }

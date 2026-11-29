@@ -87,7 +87,12 @@ test("MH4 a browser block is an editor with its id, `-- after:` chain and probe 
   // the exercise: an empty answer, Check, a live verdict, and the reference behind Show answer
   assert.match(html, /<div class="block exercise" id="q-x1-ex" data-exercise="x1-ex" data-ordered="false" data-after="">/);
   assert.match(html, /<textarea id="answer-x1-ex"[^>]*>\n<\/textarea>/);
-  assert.match(html, /<details><summary>Show answer<\/summary><pre class="code"><code data-block="x1-ex">CREATE TABLE t/);
+  assert.match(html, /<details><summary>Show answer<\/summary><div class="block-head"><span class="block-id">x1-ex<\/span><span class="tools"><span class="copy"><button type="button" data-copy="code-x1-ex" hidden>Copy<span class="visually-hidden"> x1-ex<\/span><\/button><span role="status"><\/span><\/span><\/span><\/div><pre class="code" id="code-x1-ex"><code data-block="x1-ex">CREATE TABLE t/);
+  // the editor: Copy (its field) and Schema in its head strip, Run the primary button
+  assert.ok(html.includes('<div class="block-head"><label for="sql-x1-count">Query <span class="block-id">x1-count</span></label> <span class="engine">Browser</span><span class="tools"><span class="copy"><button type="button" data-copy="sql-x1-count" hidden>Copy<span class="visually-hidden"> x1-count</span></button><span role="status"></span></span><button type="button" data-dialog="schema" command="show-modal" commandfor="dialog-schema">Schema</button><a class="schema-link" href="/learn/schema/">Schema</a></span></div>'));
+  assert.ok(html.includes('<button type="button" class="primary" data-run disabled>Run</button>'));
+  assert.ok(html.includes('<dialog id="dialog-schema" aria-labelledby="dialog-schema-title" closedby="any">'));
+  assert.ok(html.includes('<form method="dialog"><button autofocus>Close</button></form>'));
   assert.match(render("{{exercise:x1-ex in order}}"), /data-ordered="true"/);
 });
 
@@ -187,7 +192,7 @@ test("MH9 the frame: crumbs, title and id, badges, prerequisites linked only whe
 const part = (html: string, id: string) => {
   const from = html.indexOf(`id="q-${id}"`);
   assert.ok(from >= 0, id);
-  const next = html.indexOf('<div class="block', from);
+  const next = html.indexOf('<div class="block ', from); // the next block's card, not this one's head or body
   return html.slice(from, next < 0 ? undefined : next);
 };
 
@@ -199,7 +204,7 @@ test("MH10 a Python block on a page without its .py or .ipynb download is refuse
 test("MH11 a Python block: its code read-only with Copy and Lab schema, its recorded result, links to the .py and .ipynb; a PostGIS block beside it links the .sql", () => {
   const html = render("{{block:x1-pg}}{{block:x1-py}}", withPython);
   const py = part(html, "x1-py");
-  assert.ok(py.includes('<span class="block-id">x1-py</span> · Python <button type="button" class="copy" data-copy="code-x1-py">Copy</button> <button type="button" data-dialog="lab">Lab schema</button>'));
+  assert.ok(py.includes('<div class="block-head"><span class="block-id">x1-py</span> <span class="engine">Python</span><span class="tools"><span class="copy"><button type="button" data-copy="code-x1-py" hidden>Copy<span class="visually-hidden"> x1-py</span></button><span role="status"></span></span><button type="button" data-dialog="lab" command="show-modal" commandfor="dialog-lab">Lab schema</button><a class="schema-link" href="/learn/schema/lab/">Lab schema</a></span></div>'));
   assert.ok(py.includes('<pre class="code" id="code-x1-py"><code>print(&#39;&lt;b&gt;&#39;)</code></pre>'));
   assert.ok(!py.includes("# q:") && !py.includes("# after:") && !py.includes("<textarea"));
   assert.ok(py.includes('<pre class="recorded">\n-- result: x1-py · python · sha256 222222222222\n&lt;b&gt;</pre>'));

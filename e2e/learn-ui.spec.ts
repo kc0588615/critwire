@@ -1,13 +1,17 @@
 // Learn's UI (plan 2026-11-29-critwire-learn-redesign §4.2), written before each piece's code: same-page history keeps
-// the learner's work (S2; the index link, S3), the section index (S3), and focus: the skip link, `main` without a
-// ring, a swap to a hash, the band's aria-current and the description meta following a swap (S2). Every test opens its page through learnContext (each
-// off-origin request aborted and recorded) and ends with no page error and no off-origin request.
-import { expect, test, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
+// the learner's work (S2; the index link, S3), the section index (S3), focus: the skip link, `main` without a ring, a
+// swap to a hash, the band's aria-current and the description meta following a swap (S2), a dialog's (S4); copy
+// buttons (S4) and the pages without JavaScript (S4). Every test opens its page through learnContext (each off-origin
+// request aborted and recorded) and ends with no page error and no off-origin request.
+import { expect, test, type Browser, type BrowserContextOptions, type Locator, type Page } from "@playwright/test";
+import axe from "axe-core";
 import { readFile } from "node:fs/promises";
 import { CURRICULUM_FILE, type Curriculum } from "../scripts/learn/course.ts";
 import { ORIGIN, SCHEMA_PAGES, learnContext, learnPageUrls, repoPath, runBlock, waitReady } from "./helpers.ts";
 
 const D1 = "/learn/database-architecture/keys/";
+const D3 = "/learn/database-architecture/indexes/";
+const SETUP = "/learn/setup/";
 const F3 = "/learn/foundations/join/";
 const F4 = "/learn/foundations/window/";
 const DATA = "/learn/data/";
@@ -15,11 +19,13 @@ const MAP = "/learn/";
 const PLAYGROUND = "/learn/playground/";
 
 // A Learn page at `path` in a fresh learnContext; `close` asserts no page error and no off-origin request.
-async function openLearn(browser: Browser, path: string, options: BrowserContextOptions = {}) {
+// `init`, if given, runs in the page before its scripts (addInitScript).
+async function openLearn(browser: Browser, path: string, options: BrowserContextOptions = {}, init?: () => void) {
   const { context, offOrigin } = await learnContext(browser, options);
   const page = await context.newPage();
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  if (init) await page.addInitScript(init);
   expect((await page.goto(path))?.status()).toBe(200);
   const close = async () => {
     expect(errors, "page errors").toEqual([]);
@@ -314,6 +320,227 @@ test.describe("Focus", () => {
     await expect(current).toHaveText("Lab data");
     await expect(description).toHaveCount(1);
     expect((await marked(page)).window, "Back swaps too").toBe(true);
+    await close();
+  });
+});
+
+// The dialogs' fallback (site/learn/src/dialogs.ts): no invoker commands, as in a browser without them. The JS check
+// (commandForElement) is gone, and the buttons lose `command`, so the browser's own path can't open the dialog.
+const noInvokerCommands = () => {
+  delete (HTMLButtonElement.prototype as { commandForElement?: unknown }).commandForElement;
+  document.addEventListener("DOMContentLoaded", () => document.querySelectorAll("button[command]").forEach((b) => b.removeAttribute("command")));
+};
+
+test.describe("Focus: dialogs", () => {
+  for (const path of ["native", "fallback"] as const) {
+    test(`${path}: Schema opens its dialog with Close focused; Esc and a click outside close it, focus back on Schema`, async ({ browser }) => {
+      const { page, close } = await openLearn(browser, F3, { viewport: { width: 1280, height: 800 } }, path === "fallback" ? noInvokerCommands : undefined);
+      expect(await page.evaluate(() => "commandForElement" in HTMLButtonElement.prototype), "invoker commands").toBe(path === "native");
+      const schema = page.locator("#q-f3-brazil-list").getByRole("button", { name: "Schema", exact: true });
+      const dialog = page.locator("#dialog-schema");
+      await schema.click();
+      await expect(dialog).toBeVisible();
+      expect(await dialog.evaluate((d) => d.matches(":modal")), "modal").toBe(true);
+      await expect(dialog.getByRole("button", { name: "Close" })).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+      await expect(schema).toBeFocused();
+      // The keyboard opens it too; a click on the backdrop closes it (closedby="any").
+      await page.keyboard.press("Enter");
+      await expect(dialog).toBeVisible();
+      await page.mouse.click(4, 4);
+      await expect(dialog).toBeHidden();
+      await expect(schema).toBeFocused();
+      // Close, and the page's Lab schema dialog on a PostGIS page.
+      await page.keyboard.press("Space");
+      await dialog.getByRole("button", { name: "Close" }).click();
+      await expect(dialog).toBeHidden();
+      await page.goto(D3);
+      await page.locator("#q-d3-analyze").getByRole("button", { name: "Lab schema", exact: true }).click();
+      await expect(page.locator("#dialog-lab")).toBeVisible();
+      await expect(page.locator("#dialog-lab").getByRole("button", { name: "Close" })).toBeFocused();
+      await close();
+    });
+  }
+});
+
+// Records each writeText call in window.__copies, then writes as the browser does (clipboard permissions granted).
+const recordCopies = () => {
+  const calls: string[] = [];
+  (window as unknown as { __copies: string[] }).__copies = calls;
+  const write = Clipboard.prototype.writeText;
+  Clipboard.prototype.writeText = function (text: string) {
+    calls.push(text);
+    return write.call(this, text);
+  };
+};
+const copies = (page: Page) => page.evaluate(() => [...(window as unknown as { __copies: string[] }).__copies]);
+const statusOf = (button: Locator) => button.evaluate((b) => b.nextElementSibling!.textContent);
+const CLIPBOARD = ["clipboard-read", "clipboard-write"];
+
+// Each kind of copyable code: its page, its button's name, what to do first, and the text it must copy.
+const EDIT = "SELECT 'edited' AS copy_me";
+const COPY_CASES: { what: string; path: string; name: string; first?: (page: Page) => Promise<void>; text: (page: Page) => Promise<string> }[] = [
+  {
+    what: "an editor, after an edit (its value)", path: F3, name: "Copy f3-brazil-list",
+    first: (page) => page.locator("#sql-f3-brazil-list").fill(EDIT), text: async () => EDIT,
+  },
+  { what: "a PostGIS block", path: D3, name: "Copy d3-analyze", text: (page) => page.locator("#q-d3-analyze pre.code").textContent().then((t) => t!) },
+  {
+    what: "an exercise's Show answer", path: F3, name: "Copy f3-ex",
+    first: (page) => page.locator("#q-f3-ex details summary").click(), text: (page) => page.locator("#q-f3-ex details code").textContent().then((t) => t!),
+  },
+  { what: "a setup sample", path: SETUP, name: "Copy sample 1", text: (page) => page.locator("main .example pre").first().textContent().then((t) => t!) },
+  { what: "/learn/data/'s generated citation", path: DATA, name: "Copy sample 2", text: (page) => page.locator("main pre.wrap").textContent().then((t) => t!) },
+];
+
+test.describe("Copy", () => {
+  for (const c of COPY_CASES) {
+    test(`${c.what}: copies its code, says Copied then clears, by click, Enter and Space`, async ({ browser }) => {
+      const { page, close } = await openLearn(browser, c.path, { viewport: { width: 375, height: 812 }, permissions: CLIPBOARD, reducedMotion: "reduce" }, recordCopies);
+      // No button inside code; every copy button is named "Copy <what>", its visible text "Copy".
+      await expect(page.locator("pre button, code button")).toHaveCount(0);
+      const names = await page.locator("main button[data-copy]").evaluateAll((bs) => bs.map((b) => ({ text: b.firstChild!.textContent, label: b.getAttribute("aria-label") })));
+      expect(names.length).toBeGreaterThan(0);
+      for (const n of names) expect(n).toEqual({ text: "Copy", label: null });
+      await c.first?.(page);
+      const button = page.getByRole("button", { name: c.name, exact: true });
+      await expect(button).toBeVisible();
+      const text = await c.text(page);
+      expect(text.length).toBeGreaterThan(0);
+      expect(await statusOf(button)).toBe("");
+
+      await button.click();
+      await expect.poll(() => statusOf(button)).toBe("Copied");
+      expect(await copies(page)).toEqual([text]);
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(text);
+      await expect.poll(() => statusOf(button), { timeout: 4000 }).toBe("");
+
+      // The keyboard, through the same click path. A message equal to the last gets a no-break space, so it's announced
+      // again: the second "Copied" has one, the third doesn't.
+      await button.focus();
+      await page.keyboard.press("Enter");
+      await expect.poll(() => statusOf(button)).toBe("Copied\u00a0");
+      await page.keyboard.press("Space");
+      await expect.poll(() => statusOf(button)).toBe("Copied");
+      expect(await copies(page)).toEqual([text, text, text]);
+      await expect(button).toBeEnabled();
+      await close();
+    });
+  }
+
+  test("a refused write says Copy failed; the button stays enabled and focused", async ({ browser }) => {
+    const { page, close } = await openLearn(browser, D3, { viewport: { width: 1280, height: 800 } }, () => {
+      Clipboard.prototype.writeText = () => Promise.reject(new DOMException("Write permission denied.", "NotAllowedError"));
+    });
+    const button = page.getByRole("button", { name: "Copy d3-analyze", exact: true });
+    await button.focus();
+    await page.keyboard.press("Enter");
+    await expect.poll(() => statusOf(button)).toBe("Copy failed");
+    await expect(button).toBeEnabled();
+    await expect(button).toBeFocused();
+    await expect.poll(() => statusOf(button), { timeout: 4000 }).toBe("");
+    await close();
+  });
+
+  test("without the Clipboard API no Copy shows, and the code sits where it does with one", async ({ browser }) => {
+    // Measured once the font and the engine are ready: the engine's status line at 375 wraps as it boots.
+    const top = async (page: Page) => {
+      await page.evaluate(() => document.fonts.ready);
+      await waitReady(page);
+      return page.locator("main .example pre").first().evaluate((p) => p.getBoundingClientRect().top + scrollY);
+    };
+    const { page: withCopy, close: closeWith } = await openLearn(browser, SETUP, { viewport: { width: 375, height: 812 } });
+    await expect(withCopy.locator("main button[data-copy]:visible").first()).toBeVisible();
+    const expected = await top(withCopy);
+    await closeWith();
+    for (const path of [SETUP, F3, D3]) {
+      const { page, close } = await openLearn(browser, path, { viewport: { width: 375, height: 812 } }, () =>
+        Object.defineProperty(Navigator.prototype, "clipboard", { get: () => undefined, configurable: true }));
+      expect(await page.evaluate(() => navigator.clipboard)).toBeUndefined();
+      await expect(page.locator("main button[data-copy]").first(), path).toBeAttached();
+      await expect(page.locator("main button[data-copy]:visible"), path).toHaveCount(0);
+      if (path === SETUP) expect(await top(page), "the sample didn't move").toBe(expected);
+      await close();
+    }
+  });
+});
+
+// axe on `path` as it shows without JavaScript. axe can't run in a page with JavaScript off (no timer, observer or
+// message callback ever runs there, so its promise never settles), so it runs on the same view with JavaScript on: the
+// page's HTML with its <noscript> unwrapped and its script refused, the stylesheet's `scripting: none` rules always on
+// (checked: the editors' buttons are hidden), every details open. Its violations, as learn-walk words them.
+async function noScriptAxe(browser: Browser, path: string): Promise<string[]> {
+  const { context, offOrigin } = await learnContext(browser, { viewport: { width: 375, height: 812 } });
+  await context.route(`${ORIGIN}/learn/**`, async (route) => {
+    const type = route.request().resourceType();
+    if (type === "script") return route.abort();
+    if (type !== "document" && type !== "stylesheet") return route.continue();
+    const response = await route.fetch();
+    const text = await response.text();
+    const body = type === "document" ? text.replace(/<\/?noscript>/g, "") : text.replace(/\(\s*scripting\s*:\s*none\s*\)/g, " all");
+    expect(body, `${path}: the no-JS view's ${type}`).not.toEqual(text);
+    return route.fulfill({ status: response.status(), contentType: response.headers()["content-type"], body });
+  });
+  const page = await context.newPage();
+  await page.goto(path);
+  await expect(page.locator("main p.notice")).toBeVisible();
+  await expect(page.locator("button:visible")).toHaveCount(0);
+  await page.locator("details").evaluateAll((ds) => ds.forEach((d) => ((d as HTMLDetailsElement).open = true)));
+  await page.evaluate(axe.source);
+  const r = await page.evaluate(() => (window as unknown as { axe: typeof axe }).axe.run());
+  expect(offOrigin).toEqual([]);
+  await context.close();
+  return r.violations.map((v) => `${v.id}: ${v.nodes.length} (${v.nodes[0]!.target.join(" ")})`);
+}
+
+// What a page must show without JavaScript, and the buttons that only work with it.
+test.describe("No JS", () => {
+  for (const path of [MAP, F3, D3, SETUP, PLAYGROUND, DATA]) {
+    test(`${path}: the notice, no button, every block's code and recorded result, links that work, axe clean, fits 375`, async ({ browser }) => {
+      const { page, close } = await openLearn(browser, path, { viewport: { width: 375, height: 812 }, javaScriptEnabled: false });
+      await expect(page.locator("main p.notice")).toBeVisible();
+      // No Run, Check, Stop, Reset, Copy, Mark done, Clear progress, Download CSV or Schema button: no button at all.
+      await expect(page.locator("button:visible")).toHaveCount(0);
+      // Each block's code, outside a closed Show answer, and its recorded result.
+      for (const t of await page.locator("main textarea[data-block]").all()) {
+        await expect(t).toBeVisible();
+        expect((await t.inputValue()).length).toBeGreaterThan(0);
+      }
+      for (const p of await page.locator("main pre.code:not(details pre), main pre.recorded:not(details pre)").all()) {
+        await expect(p).toBeVisible();
+        expect((await p.textContent())!.trim().length).toBeGreaterThan(0);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "no sideways scroll").toBe(true);
+      expect(await noScriptAxe(browser, path), "axe").toEqual([]);
+      // The last index link lands on its heading.
+      const toc = page.locator("main nav.toc a");
+      if (await toc.count()) {
+        const href = (await toc.last().getAttribute("href"))!;
+        await toc.last().click();
+        await expect(page).toHaveURL(`${ORIGIN}${path}${href}`);
+        await expect(page.locator(href)).toBeInViewport();
+      }
+      // A Schema or Lab schema link stands in for its button, and lands on its page.
+      const link = page.locator("main a.schema-link").first();
+      if (path === F3 || path === D3) {
+        await expect(link).toBeVisible();
+        const target = path === F3 ? "/learn/schema/" : "/learn/schema/lab/";
+        await expect(link).toHaveAttribute("href", target);
+        await link.click();
+        await expect(page).toHaveURL(`${ORIGIN}${target}`);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      }
+      await close();
+    });
+  }
+
+  test("with JavaScript the Schema links are hidden and the buttons show", async ({ browser }) => {
+    const { page, close } = await openLearn(browser, F3);
+    await expect(page.locator("main a.schema-link").first()).toBeAttached();
+    await expect(page.locator("main a.schema-link:visible")).toHaveCount(0);
+    await expect(page.locator("#q-f3-brazil-list").getByRole("button", { name: "Schema", exact: true })).toBeVisible();
+    await expect(page.locator(".mark-done")).toBeVisible();
     await close();
   });
 });

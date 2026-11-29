@@ -2,6 +2,7 @@
 // FONT_LICENSE: one file at one URL, cached across the home and Learn) and the bundle's two URLs (assets.ts writeAssets): the map and the track pages (map-html.ts), the playground (with schema
 // v2's tables listed), the three schema pages (schema-html.ts), /learn/data/ (page.ts, from the published manifest), the
 // setup page and each built module (its fragment's block slots filled by module-html.ts, a module inside its frame).
+// The setup page, the modules and /learn/data/ give each prose code sample a Copy button (frame-html.ts examples).
 // The layout's band lists the course's shared pages, the current one marked (aria-current, set here: the build is the one
 // place the current page is decided; nav.ts swaps the band in with each page), and a page with a description gets its meta.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -12,7 +13,7 @@ import { esc, fillSlots } from "../html.ts";
 import type { BundleUrls } from "./assets.ts";
 import type { LabManifest } from "./data.ts";
 import { DRAWN_ERDS, type ErdTexts } from "./erd.ts";
-import { framed, splitHead, type Crumb } from "./frame-html.ts";
+import { examples, framed, splitHead, type Crumb } from "./frame-html.ts";
 import { mapMain, trackMain } from "./map-html.ts";
 import { moduleFrame, moduleUrl, renderFragment, type PageContext } from "./module-html.ts";
 import { labMain, labPageTemplate, type LabPageInput } from "./page.ts";
@@ -63,10 +64,10 @@ export function learnPages({ curriculum, pages, downloads, templates, erds, cont
       dir: SCHEMA_URLS[n].slice("/learn/".length), page: "schema", title: SCHEMA_TITLES[n],
       main: frame(SCHEMA_URLS[n].slice("/learn/".length), SCHEMA_TITLES[n], schemaMain(n, erds, templates[`schema-${n}`]), `site/learn/pages/schema-${n}.html`),
     })),
-    { dir: "data/", page: "data", title: "Lab data", description: DATA_DESCRIPTION, main: frame("data/", "Lab data", labMain(templates.data, lab.manifest, lab), "site/learn/data/index.html") },
+    { dir: "data/", page: "data", title: "Lab data", description: DATA_DESCRIPTION, main: frame("data/", "Lab data", examples(labMain(templates.data, lab.manifest, lab)), "site/learn/data/index.html") },
   ];
   for (const { page, blocks } of pages) {
-    const main = renderFragment(page.html, { ...context, file: page.file, blocks: new Map(blocks.map((b) => [b.id, b])), downloads: downloads.get(page.id) ?? {} });
+    const main = renderFragment(examples(page.html), { ...context, file: page.file, blocks: new Map(blocks.map((b) => [b.id, b])), downloads: downloads.get(page.id) ?? {} });
     if (page.id === SETUP_PAGE) {
       out.push({ dir: "setup/", page: "module", title: SETUP_TITLE, main: frame("setup/", SETUP_TITLE, main, page.file) });
       continue;

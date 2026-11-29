@@ -2,8 +2,10 @@
 // app-<hash>.js beside learn-<hash>.css. A page names itself in <body data-page>; its init starts the engine only if
 // it has an editor, and the engine's state goes to <body data-engine> (and data-changed once the playground changed
 // the tables) and the layout's #engine-status line. nav.ts swaps the next Learn page's <main> in and runs its init,
-// so the engine starts once per visit; the previous page's listeners end with its AbortController. Every page's
-// section index follows the reader (toc.ts).
+// so the engine starts once per visit; the previous page's listeners end with its AbortController. On every page, its
+// section index follows the reader (toc.ts), its Copy buttons work (copy.ts) and its dialogs open (dialogs.ts).
+import { copyButtons } from "./copy.ts";
+import { dialogs } from "./dialogs.ts";
 import { startEngine, type Engine } from "./engine.ts";
 import { installHook } from "./hook.ts";
 import { installNav } from "./nav.ts";
@@ -39,7 +41,10 @@ let page: AbortController | undefined;
 function initPage(): void {
   page?.abort();
   page = new AbortController();
-  toc(page.signal); // any page with a section index, before its own init
+  // Any page's index, Copy buttons and dialogs, before its own init.
+  toc(page.signal);
+  copyButtons(page.signal);
+  dialogs(page.signal);
   PAGES[document.body.dataset.page ?? ""]?.(start, page.signal);
 }
 

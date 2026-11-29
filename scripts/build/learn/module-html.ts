@@ -3,9 +3,14 @@
 // - The pass replaces `{{block:<id>}}`, `{{exercise:<id>[ in order]}}` and `{{skip:<id>[ in order]}}` (course.ts
 //   pageSlots), and refuses an unknown kind or any other `{{` left in the fragment (F10). The rendered code is
 //   inserted after the check, so a `{{` in a block (M records) is no leftover.
+// - Every block is one card (plan 2026-11-29-critwire-learn-redesign §2.6): a head strip (frame-html.ts blockHead: its
+//   label or id, its engine, Copy and Schema or Lab schema at the end), then its body.
 // - duckdb: an editor holding the block's code (test headers dropped), `data-block`/`data-after` (and `data-expect` for
-//   a probe), Run, Stop, Reset database, Schema, a result region (cards.ts tabs). The page's script runs it isolated
-//   after its `-- after:` blocks' code as written (site/learn/src/pages/module.ts).
+//   a probe), Copy (the editor's text, edits included), Schema, then Run, Stop, Reset database and a result region
+//   (cards.ts tabs). The page's script runs it isolated after its `-- after:` blocks' code as written
+//   (site/learn/src/pages/module.ts).
+// - Schema and Lab schema: a button opening its dialog by invoker commands (dialogs.ts only where they're missing),
+//   beside a link to the same page that shows only without JavaScript; the dialog closes on Esc or a click outside.
 // - postgis: the code, read-only, with Copy; the result learn:check recorded (checked/<id>.txt) or the untested reason;
 //   an EXPLAIN block's `-- plan:` lines in words above its recorded plan, an example; the page's .sql; Lab schema.
 // - python (L4 plan §7): the same, linking the page's .py and .ipynb.
@@ -14,7 +19,7 @@
 // - powerbi (m, dax): the code; the files it reads (PageContext.inputs: star files, c1's feed) with their rows and
 //   sha256; "Not run by critwire"; a DAX block's PostGIS twin, linked, and what the twin doesn't check.
 // - diagram: a <picture>, light and dark, with its alt (diagrams.ts).
-// - exercise and skip (duckdb): Your answer, Check, a verdict, the reference behind Show answer; a skip check marks the
+// - exercise and skip (duckdb): Your answer, Check, a verdict, the reference behind Show answer (with Copy); a skip check marks the
 //   module done. A PostGIS, Python or Power BI exercise: Show answer around the block.
 import type { DownloadKind } from "../../learn/assemble.ts";
 import type { Block } from "../../learn/blocks.ts";
@@ -23,7 +28,7 @@ import { pageSlots, type Curriculum, type Module, type Slot, type TOOLS } from "
 import type { Stamp } from "../../learn/freshness.ts";
 import { esc, link } from "../html.ts";
 import { diagramHtml, type Diagram } from "./diagrams.ts";
-import { framed, splitHead } from "./frame-html.ts";
+import { blockHead, copyButton, framed, splitHead } from "./frame-html.ts";
 
 export interface PageContext {
   /** The fragment's path, for errors. */
@@ -78,16 +83,21 @@ export function fillBlockSlots(file: string, html: string, render: (slot: Slot) 
   return slots.reduce((h, s) => h.replaceAll(s.text, () => render(s)), html);
 }
 
-const dialogButton = (d: Dialog) => `<button type="button" data-dialog="${d}">${d === "lab" ? "Lab schema" : "Schema"}</button>`;
+// The Schema and Lab schema dialogs open by invoker commands (dialog guide), dialogs.ts only where those are missing;
+// without JavaScript the button hides and its link to the same page shows (css/blocks.css, `scripting: none`).
+const dialogButton = (d: Dialog) => {
+  const name = d === "lab" ? "Lab schema" : "Schema";
+  return `<button type="button" data-dialog="${d}" command="show-modal" commandfor="dialog-${d}">${name}</button><a class="schema-link" href="${DIALOGS[d].page}">${name}</a>`;
+};
 
 function dialogHtml(d: Dialog, title: string): string {
   const { heading, svg, page } = DIALOGS[d];
   return [
-    `<dialog id="dialog-${d}" aria-labelledby="dialog-${d}-title">`,
+    `<dialog id="dialog-${d}" aria-labelledby="dialog-${d}-title" closedby="any">`,
     `<h2 id="dialog-${d}-title">${esc(heading)}</h2>`,
     `<img src="${svg}" alt="${esc(title)}">`,
     `<p><a href="${page}">Every column, in words</a> · <a href="${svg}">The diagram alone</a></p>`,
-    `<form method="dialog"><button>Close</button></form>`,
+    `<form method="dialog"><button autofocus>Close</button></form>`,
     `</dialog>`,
   ].join("\n");
 }
@@ -96,16 +106,22 @@ function dialogHtml(d: Dialog, title: string): string {
 const runsAfter = (b: Block, ctx: PageContext): string[] =>
   b.after.length ? [`<p class="runs-after">Runs after: ${b.after.map((id) => (ctx.blocks.has(id) ? `<a href="#q-${id}">${id}</a>` : id)).join(", ")}</p>`] : [];
 
+const SHORTCUT = `<span class="note">Ctrl+Enter or ⌘+Enter runs it too.</span>`;
+const editorButtons = (run: string) =>
+  `<div class="buttons"><button type="button" class="primary" data-run disabled>${run}</button><button type="button" data-stop disabled>Stop</button><button type="button" data-reset disabled>Reset database</button>${SHORTCUT}</div>`;
+
 function editorHtml(b: Block, ctx: PageContext): string {
   const expect = b.expectError === undefined ? "" : ` data-expect="${esc(b.expectError)}"`;
   return [
     `<div class="block editor" id="q-${b.id}">`,
-    `<label for="sql-${b.id}">Query <span class="block-id">${b.id}</span></label>`,
+    blockHead(`<label for="sql-${b.id}">Query <span class="block-id">${b.id}</span></label>`, TOOL_NAMES.B, [copyButton(`sql-${b.id}`, b.id), dialogButton("schema")]),
     ...runsAfter(b, ctx),
+    `<div class="block-body">`,
     `<textarea id="sql-${b.id}" data-block="${b.id}" data-after="${b.after.join(" ")}"${expect} rows="${rows(b.code)}" spellcheck="false" autocapitalize="off">`,
     `${esc(trimEnd(b.code))}</textarea>`,
-    `<div class="buttons"><button type="button" data-run disabled>Run</button><button type="button" data-stop disabled>Stop</button><button type="button" data-reset disabled>Reset database</button>${dialogButton("schema")}</div>`,
+    editorButtons("Run"),
     `<div id="result-${b.id}" class="result" aria-live="polite"></div>`,
+    `</div>`,
     `</div>`,
   ].join("\n");
 }
@@ -113,21 +129,25 @@ function editorHtml(b: Block, ctx: PageContext): string {
 function exerciseHtml(b: Block, inOrder: boolean, skip: boolean): string {
   return [
     `<div class="block exercise" id="q-${b.id}" data-exercise="${b.id}"${skip ? " data-skip" : ""} data-ordered="${inOrder}" data-after="${b.after.join(" ")}">`,
-    `<label for="answer-${b.id}">Your answer</label>`,
+    blockHead(`<label for="answer-${b.id}">Your answer</label>`, TOOL_NAMES.B, [dialogButton("schema")]),
+    `<div class="block-body">`,
     `<textarea id="answer-${b.id}" rows="${rows(b.code)}" spellcheck="false" autocapitalize="off">`,
     `</textarea>`,
-    `<div class="buttons"><button type="button" data-run disabled>Check</button><button type="button" data-stop disabled>Stop</button><button type="button" data-reset disabled>Reset database</button>${dialogButton("schema")}</div>`,
+    editorButtons("Check"),
     `<p class="verdict" id="verdict-${b.id}" role="status"></p>`,
     `<div id="result-${b.id}" class="result" aria-live="polite"></div>`,
-    `<details><summary>Show answer</summary><pre class="code"><code data-block="${b.id}">${esc(trimEnd(b.code))}</code></pre></details>`,
+    `<details><summary>Show answer</summary>${blockHead(`<span class="block-id">${b.id}</span>`, "", [copyButton(`code-${b.id}`, b.id)])}<pre class="code" id="code-${b.id}"><code data-block="${b.id}">${esc(trimEnd(b.code))}</code></pre></details>`,
+    `</div>`,
     `</div>`,
   ].join("\n");
 }
 
-const codeHead = (b: Block, engine: string, extra = "", note: string[] = []) =>
+/** A lab or Power BI block's head strip, its `-- after:` line, then its code (read-only). */
+const codeHead = (b: Block, engine: string, tools: readonly string[], note: string[] = []) =>
   [
-    `<p class="block-head"><span class="block-id">${b.id}</span> · ${engine} <button type="button" class="copy" data-copy="code-${b.id}">Copy</button>${extra}</p>`,
+    blockHead(`<span class="block-id">${b.id}</span>`, engine, [copyButton(`code-${b.id}`, b.id), ...tools]),
     ...note,
+    `<div class="block-body">`,
     `<pre class="code" id="code-${b.id}"><code>${esc(trimEnd(b.code))}</code></pre>`,
   ].join("\n");
 
@@ -162,9 +182,10 @@ function labHtml(b: Block, engine: keyof typeof LAB_ENGINES, ctx: PageContext): 
   });
   return [
     `<div class="block lab" id="q-${b.id}">`,
-    codeHead(b, name, ` ${dialogButton("lab")}`, runsAfter(b, ctx)),
+    codeHead(b, name, [dialogButton("lab")], runsAfter(b, ctx)),
     labResult(b, ctx),
     `<p class="download">In ${links.join(" and ")}, with the blocks it runs after.</p>`,
+    `</div>`,
     `</div>`,
   ].join("\n");
 }
@@ -182,10 +203,11 @@ function powerBiHtml(b: Block, ctx: PageContext): string {
   ];
   return [
     `<div class="block powerbi" id="q-${b.id}">`,
-    codeHead(b, `Power BI (${b.file.endsWith(".dax") ? "DAX" : "M"})`),
+    codeHead(b, `Power BI (${b.file.endsWith(".dax") ? "DAX" : "M"})`, []),
     `<table class="inputs"><caption>The files it reads</caption><thead><tr><th scope="col">File</th><th scope="col">Rows</th><th scope="col">sha256</th></tr></thead><tbody>${inputs.join("")}</tbody></table>`,
     `<p class="untested">Not run by critwire: Power BI Desktop is Windows-only.</p>`,
     ...twin,
+    `</div>`,
     `</div>`,
   ].join("\n");
 }

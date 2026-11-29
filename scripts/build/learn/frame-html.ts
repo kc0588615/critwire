@@ -6,7 +6,35 @@
 // - The index: every <h2> outside a <dialog>, in order, by its target (sectionIndex); only with 3 or more, since a
 //   page of two sections needs none. Its label is a <p>, not a heading, so the page's outline stays its own (setup's
 //   four h2s are pinned). site/learn/src/toc.ts makes it follow the reader.
+// - A block's head strip (blockHead, every block of module-html.ts) and its Copy button (copyButton); examples() gives a
+//   page's prose code samples the same strip, so every code a learner may paste elsewhere has one (§2.4).
 import { esc } from "../html.ts";
+
+/** A Copy button for the element `target` (its `.value` if a field, else its text; site/learn/src/copy.ts), named
+ *  "Copy <what>" so the buttons on a page differ; hidden until copy.ts finds the Clipboard API. Its status sits beside
+ *  it, outside the button, whose children aren't announced (copy-button guide). Never inside <pre> or <code>. */
+export const copyButton = (target: string, what: string) =>
+  `<span class="copy"><button type="button" data-copy="${esc(target)}" hidden>Copy<span class="visually-hidden"> ${esc(what)}</span></button><span role="status"></span></span>`;
+
+/** A block's head strip: its label (HTML), the engine it runs on (or ""), then its tools (Copy, Schema) at the end. */
+export const blockHead = (label: string, engine: string, tools: readonly string[] = []) =>
+  `<div class="block-head">${label}${engine ? ` <span class="engine">${esc(engine)}</span>` : ""}${tools.length ? `<span class="tools">${tools.join("")}</span>` : ""}</div>`;
+
+const PRE = /<pre\b([^>]*)>[\s\S]*?<\/pre>/g;
+
+/** `html` with each <pre> in a div.example under a head strip holding its Copy button, the <pre> given
+ *  id="sample-<n>" (n from 1, in page order) unless it has an id. For a page's own prose, before its block slots
+ *  fill (module-html.ts renderFragment), so a block's code never passes through here. Pure. */
+export function examples(html: string): string {
+  let n = 0;
+  return html.replace(PRE, (pre, attrs: string) => {
+    n++;
+    const own = /\sid="([^"]+)"/.exec(attrs)?.[1];
+    const id = own ?? `sample-${n}`;
+    const tagged = own ? pre : `<pre id="${id}"${pre.slice(4)}`;
+    return `<div class="example">${blockHead("", "", [copyButton(id, `sample ${n}`)])}${tagged}</div>`;
+  });
+}
 
 /** A crumb: a page above this one, or (the last) the page itself. */
 export interface Crumb { href: string; text: string }

@@ -1,32 +1,88 @@
-/* Blocks: editors, exercises, lab and Power BI code, their recorded results, dialogs and figures. */
-.block { margin: 1.5rem 0; }
-.block-id, .module-id { font-family: var(--mono); font-size: .85em; color: var(--lichen); }
-.block-head { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0 0 .35rem; color: var(--lichen); font-size: .95rem; }
-.editor label { display: block; font-weight: 600; margin-bottom: .25rem; }
-.editor textarea {
-  width: 100%; font: .95rem/1.45 var(--mono);
-  color: inherit; background: var(--sheet); border: 1px solid var(--lichen); border-radius: var(--radius); padding: .6rem;
+/* Blocks: every block, of every engine, is one card (Visual direction: the bench): a fern head strip (label or id,
+   engine, then Copy and Schema at the end), then its body: the editor or code, its buttons, what came back. Also the
+   prose samples' strip, the dialogs, figures, and what shows without JavaScript. */
+.block { margin: 1.25rem 0 1.5rem; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--card-radius); }
+.block-id, .module-id { font-family: var(--mono); font-size: .85em; color: var(--lichen); overflow-wrap: anywhere; }
+/* Unhiding Copy moves nothing (§2.4): a head button is exactly --target tall, the strip at least that plus its
+   padding and rule, and a hidden Copy keeps its box (below), so the strip wraps the same with it or without. */
+.block-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; margin: 0;
+  min-block-size: calc(var(--target) + .9rem + 1px); padding: .45rem .5rem .45rem .9rem;
+  background: var(--fern); border-block-end: 1px solid var(--rule);
+  border-start-start-radius: var(--card-radius); border-start-end-radius: var(--card-radius); font-size: .9rem;
 }
-.buttons { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .5rem 0 1rem; }
-.buttons [data-dialog] { margin-left: auto; }
-pre.code, pre.recorded { overflow-x: auto; background: var(--fern); border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem; font-size: .9rem; line-height: 1.45; margin: 0 0 .5rem; }
-pre.recorded { background: transparent; border: 1px dashed var(--lichen); }
-.checked, .download, .runs-after { color: var(--lichen); font-size: .95rem; }
+.block-head label { font-weight: 700; }
+.engine { color: var(--lichen); }
+.block-head .tools { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-inline-start: auto; }
+.block-head button { block-size: var(--target); font-size: .875rem; line-height: 1.2; padding-block: 0; }
+.block-body { padding: .75rem .9rem .9rem; }
+.block-body > :last-child { margin-block-end: 0; }
+.block > .runs-after { margin: 0; padding: .45rem .9rem 0; }
+#playground > label { display: block; margin-block-end: .35rem; font-weight: 700; }
+.block textarea, #playground textarea {
+  display: block; inline-size: 100%; min-block-size: 5lh; padding: .6rem .75rem;
+  background: var(--sheet); color: var(--ink); border: 1px solid var(--lichen); border-radius: var(--radius);
+  font: .92rem/1.5 var(--mono); white-space: pre; overflow-x: auto; resize: vertical; field-sizing: content;
+}
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: .65rem 0 0; }
+.buttons .note { font-size: .875rem; }
+
+/* Copy, in the strip, outside the <pre> (learn-labs reads the code's text): the status beside the button is the live
+   region (copy-button guide). */
+.copy { display: inline-flex; flex-direction: row-reverse; align-items: center; gap: .4rem; }
+.copy [role="status"]:not(:empty) { color: var(--ink); font-size: .85rem; }
+/* Until copy.ts unhides it (no Clipboard API, no JavaScript): out of sight, the tab order and the accessibility tree,
+   but still holding its place. */
+.copy button[hidden] { display: inline-block; visibility: hidden; }
+/* A prose sample: the same strip, joined to its <pre>. */
+.example { margin: 0 0 1rem; }
+.example > .block-head { padding-inline-start: .5rem; border: 1px solid var(--rule); border-block-end: 0; border-start-start-radius: var(--radius); border-start-end-radius: var(--radius); }
+.example > pre { margin: 0; border-start-start-radius: 0; border-start-end-radius: 0; }
+
+/* Schema and Lab schema: the button opens the dialog; its link to the same page shows only without JavaScript. Hidden
+   by default, so a browser that can't evaluate `scripting` gets the button alone. */
+.schema-link { display: none; }
+
+pre.code, pre.recorded { overflow-x: auto; background: var(--fern); border: 1px solid var(--rule); border-radius: var(--radius); padding: .7rem .85rem; font-size: .9rem; line-height: 1.5; margin: 0 0 .5rem; }
+pre.recorded { margin-block-start: .75rem; background: var(--paper); border: 1px dashed var(--lichen); font-size: .85rem; }
+.checked, .download, .runs-after { color: var(--lichen); font-size: .9rem; }
+.download { margin: .6rem 0 0; }
 .untested { font-size: .95rem; border-left: 4px solid var(--rule); padding-left: .75rem; }
 .plan-checks { margin: .25rem 0 .5rem; }
 .plan-example { font-size: .95rem; color: var(--lichen); margin: 0 0 .25rem; }
+
+/* Exercises. "Already know this?" (data-skip) is optional: a dashed edge. The verdict says it in words; the bar
+   repeats it. */
+.exercise[data-skip] { border-style: dashed; border-color: var(--lichen); }
 .verdict:empty { display: none; }
-.verdict { font-weight: 600; border-left: 4px solid var(--moss); padding-left: .75rem; }
+.verdict { margin: .75rem 0 0; font-weight: 700; border-left: 4px solid var(--moss); padding-left: .75rem; }
 .verdict[data-ok="false"] { border-left-color: var(--rust); }
-.exercise details { margin-top: .5rem; }
+.block details { margin-block: .75rem 0; background: var(--fern); }
+.block details[open] > summary { margin-block-end: .5rem; }
+/* Show answer's code: its own strip, on paper inside the fern details. */
+.block details > .block-head { padding-inline-start: .5rem; background: var(--paper); border: 1px solid var(--rule); border-block-end: 0; border-start-start-radius: var(--radius); border-start-end-radius: var(--radius); }
+.block details > .block-head + pre.code { margin: 0; background: var(--paper); border-start-start-radius: 0; border-start-end-radius: 0; }
+details.exercise-answer > .block { margin-block-end: 0; }
+
 table.inputs { border-collapse: collapse; font-size: .9rem; margin: .25rem 0 .5rem; }
 table.inputs caption { text-align: left; color: var(--lichen); }
 table.inputs th, table.inputs td { text-align: left; padding: .2rem .5rem; border-bottom: 1px solid var(--rule); }
 table.inputs code { font-size: .8rem; overflow-wrap: anywhere; }
-dialog { max-width: min(95vw, 70rem); border: 1px solid var(--lichen); border-radius: 8px; background: var(--paper); color: inherit; }
-dialog::backdrop { background: var(--scrim); }
+
+dialog { max-width: min(95vw, 70rem); border: 1px solid var(--lichen); border-radius: var(--card-radius); background: var(--paper); color: inherit; }
+/* Scrolling inside the dialog or over its backdrop doesn't scroll the page behind it (dialog guide). */
+dialog:modal { overscroll-behavior: contain; }
+dialog::backdrop { background: var(--scrim); overflow: hidden; overscroll-behavior: contain; }
 figure.erd { margin: 1rem 0; }
 figure.erd img, dialog img { max-width: 100%; height: auto; display: block; margin: .5rem 0; background: var(--mat); border-radius: var(--radius); padding: .5rem; }
 figure.erd figcaption { color: var(--lichen); font-size: .95rem; margin-top: .4rem; }
 figure.diagram { margin: 1rem 0; overflow-x: auto; }
 figure.diagram img { display: block; max-width: none; height: auto; border-radius: var(--radius); }
+
+/* Without JavaScript (§2.7): the controls that need it go, the Schema links stand in for their buttons, and a sample's
+   strip, which would hold only its hidden Copy, goes too. Code, recorded results, Show answer, crumbs and the index
+   are plain HTML. */
+@media (scripting: none) {
+  .buttons, .mark-done, .progress-note, button[data-dialog], .example > .block-head { display: none; }
+  .schema-link { display: inline; }
+}
