@@ -126,7 +126,7 @@ As the Orca brief's Scope, plus `plans/tours/learn/`. The Orca plan is frozen ap
 - [x] Fable review: `architecture-reviewer`
 - [x] Astra review: `astra-review` (write "Skipped: <reason>" if it's unavailable)
 - [x] Revision: `architect` resolves MUST-FIX items (check off as "none needed" if there are none)
-- [ ] Steps: `planner` writes Steps and Verification
+- [x] Steps: `planner` writes Steps and Verification
 
 ## Baseline
 
@@ -279,15 +279,383 @@ All 8 MUST-FIX and both MISSED resolved (Architecture, `### Revision`): new C14 
 
 ## Steps
 
+From `1d14dd4`. "Orca plan" = `plans/2026-11-29-critwire-learn-redesign.md` (frozen, never edited); "§" = its Architecture; "Orca Decisions" = its `## Decisions`; C1–C17 and F1–F6 = this plan's Architecture. S1–S5 are done (Orca plan, Steps and Log, 04:17–06:35 UTC). S6–S8 are §6's pieces under the same numbers; S9 is checkpoint 2; then three steps per track (Read, Apply, Checkpoint); S31 runs Verification. Ticks, Log lines, Decisions, clarity reads, content changes and guides go in this plan.
+
+### Every step
+
+- **Prelude** (C14: no shell state, cwd included, carries between Bash calls). Every call that uses these variables starts with:
+  ```sh
+  cd /srv/critter-ai/worktrees/critwire-learn-finish && S=/srv/critter-ai/agent-state/orca/critwire-learn-redesign && B=$S/baseline && F=$S/final && SHOTS=$(echo {map,track,setup,schema-lab,playground,data,f3,d3,g3,g7,s4,s5,e2,p3,c1}-{1280,375}-{light,dark}.png) && set -o pipefail &&
+  ```
+  A **logged check** is one call: the prelude, then `<cmd> 2>&1 | tee $S/s<n>/<check>.log` (`mkdir -p $S/s<n>` first; `<n>` is the step's number, letter included). It passes on exit 0 plus its own condition: the hash diff and the guard print nothing, and every budget line says `ok`. Long calls get a Bash timeout of 3,600,000 ms: a whole e2e run (≈ 15 min), a whole `learn:check` (≈ 10 min), V1–V12.
+- **Start:** `git fetch origin --prune` (if it fails, the Log line says "freshness unverified"); a clean tree on `agent/critwire-learn-finish`; handoff items with `Status: done` picked up first (lead rules), with any change routed by C5; read the § parts the step names.
+- **Tests first:** its §4.1 unit tests and its `e2e/learn-ui.spec.ts` checks, seen failing before the code (Failure modes).
+- **Checks** (the edit steps: S6–S8, Apply, inserted and fix steps; Read and Checkpoint steps have their own), each logged:
+  - `pnpm typecheck`; `pnpm test`.
+  - Plain `pnpm build`. A step that changes `site/learn/{layout.html,pages/,modules/,data/index.html,curriculum.json}` runs C16's loop instead: `pnpm build --draft && pnpm learn:check && pnpm build` (a whole `learn:check`), then `git status --porcelain`; a changed `checked.json` is committed with the step.
+  - **The hash diff:** `{ find dist/learn/data -type f ! -path dist/learn/data/index.html; echo dist/index.html; } | LC_ALL=C sort | xargs sha256sum | diff $B/hashes.txt -`, no output.
+  - After the Disk prune: `E2E_ARTIFACTS=$S/runs/s<n> pnpm exec playwright test <its specs>`, where `learn-x` means `e2e/learn-x.spec.ts`. Only the checkpoint steps and S31 run the whole suite.
+- **Finish:** tick it; add one Log line (UTC, what, checks); log each modern-web-guidance guide used under `## Guides used` (`S<n>`, with its verbatim quote) and each significant call under Decisions; commit code and plan as `S<n>: …` (why, ending with the Co-Authored-By line); push.
+- **Labs stay fresh (§3):** no edit to, or new import into, the 27-file closure. If plain build says `lab <id> is stale`, undo that edit, or run a whole `pnpm learn:check` and commit `checked.json` in the same commit.
+- **Pinned text (§3):** a step that changes a template, renderer or lesson has learn-map, learn-labs and learn-walk (QA rows, axe) among its specs.
+- **Disk (C13):** e2e artifacts go only under `$S/runs/`. Before a run writes, remove its own folder if it exists, then prune `$S/runs/` to its newest folder: `ls -1dt $S/runs/*/ | tail -n +2 | xargs -r rm -rf`. Never prune `$S/gates/`, `$S/s<n>/`, `$S/approved/`, `$B/` or `$F/`.
+- **Too big:** replace its checkbox in place with `S<n>a`, `S<n>b`… (its text moves under them), each with its own checks; do the first.
+- **Fix and insert order (C15).** The runner takes the first unticked item under Steps. An inserted step is named for the last ticked step before it, with the next free letter (`S11a`, `S11b`), and sits just above the first unticked item.
+  - (a) A checkpoint check fails, or the guard shows an unintended move: fix it in the unit and restart at checkpoint item 1. If the fix is too big, insert `S<p>a` (p = the step before the checkpoint) above the unticked checkpoint with its own checks, commit the plan without evidence, and end the unit.
+  - (b) A handoff change to a track, or the shared layer, whose steps are ticked gets an inserted step. If a checkpoint finds it, that checkpoint ticks first.
+    - If the first unticked item is a checkpoint, the step is the change and its checks, and that checkpoint covers it: its guard names the moves, its tour lists them.
+    - Otherwise it's `S<c>a` after the last ticked checkpoint n: the change, its own checks (C16 if it edits a page), then checkpoint n's items 1–5 again. The run replaces `$S/runs/gate-<n>`, the gate record and metrics are re-recorded, and each shot it moved on purpose is re-recorded (C4, any group's). No new tour: the change is named in the next tour, or in the Summary after checkpoint 9.
+    - After S31 is ticked, it's a fix step as in After S31, then Verification again.
+  - (c) A deferred S7: see S7.
+
+### Shots and approvals (§4.3; C4)
+
+- **Shots:** `SHOTS` (in the prelude) lists learn-screens' 60 shots after S8, at the top of `E2E_ARTIFACTS`.
+- **Groups,** with the checkpoint that records each:
+  - shared (2): map, track, setup, schema-lab, playground, data;
+  - foundations (3): f3;
+  - database-architecture (4): d3;
+  - gis-in-sql (5): g3, g7;
+  - spatial-statistics (6): s4, s5;
+  - etl (7): e2;
+  - power-bi (8): p3;
+  - capstone (9): c1.
+- **Gate record** (checkpoint n): `mkdir -p $S/gates/<n> && (cd $S/runs/gate-<n> && sha256sum $SHOTS) > $S/gates/<n>/screens.sha256`.
+- **Approval record** (checkpoint n, from its run): the reference that later guards and V8 compare against. Pages are `|`-joined, as `g3|g7`:
+  ```sh
+  mkdir -p $S/approved/<group> && grep -E '  (<pages>)-' $S/gates/<n>/screens.sha256 > $S/approved/<group>.sha256 && (cd $S/runs/gate-<n> && cp $(awk '{print $2}' $S/approved/<group>.sha256) $S/approved/<group>/)
+  ```
+- **Guard:** `(cd <run> && sha256sum -c --quiet $S/approved/*.sha256)`, no output. Each `FAILED` line is a recorded shot that moved (Checkpoint n, item 4; V8).
+- **Re-record** a move judged intended (C4). Afterwards the guard prints nothing, and a second move of the same shot fails again:
+  ```sh
+  R=<run>; G=<group>; X=<shot>.png
+  { grep -vF "  $X" $S/approved/$G.sha256; (cd $R && sha256sum $X); } > $S/approved/$G.sha256.new && mv $S/approved/$G.sha256.new $S/approved/$G.sha256 && cp $R/$X $S/approved/$G/
+  ```
+  Name it under Decisions, and in the next tour (in the Summary after checkpoint 9).
+- **Pixel comparer:** if S8 chose it, its record, guard and one-shot update commands (S8's Decisions) replace these, and its update is the re-record.
+
+### Checkpoint n (C2; was "Prepare gate n")
+
+Steps S9, S12, S15, S18, S21, S24, S27 and S30. `<c>` is the step's number and `<n>` the checkpoint's; each step names its group and pages. Checks come first, in this order, each logged to `$S/s<c>/`. Evidence is written only once they all pass (C14). A failure or an unintended move follows C15 (a).
+
+1. **Build** (`build.log`): plain `pnpm build`. If it refuses `lab <id> is stale`, run a whole `pnpm learn:check` (`learn-check.log`), put `checked.json` in this commit and build again. Per C16 this shouldn't happen: the edit step ran the loop, and only plan and tour edits followed. **Hash diff** (`hashes.log`): no output.
+2. **E2E** (`e2e.log`):
+   - `rm -rf $S/runs/gate-<n>`, then prune `$S/runs/` (Disk);
+   - `ss -ltn | grep -E ':310[0-2]\b'` prints nothing;
+   - `E2E_ARTIFACTS=$S/runs/gate-<n> pnpm e2e`: every test passes, none skipped or flaky, learn-timing included.
+3. **Metrics and budget** (`metrics.log`; F5: always pass the out path):
+   - `pnpm exec tsx $B/metrics.mjs $S/runs/gate-<n>/metrics.json`;
+   - then V10's `node -e '…'` with the arguments `$B/metrics.json $S/runs/gate-<n>/metrics.json`, logged as `2>&1 | tee $S/runs/gate-<n>/budget.txt`: exit 0, every line `ok`.
+4. **Guard** (n ≥ 3; `guard.log`): the guard over `$S/runs/gate-<n>`. Open each `FAILED` shot beside its `$S/approved/<group>/` reference.
+   - Intended (a change made on purpose: shared CSS, `curriculum.json` wording (F6), a handoff change, a late S7): name it, with its cause, in the Log line, this tour and Decisions.
+   - Unintended: C15 (a).
+5. **Evidence** (only when 1–4 passed and every guard line is intended):
+   - the gate record, and group n's approval record;
+   - each intended move re-recorded (`R=$S/runs/gate-<n>`), after which the guard prints nothing (`guard-after.log`);
+   - `cp $S/runs/gate-<n>/{metrics.json,budget.txt} $S/gates/<n>/`.
+6. **Handoff, tour, commit, phone:**
+   - Read `/srv/critter-ai/handoff/critwire.md` for `Status: done` items about this mission (C5). Check a tour answer against its `-answers.md` and put the verdict in **Picked up:**. A change goes into its track's Apply (S6–S8 for the shared layer) while that step is unticked; otherwise C15 (b), and this checkpoint ticks first. Record each under Decisions and close the item.
+   - Then the tour (Tours).
+   - Tick the step. Log line: test count, metrics before → after, guard lines and their causes, handoff items applied.
+   - Commit `S<c>: checkpoint <n>` (plan, tours, any fix, `checked.json` if item 1 needed it); push; then send the tour's ntfy line.
+
+### Tours (C3; the brief's Tours)
+
+At each checkpoint (item 6, after the handoff read), a general-purpose subagent (Opus 5.5 · high) writes two files and nothing else: `plans/tours/learn/<n>-<group>.md` and `<n>-<group>-answers.md`. The groups are `2-shared`, `3-foundations`, `4-database-architecture`, `5-gis-in-sql`, `6-spatial-statistics`, `7-etl`, `8-power-bi` and `9-capstone`.
+
+- **Inputs:** the group's `site/learn/modules/<id>.html`, their `curriculum.json` `skill` lines, and both plans.
+  - Tour 2 reads the shared pages instead: `site/learn/pages/{map,track,setup,playground,schema-schema,schema-lab,schema-star}.html`, `site/learn/data/index.html` and `curriculum.json`'s tracks.
+  - It covers what the course is, how its labs work (browser, PostGIS, Python, Power BI) and where to start (Orca Gates, stop 2).
+- **Content** (Orca Notes, "Tours"):
+  - It opens with one line: the new look goes live after the release, and until then critwire.com shows the old one.
+  - **What it teaches:** per lesson, the skill it builds, its key ideas in plain words (a short paragraph), and how it leads to the next lesson.
+  - **Things to try:** 4–6 clicks on `https://critwire.com/learn/…`, such as running a block, opening an exercise, dark mode, phone width, and anything new in this group.
+  - **A quick quiz:** 3 questions from the lessons. The answers go only in `-answers.md`, each citing its proof: `site/learn/labs/checked/<id>.txt`, `e2e/__snapshots__/<id>.txt`, or file + heading.
+  - It also lists earlier-group shots moved on purpose since the last tour (Checkpoint item 4, C15 (b), a late S7) and the handoff items applied.
+- **Copy rules:** Learn's: records, never range; our own words; links only to pages that exist.
+- **Phone,** after the push. This is the brief's command; keep the title ASCII:
+  ```sh
+  ( . /srv/critter-ai/agent-state/secrets/ntfy.env; curl -s --max-time 15 -H "Title: critwire Learn: tour <n> ready" -H "Click: https://github.com/kc0588615/critwire/blob/agent/critwire-learn-finish/plans/tours/learn/<n>-<group>.md" -d "<group>: <one line>" "https://ntfy.sh/$NTFY_TOPIC" >/dev/null || true )
+  ```
+
+### Shared layer
+
+S1–S5: done (Orca plan).
+
+- [ ] S6 · **Course pages** (§2.6 Map/track, Prev/next, Lab steps; Visual direction's Layout; F1–F4).
+  - **Map:** the masthead in `main` (h1, lead, a fresh inline-SVG tag drawing); `section.track#<id>` trays of `li[data-module]` tags (`.module-title`, `.badges` with tools and hours only, `.prereqs`, `.done` "✓ done"). The module tags join the specimen-tag recipe's `:is()` in `css/base.css` (Orca Decisions S5). The map's nav stays "Course pages" (done in S2; F3).
+  - **Track page:** the frame's breadcrumbs (Learn / track), by exporting `crumbsHtml` (`frame-html.ts:70`). Not `framed`: tracks get no index (F1).
+  - **Prev/next:** `nav.prev-next` cards.
+  - **Playground:** the rail. It keeps `#playground`, `#playground-sql`, `#playground-result` and `[data-run]` (F2).
+  - **Lab steps:** `class="steps"` on the 18 bare lab `<ol>`s (g1–g7, s1–s6, e1–e5; a class only).
+  - **Files:** `scripts/build/learn/{map-html,module-html,frame-html}.ts` (and `schema-html.ts`'s `tablesList` if the rail needs it), `site/learn/pages/{map,track,playground}.html`, `site/learn/src/css/{course,base}.css`, and those 18 modules.
+  - **Same commit:** MH9's prev/next strings (`module-html.test.ts:184-185`, which change with `moduleLink` at `module-html.ts:257`; F4).
+  - **Checks:** C16's loop in place of the plain build, because the step edits `pages/` and `modules/`.
+  - **Specs:**
+    - learn-map: h1s, `.track-hours`, titles, `#nav-status`, `.badges li`, link text = title, and `main a[href="/learn/"]`, which the crumb keeps;
+    - learn-browser (playground), learn-labs, learn-walk (Q13, Q14);
+    - learn-ui, which selects prev/next (F4).
+- [ ] S7 · **Diagrams** (§2.8; Orca Decisions: the profile; C7, C17).
+  - **Tests first:** §4.1's diagram tokens, in `scripts/build/learn/diagrams.test.ts`.
+  - **Code:** `DIAGRAM_TOKENS` and `checkDiagrams`' guard in `scripts/build/learn/diagrams.ts`.
+  - **Then, in order:**
+    1. `mkdir -p $S/diagram-profile $S/s7`; copy `~/.diagram-design/profiles/critwire.md` to `$S/diagram-profile/critwire.md.orig`.
+    2. Swap the token block of the 22 sources `site/learn/diagrams/*.html` by the `SWAP` table in `$S/mocks/build/recolor.mjs`.
+    3. Re-export each source to its `.svg` with diagram-design's exporter, never editing an SVG by hand: `python3 -I /home/critter-ai/.claude/plugins/cache/diagram-design/diagram-design/2.6.136/skills/diagram-design/scripts/export_svg.py --system-fonts <name>.html <name>.svg`.
+    4. Check that each of the 22 SVGs equals `git show HEAD:<file>` once both `:root` token blocks are cut. Use a scratch script under `/srv/critter-ai/agent-state/missions/critwire-learn-finish/`.
+       - **Any other difference stops S7 (C7).**
+       - Save the diff in `$S/s7/`.
+       - Add a handoff item (`Blocks: S7, diagrams`) naming the diff's path and what differs.
+       - Restore S7's files: `git restore --staged --worktree -- site/learn/diagrams scripts/build/learn/diagrams.ts scripts/build/learn/diagrams.test.ts`. After that, `git status --porcelain` shows only the plan. The profile isn't touched yet.
+       - Move this line to just above S30 (C15 (c)) and tick nothing. Add a Log line and commit the plan. The next unit is S8.
+       - Once the item is answered, move the line up to just above the next unticked checkpoint. The retry uses the answer, if there is one. If the retry above S30 stops again with no answer, end with `MISSION_BLOCKED: S7 diagram export`.
+       - A late S7 moves recorded shots (setup, d3, g3, g7, s4 and e2 show diagrams). That checkpoint's guard names and re-records them.
+    5. Set the profile's Tokens table, `notes:` and `updated:` from `DIAGRAM_TOKENS`, and save the result as `$S/diagram-profile/critwire.md`.
+    6. Add the handoff item for WSL's copy (`/srv/critter-ai/handoff/critwire.md`, next free `H<n>`), with Orca Decisions' restore steps.
+    7. **C17:** `docs/recovery.md` §2 gains the profile:
+       - where it lives: `~/.diagram-design/profiles/critwire.md`, outside Git, one per machine (VPS `/home/critter-ai/…`, and WSL);
+       - its tokens equal `DIAGRAM_TOKENS`;
+       - the copies: `$S/diagram-profile/critwire.md` (after S7) and `critwire.md.orig` (before);
+       - restore: copy `critwire.md` over it (to WSL, `scp` it from the VPS), or set its Tokens table from `DIAGRAM_TOKENS` by hand;
+       - undo: copy the `.orig` instead;
+       - until a machine is restored, `checkDiagrams` refuses a diagram drawn there and names the fix.
+
+       `AGENTS.md:67` (diagrams) gains the token refusal.
+  - **Checks:** plain build (S7 edits no page file).
+  - **Specs:** learn-walk, learn-screens (g3, g7, s4, e2), learn-labs.
+- [ ] S8 · **Phone, 200% text, reduced motion, forced colors; learn-screens** (§2.7, §4.2 Phone, §4.3).
+  - **Tests first:** learn-ui Phone, reduced motion and forced colors.
+  - **Code:** the CSS fixes they need: targets of 24/44 px, the forced-colors token map and underlines, diagram images with `forced-color-adjust: none`.
+  - **learn-screens:** `e2e/learn-screens.spec.ts` adds `track` (`/learn/foundations/`), `playground` and `data` (15 pages × 4 = `$SHOTS`). Before each shot it awaits `document.fonts.ready` and every `img`'s `decode()`.
+  - **Two-run check on one build:** learn-screens into `$S/runs/s8-a`, then into `$S/runs/s8-b`, then `diff <(cd $S/runs/s8-a && sha256sum $SHOTS) <(cd $S/runs/s8-b && sha256sum $SHOTS)`.
+    - No output: use the sha256 guard above.
+    - Any line: use §4.3's pixel comparer, `toHaveScreenshot` against `$S/approved/`. It is on only when an env var names that folder, so plain `pnpm e2e` passes before any approval. Its record, guard and one-shot update commands go under Decisions (C4).
+  - **Checks:** C16 only if S8 edits a page file.
+  - **Specs:** learn-ui, learn-screens, learn-walk, learn-map.
+- [ ] S9 · **Checkpoint 2** (`after shared layer`): Checkpoint n with n = 2. No guard: nothing is recorded yet. Group shared, pages `map|track|setup|schema-lab|playground|data`; tour `2-shared`. Log: test count, metrics before → after.
+
+### Tracks
+
+Each track is three steps. The architecture names no track-specific polish (§5 keeps polish to a track's own files, and the lab lists' `ol.steps` is S6's), so any polish the read or a handoff item asks for goes into Apply.
+
+- **Read** (C6; the plan is the one repo file it changes, so no checks beyond the build):
+  1. Plain `pnpm build` (logged, `build.log`); then `preview start critwire /srv/critter-ai/worktrees/critwire-learn-finish` (:4310; use the absolute path).
+  2. An `architect` subagent (Opus 5.5 · xhigh) reads the track, per §5.
+     - **What it reads:** the track page (`http://127.0.0.1:4310/learn/<track>/`), then each lesson in curriculum order at 1280 light, as an adult who has done only the prerequisites.
+     - **How:** it runs every browser block and reads every recorded result (`site/learn/labs/checked/<id>.txt`, `e2e/__snapshots__/<id>.txt`). Its scratch Playwright scripts against :4310 go under `/srv/critter-ai/agent-state/missions/critwire-learn-finish/` and resolve Playwright from the worktree, as `$B/serve.mjs` does.
+     - **What it writes:** only `### <Track> (<ids>)` under this plan's `## Clarity reads`. Items are `<L>-<n>` (L = F, D, G, S, E, P, C), each with the lesson and section, a quote of 15 words or fewer, the kind, the fix in final words, and a ruling by §5 and the Brief's Decision rules.
+     - **Rulings:**
+       - accepted;
+       - dropped, with its reason; a better example, or a design change the Orca plan didn't approve, is dropped "for later";
+       - block, naming the block and its real error;
+       - `design`: a design change that a correctness, accessibility or budget check needs, naming that check.
+  3. The lead:
+     - runs `preview stop critwire`;
+     - rules on the block and `design` items under Decisions, in this unit;
+     - adds the "for later" items to the mission's one handoff item for later ideas (`/srv/critter-ai/handoff/critwire.md`, `Blocks: nothing`). The first Read with any creates it as the next free `H<n>`; later Reads append to it. The lead does this because the reader can't edit the handoff file.
+  4. Tick; Log line (items accepted, dropped, block, design); commit the plan only as `S<n>: clarity read <track>`; push.
+- **Apply:**
+  - **What goes in:**
+    - each accepted item, in its lesson (`site/learn/modules/<id>.html`), or a title or question in `curriculum.json` (with 004 §2 and `scripts/learn/course.test.ts`);
+    - each block or `design` item the lead accepted under Decisions;
+    - each handoff change for this track (C5).
+
+    Each gets one line under `## Content changes`: item · lesson · what was unclear · what changed.
+  - **Test rules** (Brief):
+    - a reworded `qa-fixes.ts` `has` changes in the same commit, and its `not` never comes back;
+    - `COPY_LINE` byte for byte on d2, f3 and s1;
+    - native and introduced nowhere else but the block `e4-list-rows`;
+    - setup's headings stay.
+  - **Block fixes** the lead approved, each its own commit, the 004 way:
+    1. `plans/004-learn-curriculum.md`, the block file and its recorded result together;
+    2. `pnpm learn:port --check all`;
+    3. `pnpm build --draft && pnpm learn:check --update && pnpm build`;
+    4. `checked/`, `checked.json` and snapshots committed with 004.
+  - **Checks:** Every step's, with C16's loop in place of the plain build. A block fix's `--update` run stands in for it in that commit.
+  - **Expected moves:** a `curriculum.json` wording change moves the recorded `map` and `track` shots (F6). That's intended; the next checkpoint names and re-records them.
+  - **Nothing to apply** (no accepted item, no handoff change): tick it with a Log line saying so; no checks.
+  - **Specs:** learn-labs, learn-walk, learn-map, learn-browser.
+- **Checkpoint n:** see Checkpoint n above.
+
+- [ ] S10 · Read Foundations (f1–f4). f3 holds a `COPY_LINE`.
+- [ ] S11 · Apply Foundations.
+- [ ] S12 · Checkpoint 3 (`after foundations`): group foundations, pages `f3`; tour `3-foundations`.
+- [ ] S13 · Read Database architecture (d1–d6). d2 holds a `COPY_LINE`. p2–p4 replay d6's star blocks, so after a d6 block fix, `--module p2|p3|p4` is slow; that isn't a regression.
+- [ ] S14 · Apply Database architecture.
+- [ ] S15 · Checkpoint 4 (`after database-architecture`): group database-architecture, pages `d3`; tour `4-database-architecture`.
+- [ ] S16 · Read GIS in SQL (g1–g7). g7's raster blocks say `-- needs: raster`. A g7 block over 20 s is restructured, never given a longer `statement_timeout`.
+- [ ] S17 · Apply GIS in SQL.
+- [ ] S18 · Checkpoint 5 (`after gis-in-sql`): group gis-in-sql, pages `g3|g7`; tour `5-gis-in-sql`.
+- [ ] S19 · Read Spatial statistics (s1–s6). s1 holds a `COPY_LINE`. SQL and PySAL agree for Moran, Gi\*, LISA and zonal (`scripts/learn/agree.ts`), so a block fix changes its pair. `--module s5` is slow.
+- [ ] S20 · Apply Spatial statistics.
+- [ ] S21 · Checkpoint 6 (`after spatial-statistics`): group spatial-statistics, pages `s4|s5`; tour `6-spatial-statistics`.
+- [ ] S22 · Read ETL (e1–e5). native and introduced stay in `e4-list-rows`, never in e4's prose.
+- [ ] S23 · Apply ETL.
+- [ ] S24 · Checkpoint 7 (`after etl`): group etl, pages `e2`; tour `7-etl`.
+- [ ] S25 · Read Power BI (p1–p4). `.m`/`.dax` blocks; a `.dax` block's `// twin:` is a PostGIS block of its page.
+- [ ] S26 · Apply Power BI.
+- [ ] S27 · Checkpoint 8 (`after power-bi`): group power-bi, pages `p3`; tour `8-power-bi`.
+- [ ] S28 · Read Capstone (c1). A fix to `c1-feed-file` rewrites `checked/c1-feed.json` through `learn:check --update`, and the build checks the feed's credits.
+- [ ] S29 · Apply Capstone.
+- [ ] S30 · Checkpoint 9 (`after capstone`): group capstone, pages `c1`; tour `9-capstone`. This is the last tour: a shot moved after it is named under Decisions and in the Summary (C11).
+
+### Verification step
+
+- [ ] S31 · **Verification.**
+  1. **AGENTS.md first (C17).** Add what S1–S8 added, as it is on the branch, each with the gist of its message:
+     - `tokenErrors` (`scripts/build/learn/assets.ts:110`, from `site.ts:72`, `--draft` too): `site/learn/src/css/tokens.css`'s family tokens equal `site/docs.css`'s in the light, dark and forced blocks, so a home token edit refuses Learn's build until `tokens.css` follows;
+     - `idErrors` (`pages.ts:97`, thrown by `renderPage` at `:139`): an id twice, or an `href="#…"`, `data-copy`, `commandfor` or `aria-labelledby` that names no id;
+     - `splitHead` (`frame-html.ts:109-111`): a framed page must start with its `<h1>` and `<p class="lead">`;
+     - `sectionIndex` (`frame-html.ts:63`): an `<h2>` with no text for an id;
+     - any refusal S6–S30 added (Failure modes).
+
+     These go into `AGENTS.md:50` (`pnpm build`; `fonts/` is now Learn's too) and `:65-68` (`src/css/` and its seven sheets via `learn.css`; `data/index.html`, a main-only fragment). `:15`'s axe-core list gains `e2e/learn-ui.spec.ts`. Commit `S31: AGENTS.md …` and push.
+  2. **Then `## Verification` V1–V12,** into `$F/`.
+  3. **A failure:**
+     - If it fits in this unit, fix it, then run V1–V12 again.
+     - If it's too big, insert `S30a` above this line (C15) with its checks, commit the plan and end the unit. The next session does `S30a`, then S31 again from V1.
+  4. **Finish:** tick; Log line with each V's result; commit `S31: Verification …`; push.
+
+Review fix steps (`S32`, `S33`, …) go here, below S31, above the next heading.
+
+### After S31: reviews, final Verification, release (no checkboxes)
+
+These are units too, found by the state of their sections. A checkbox here would break the lead rules' "every step checked" condition for Astra's review. They run in order.
+
+- **Every one of them:**
+  - Each review unit and the release start with `git fetch origin --prune` and log `origin/main`'s sha in the Log line ("freshness unverified" if the fetch fails).
+  - The base is `origin/main`, whatever the session prompt says (C9).
+  - Each review covers the whole branch, S1–S5 included.
+
+1. **Astra code review** (lead rules, final code review). When every step is ticked and `## Code review (Astra)` is empty: from the repo root, `astra-review --code origin/main plans/2026-11-29-critwire-learn-finish.md` (Bash timeout 3,660,000 ms). Its output goes under `## Code review (Astra)`. Exit 3/4/5: `Skipped: <the script's reason>`.
+2. **Gemini code review** (the brief). When `## Code review (Astra)` is filled, its fix steps are ticked, and `## Code review (Gemini)` is empty: `gemini-review --code origin/main plans/2026-11-29-critwire-learn-finish.md` (same timeout). Its output goes under `## Code review (Gemini)`. Exit 3/4/5: `Skipped: <reason>`.
+3. **Fable code review** (the brief). When `## Code review (Gemini)` is filled, its fix steps are ticked, and `## Code review (Fable)` is empty: the `architecture-reviewer` subagent reviews `git diff origin/main...HEAD` against both plans, giving VERDICT, MUST-FIX and SHOULD-CONSIDER. Its output goes under `## Code review (Fable)`. If Fable is out of credits: `Skipped: <reason>`.
+
+   **Each review's items (C10):**
+   - **A MUST-FIX the lead agrees is real** becomes a fix step `S32`, `S33`, …, placed below S31 and any earlier fix steps. Each has Every step's checks (C16 if it edits a page). Shots it moves are re-recorded (C4) and named under Decisions. Later sessions do them.
+   - **A MUST-FIX that needs a design change the Orca plan didn't approve** goes in the handoff file as a later item and is recorded as rejected under Decisions. The exception: if a correctness, accessibility or budget check fails without it, it becomes a fix step, under Decisions.
+   - **Other rejected items:** under Decisions, with the reason.
+   - **SHOULD-CONSIDER items:** into the Summary.
+
+   Commit, push, `MISSION_CONTINUE`.
+4. **Final Verification and Summary** (lead rules; all three review sections filled, every step ticked).
+   - **Verification:** V1–V12 into `$F/`. The artifact is `$F/e2e/`.
+   - **The Summary** (brief, C12):
+     - what changed per group;
+     - each review's verdict: architecture (Fable, Astra) and code (Astra, Gemini, Fable);
+     - the numbers before (`$B`) and after (`$F`);
+     - content changes counted per track, across both plans;
+     - links to the 8 tours (`https://github.com/kc0588615/critwire/blob/agent/critwire-learn-finish/plans/tours/learn/<n>-<group>.md`);
+     - two lines on the handover from Orca: what carried over cleanly, and what didn't;
+     - shots moved after checkpoint 9 (C11);
+     - the reviews' SHOULD-CONSIDER items.
+   - **Handoff:** add the handoff item that Orca Decisions owe at Deliver, as an item for later: share `copy.ts`, `toc.ts` and the tokens with the home; `docs.css:2` is stale (C12).
+   - Set `status: done`; commit, push, `MISSION_CONTINUE`.
+5. **Release** (`deploy`, lead rules; no preview stop):
+   1. Rebase on `origin/main`.
+   2. V1–V12 again (`R=$F/e2e` for any re-record); push.
+   3. `gh pr create --base main`, if there's no PR yet.
+   4. `gh pr merge <n> --merge`, without `--delete-branch`: the tour links point at the branch.
+   5. `deploy critwire`.
+   6. The release smoke, which reruns `e2e/qa-fixes.ts` on the live site: `RELEASE_ORIGIN=https://critwire.com E2E_ARTIFACTS=$F/release-live pnpm exec playwright test -c playwright.release.config.ts`.
+   7. The record under `## Release`; `Result: done`; `MISSION_DONE`.
+
+### Failure modes
+
+Orca's Failure modes hold: unit tests come first, from §4.1's failure lists. Of those, only S7's diagram tokens are left: `scripts/build/learn/diagrams.test.ts`, written and seen failing before `DIAGRAM_TOKENS` and `checkDiagrams`' guard, in the same commit.
+
+Delta: nothing this plan adds is code (checkpoints, tours, ntfy, re-records, `AGENTS.md`, `docs/recovery.md`), so none of it gets a unit test. A build refusal that S6–S30 adds lists its failures here before its code, and goes into AGENTS.md at S31 (C17).
+
+### Risks
+
+Orca's Risks hold (learn-timing; shot hashes, settled by S8's two-run check), with these deltas:
+
+- **Base drift:** `origin/main` was `c3c7b2b` at Revision. Each review and the release log it (C9).
+  - If it moved, the release rebase reruns V1–V12, and any line in V6 is explained under Decisions. A `docs.css` change on main makes `tokenErrors` refuse until `tokens.css` follows it.
+  - The rebased branch is pushed with `--force-with-lease` (the repo's "rebase before the PR"). The tour paths don't change.
+- **Disk:** 8.3 GB free.
+  - C13 keeps `$S/runs/` to two folders while a run writes.
+  - `$S/runs/handover` is pruned at S7's run, as the brief's disk rule allows; `$B` stays the "before".
+  - At the end, `$B/e2e` and `$F/e2e` hold about 1 GB each.
+- **Runner limits:** 31 more sessions plus fix steps: 26 steps, 3 reviews, the final Verification and the release. With the 6 sessions so far that's about 37, against a cap of 60; one session may run at most 4 h. The longest unit, S31 (AGENTS.md plus V1–V12) or a checkpoint whose lab went stale, is about 1 h.
+- **Shared state:** `preview start` replaces any other critwire preview. `critwire_dev` is shared with `/srv/critter-ai/critwire`. The Orca worktree is never written.
+
 ## Verification
+
+Final checks run on the final commit, from the worktree, one at a time. Each is a logged check (Every step's prelude; C14) into `$F/<V>.log` (`V1.log` …), and passes on exit 0 plus its own condition. They run in S31, in the final unit after the code reviews, and after the release rebase. A review fix afterwards reruns V1–V12 into `$F/` (Brief).
+
+Before the checks:
+- `git fetch origin --prune`;
+- `git status --porcelain` is empty;
+- `ss -ltn | grep -E ':310[0-2]\b'` prints nothing;
+- `$S/runs/` is pruned to its newest folder (C13);
+- `mkdir -p $F && rm -rf $F/e2e`. C11: `$F/e2e` is emptied before every run of V7.
+
+1. **V1** `pnpm typecheck`: exit 0.
+2. **V2** `pnpm test`: 0 failures. The count is the Baseline's 824 plus §4.1's new tests (849 at this plan's Baseline).
+3. **V3** `pnpm build` (plain): exit 0.
+4. **V4** `pnpm learn:port --check all`: every ported file equals 004 (Baseline: 34 pages, 552 files).
+5. **V5** `pnpm learn:check` (whole, ≈ 10 min, `.venv-learn`): ok, every block equal to its recorded result. Then `git status --porcelain` is empty, or shows only `site/learn/labs/checked/checked.json`. In that case, commit it as `Verification: checked.json`, push, and run V3 again.
+6. **V6** the hash diff (Every step), logged as `2>&1 | tee $F/hashes.diff`: empty, `dist/index.html` included. Any line is explained under Decisions.
+7. **V7** `E2E_ARTIFACTS=$F/e2e pnpm e2e`: every test passes, none skipped or flaky. That's the Baseline's 185, learn-screens' 3 new pages and learn-ui's (213 at this plan's Baseline, before S8). It includes:
+   - learn-walk: axe on every Learn page at 1280 and 375, light and dark; the QA rows;
+   - learn-screens;
+   - learn-timing.
+
+   `pnpm exec playwright test --list e2e/learn-ui.spec.ts` lists tests for history, copy, the index, focus, no JS and the phone.
+   - **Artifact:** `$F/e2e/`, with `playwright-report/`, `results.json`, traces and screenshots in `test-results/`, and the 60 shots.
+   - **Reproduce:** `pnpm build && E2E_ARTIFACTS=<dir> pnpm e2e`.
+8. **V8** the guard over `$F/e2e`, logged as `2>&1 | tee $F/approved.check`: empty (C11). The references are the latest accepted images (C4).
+   - A shot moved after checkpoint 9 (by `S30a`, `S32`+ or the release rebase) is opened beside its reference.
+     - Intended: name it under Decisions and in the Summary, re-record it (`R=$F/e2e`), and run V8 again.
+     - Unintended: a fix step (C15, C10), then V1–V12 again.
+   - If S8 chose the pixel comparer, use its guard command (Decisions).
+9. **V9** screens: `mkdir -p $F/screens && (cd $F/e2e && cp $SHOTS $F/screens/)`, then `pnpm exec tsx $B/shots.mjs $F/shots` (the playground, by the Baseline's method). The names match `$B/screens/` for before and after; track and data are new.
+10. **V10** metrics: `pnpm exec tsx $B/metrics.mjs $F/metrics.json` (F5: always pass the out path). Then the budget, logged to `$F/budget.txt`:
+    ```sh
+    node -e 'const [b,f]=process.argv.slice(1).map((p)=>require(p).pages),body=(p,k)=>p.requests.before.filter((r)=>r.kind===k).reduce((a,r)=>a+r.body,0);let bad=0;for(const k of Object.keys(b)){const o=b[k],n=f[k];for(const [m,v,lim,eq] of [["cls",n.clsMax,0.05],["lcp",n.lcpMedianMs,o.lcpMedianMs+150],["before",n.beforeFirstRun.bytes,o.beforeFirstRun.bytes+120000],["engine",body(n,"engine"),body(o,"engine"),1],["extension",body(n,"extension"),body(o,"extension"),1]]){const ok=eq?v===lim:v<=lim;bad+=!ok;console.log(k,m,v,ok?"ok":"FAIL",eq?"=":"<=",lim)}}process.exit(bad?1:0)' $B/metrics.json $F/metrics.json 2>&1 | tee $F/budget.txt
+    ```
+    It passes on exit 0 with every line `ok`. Per page (map, f3, playground) and width (1280, 375):
+    - CLS ≤ 0.05;
+    - LCP median ≤ the Baseline's + 150 ms;
+    - bytes before the first run ≤ the Baseline's + 120,000;
+    - the engine's and extension's body bytes equal the Baseline's (they load as today).
+
+    Checkpoints run the same command with `$S/runs/gate-<n>/metrics.json` in place of `$F/metrics.json`.
+11. **V11** the release smoke's dry run (its config's local mode), so the live smoke, QA rows on the origin included, passes before the merge. It is one call:
+    ```sh
+    <prelude> mkdir -p $F/release-dry && ( CRITWIRE_DIST=$PWD/dist CRITWIRE_FIXTURES=$PWD/e2e/fixtures E2E_ARTIFACTS=$F/release-dry caddy run --config e2e/Caddyfile --adapter caddyfile >/dev/null 2>&1 & C=$!; curl -sf --retry 30 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:3100/; RELEASE_ORIGIN=http://127.0.0.1:3100 E2E_ARTIFACTS=$F/release-dry pnpm exec playwright test -c playwright.release.config.ts; R=$?; kill $C; exit $R ) 2>&1 | tee $F/V11.log
+    ```
+    It passes on exit 0.
+12. **V12** the plans' logs and the tours:
+    - one `## Content changes` line per applied item, across both plans, counted per track;
+    - every guide named in code or Decisions is listed under `## Guides used` (both plans), with its quote;
+    - `plans/tours/learn/` holds the 16 tour files. This prints nothing:
+      ```sh
+      diff <(LC_ALL=C ls plans/tours/learn) <(for g in 2-shared 3-foundations 4-database-architecture 5-gis-in-sql 6-spatial-statistics 7-etl 8-power-bi 9-capstone; do echo $g.md; echo $g-answers.md; done | LC_ALL=C sort)
+      ```
+    - each handoff item about this mission that was `Status: done` is closed with a **Picked up:** line and has its Decisions line. `grep -n '^Status: done' /srv/critter-ai/handoff/critwire.md` shows none about it.
+
+Then the Log line, with each V's result. Commit (`S31: …` in S31, `Verification: …` in the final unit) and push. The final unit's Summary takes its numbers from that unit's run: test and e2e counts; metrics before and after (`$B/metrics.json`, `$F/metrics.json`); the hash diff; content changes per track.
+
+## Clarity reads
+
+## Content changes
+
+## Guides used
 
 ## Code review (Astra)
 
+## Code review (Gemini)
+
+## Code review (Fable)
 
 ## Release
 
 ## Decisions
 
+- 2026-11-29 · Lead (Steps): `$S/runs/handover` (Baseline's e2e) may be pruned by C13 at S7's run. Why: the brief's Disk note keeps only the last two e2e folders under `$S/runs/`; the never-delete rule covers the final Verification's artifact (`$F/e2e`), and `$B` stays the "before". Its result is in Baseline.
+- 2026-11-29 · Lead (Steps): review fixes are `S32+` below the ticked S31 (C10), not "before Verification"; the final-Verification unit reruns V1–V12 after them. Tour and handoff checks live in V12; V8 passes only when empty (C11 over the brief's V8 wording).
 - 2026-11-29 · Architect (revision): Scope adds `AGENTS.md` and `docs/recovery.md`, outside the Brief's Scope. Why: `AGENTS.md:45` sends state outside Git (S7's diagram profile) to `docs/recovery.md`, and AGENTS.md lists every build refusal and spec, which S1–S8 add to (`tokenErrors`, `idErrors`, `splitHead`, `sectionIndex`, S7's diagram tokens, `e2e/learn-ui.spec.ts`). Edits: C17 (S7, S31); nothing else in those files.
 
 ## Log
@@ -297,5 +665,6 @@ All 8 MUST-FIX and both MISSED resolved (Architecture, `### Revision`): new C14 
 - 2026-11-29 07:13 UTC · Fable review: APPROVE WITH CHANGES, 3 MUST-FIX (pipefail on piped checks; fix/deferral step order vs runner; V8 after checkpoint 9), 2 missed (design-change rule, AGENTS.md/recovery.md); plan-only, no checks needed.
 - 2026-11-29 07:16 UTC · Astra review: APPROVE_WITH_CHANGES, 5 MUST-FIX (pipefail; step order vs runner/S7 retry; per-shot digest after intended changes; full learn:check loop after page edits; S7 diagram profile in recovery.md), 2 SHOULD-CONSIDER; plan-only, no checks needed.
 - 2026-11-29 07:25 UTC · Revision: architect resolved all 8 MUST-FIX + 2 MISSED (new C14 pipefail, C15 fix/insert order, C16 learn loop in page-editing steps, C17 AGENTS.md/recovery.md; C2, C4, C6, C7, C10, C11 revised); 4 SHOULD-CONSIDER taken; Scope Decision added; plan-only, no checks needed.
+- 2026-11-29 07:39 UTC · Steps: planner wrote S6–S31 (26 steps, Orca numbers, C1–C17/F1–F6 applied), shared subsections (Every step prelude, Shots, Checkpoint n, Tours, After S31 review/release units), V1–V12 per C11, C8 sections; 2 Decisions; plan-only, no checks needed.
 
 ## Summary
