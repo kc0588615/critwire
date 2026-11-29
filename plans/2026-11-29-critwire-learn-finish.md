@@ -1144,6 +1144,18 @@ Lead: all 6 MUST-FIX checked against the code and accepted (S32–S35; Decisions
 
 ## Code review (Gemini)
 
+origin/main `c3c7b2b`, 2026-11-29. `gemini-review --code origin/main plans/2026-11-29-critwire-learn-finish.md`, exit 0:
+
+VERDICT: APPROVE
+MUST-FIX: none
+SHOULD-CONSIDER:
+1. [frame.css:87](site/learn/src/css/frame.css#L87) and [course.css:85](site/learn/src/css/course.css#L85) — At `@media (min-width: 64rem)`, `min-block-size: 2rem` overrides `var(--target)` (`2.75rem` on `(pointer: coarse)`), shrinking rail links below 44 px on landscape tablets; use `max(2rem, var(--target))`.
+2. [playground.html:10](site/learn/pages/playground.html#L10) — The playground editor's `.block-head` lacks a Copy button, unlike lesson editors (Orca §2.4 lists editors as copyable).
+3. [learn-ui.spec.ts:65-70](e2e/learn-ui.spec.ts#L65-L70) — Extend the History test to also click the current breadcrumb from a fragment URL (`D1#main` → crumb → Back), covering the `pushState` branch in [nav.ts:76](site/learn/src/nav.ts#L76).
+4. [AGENTS.md:51](AGENTS.md#L51) — Add `LEARN_SCREENS_APPROVED` to the `pnpm e2e` command line as noted in S8's Decisions ([plans/2026-11-29-critwire-learn-finish.md:1162](plans/2026-11-29-critwire-learn-finish.md#L1162)).
+
+Lead: no MUST-FIX, no fix steps. The 4 SHOULD-CONSIDER items go to the Summary.
+
 ## Code review (Fable)
 
 ## Release
@@ -1213,5 +1225,6 @@ Lead: all 6 MUST-FIX checked against the code and accepted (S32–S35; Decisions
 - 2026-11-29 22:20 UTC · S33: `check.ts` reads each result by its own numeric metadata (VARCHAR `'1844'` ≠ HUGEINT sum `"1844"`); CK15 seen failing first, CK11–CK14 pass. typecheck ok; test 862/862; plain build ok; hash diff empty; learn-browser 22/22 (`$S/runs/s33`, s32 pruned); handoff: no done items. Logs `$S/s33/`.
 - 2026-11-29 22:52 UTC · S34: c1 Lab steps 1–4 run as written (C-18–C-20, checked against `e1-submit.py`, `s1-devil.sql`, `s4-cells.sql`, `s5-gistar.sql`). typecheck ok; test 862/862; C16 loop ok (`checked.json` unchanged); hash diff empty; learn-labs/walk/map/screens 83/83 (`$S/runs/s34`); guard: c1's 4 shots moved, re-recorded, guard-after 15/15; handoff: no done items. Logs `$S/s34/`.
 - 2026-11-29 23:15 UTC · S35: `/learn/data/`'s Rows, Size, Records right-aligned (`results.css`: `table.lab-table :is(th, td).num`); learn-ui Results case seen failing first. typecheck ok; test 862/862; plain build ok; hash diff empty; learn-ui/screens 56/56 (`$S/runs/s35`); guard: data's 4 shots moved, re-recorded, guard-after 15/15; handoff: no done items. No guide consulted (one specificity fix). Logs `$S/s35/`.
+- 2026-11-29 23:22 UTC · Gemini code review: origin/main c3c7b2b; exit 0, APPROVE, no MUST-FIX, 4 SHOULD-CONSIDER (rail link target on wide coarse pointers, playground Copy, crumb-from-fragment test, AGENTS.md `LEARN_SCREENS_APPROVED`) → Summary; plan-only, no checks needed. Raw output `$S/gemini/out.md`.
 
 ## Summary
