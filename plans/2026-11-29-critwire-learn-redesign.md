@@ -187,7 +187,7 @@ Out:
 - [x] Astra review
 - [x] Revision
 - [x] Gate 1 `design` (Danby)
-- [ ] Steps (planner)
+- [x] Steps (planner)
 - [ ] Shared layer steps
 - [ ] Gate 2 `after shared layer`: tour of how the course works
 - [ ] Foundations (f1–f4): clarity read, ruling, steps
