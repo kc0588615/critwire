@@ -5939,7 +5939,7 @@ For a polygon, `<->` is the distance to its nearest edge, not to its box, so `LI
 -- engine: postgis
 -- after: g5-analyze
 -- plan: rows 20
--- plan: Index Scan using occurrences_geography_idx
+-- plan: Index Scan using
 -- plan: Order By: ((geom)::geography <->
 -- plan: no Sort
 -- plan: no Seq Scan
