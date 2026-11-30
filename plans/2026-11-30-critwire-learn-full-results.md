@@ -139,20 +139,34 @@ Out:
 
 ## Stages
 
-- [ ] Baseline: install, migrate, run typecheck, lint, unit and E2E tests; record the results under Baseline
+- [x] Baseline: install, migrate, run typecheck, lint, unit and E2E tests; record the results under Baseline
 - [ ] Architecture: `architect` writes findings and the target design
 - [ ] Fable review: `architecture-reviewer`
 - [ ] Astra review: `astra-review` (write "Skipped: <reason>" if it's unavailable)
+- [ ] Gemini review: `gemini-review` (write "Skipped: <reason>" if it's unavailable)
 - [ ] Revision: `architect` resolves MUST-FIX items (check off as "none needed" if there are none)
 - [ ] Steps: `planner` writes Steps and Verification
 
 ## Baseline
+
+From `8811ce2` (origin/main `1339194` + mission start), 2026-11-30. Logs, hashes: `/srv/critter-ai/agent-state/missions/critwire-learn-full-results/baseline-*`.
+- `pnpm install --frozen-lockfile`, `pnpm learn:venv`: ok. No migrations (build reloads `critwire_dev`). No lint script in repo; typecheck is the static check.
+- `pnpm typecheck`: pass. `pnpm test`: 862/862 pass (4.5 min).
+- `pnpm build` (plain): pass; `dist/learn/data/` 96,026,555 bytes.
+- `pnpm test:db`: 140/140 pass (24 min; needs `dist/` built first: run before build fails on missing `manifest.json`, log `baseline-testdb-nodist.log`).
+- `pnpm learn:port --check all`: 34 pages, 552 files equal 004.
+- `pnpm learn:check` (whole): ok, `checked.json` unchanged (9.3 min).
+- `pnpm e2e`: 231/231 pass (18.9 min); artifact `e2e-baseline/`.
+- Cut results now: `checked/` 56 of 149 tabular (43 by rows, 13 by cells only); `e2e/__snapshots__/` 35 of 69 (32 by rows). Matches brief.
+- Hashes before: `baseline-result-hashes.txt` (268 result files), `baseline-dist-hashes.txt` (`dist/learn/data/**` + `dist/index.html`).
 
 ## Architecture
 
 ## Architecture review (Fable)
 
 ## Architecture review (Astra)
+
+## Architecture review (Gemini)
 
 ## Revision notes
 
@@ -168,5 +182,7 @@ Out:
 ## Decisions
 
 ## Log
+
+- 2026-11-30 06:12 UTC: Baseline: typecheck, test 862, test:db 140, build, port --check, learn:check, e2e 231 all pass; hashes saved.
 
 ## Summary
