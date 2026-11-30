@@ -145,6 +145,7 @@ export const QA_FIXES: QaFix[] = [
   { q: "H14", url: "/learn/power-bi/maps-report/", has: "choose Maned Wolf and it reads <a href=\"#q-p4-map-check\">1,128</a>.", from: { file: "site/learn/labs/checked/p4-map-check.txt", values: ["Maned Wolf | 1128 |"] } },
   { q: "H14", url: "/learn/power-bi/maps-report/", has: "for the jaguar, <a href=\"#q-p4-map-check\">22 of its 25 datasets</a>.", from: { file: "site/learn/labs/checked/p4-map-check.txt", values: ["Jaguar | 2000 | 1995 | 25 | 22 |"] } },
   { q: "H14", url: "/learn/power-bi/maps-report/", has: "the jaguar's records lie mostly in Brazil (1,370) and Paraguay (302)", from: { file: "site/learn/labs/checked/p4-jaguar-check.txt", values: ["Brazil | 1370", "Paraguay | 302"] } },
+  { q: "H14", url: "/learn/foundations/join/", has: "the drawing below shows the part this module joins: one species has zero or more records", not: "species ||--o{ occurrences" },
 ];
 
 // What's wrong with each row on the origin `request` points at; [] when every fix shows.
