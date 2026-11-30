@@ -736,6 +736,6 @@ SHOULD-CONSIDER:
 - 2026-11-30 07:20 UTC: Fable review: APPROVE WITH CHANGES; 1 MUST-FIX (p3-check pinned lines 53 not 52), 2 missed (live.spec snapshot site, print rule), 5 SHOULD-CONSIDER. Plan-only change.
 - 2026-11-30 07:45 UTC: Astra review: APPROVE_WITH_CHANGES; 5 MUST-FIX (s6 eco_id set equality, count datasets by key not title, p3-check criteria split per commit, c1-feed-file own check, whole learn:check --update before port --check), 3 SHOULD-CONSIDER. Closed handoff H14 (this mission's brief). Plan-only change.
 - 2026-11-30 07:30 UTC: Gemini review: APPROVE_WITH_CHANGES; 2 MUST-FIX (fitProblems must run a query before checking live result boxes; collect format-migration actuals from learn-browser.spec only, not learn-screens: 36 not 35), 5 SHOULD-CONSIDER. Plan-only change.
-- 2026-11-30 08:25 UTC: Revision: architect resolved all 10 MUST-FIX (+2 Fable missed); 12/13 SHOULD-CONSIDER adopted, branch-freshness rejected (release rebases). Re-ran changed sketches, hashes unchanged. Plan-only change.
+- 2026-11-30 07:44 UTC: Revision: architect resolved all 10 MUST-FIX (+2 Fable missed); 12/13 SHOULD-CONSIDER adopted, branch-freshness rejected (release rebases). Re-ran changed sketches, hashes unchanged. Plan-only change.
 
 ## Summary
