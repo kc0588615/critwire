@@ -140,7 +140,7 @@ Out:
 ## Stages
 
 - [x] Baseline: install, migrate, run typecheck, lint, unit and E2E tests; record the results under Baseline
-- [ ] Architecture: `architect` writes findings and the target design
+- [x] Architecture: `architect` writes findings and the target design
 - [ ] Fable review: `architecture-reviewer`
 - [ ] Astra review: `astra-review` (write "Skipped: <reason>" if it's unavailable)
 - [ ] Gemini review: `gemini-review` (write "Skipped: <reason>" if it's unavailable)
@@ -161,6 +161,412 @@ From `8811ce2` (origin/main `1339194` + mission start), 2026-11-30. Logs, hashes
 - Hashes before: `baseline-result-hashes.txt` (268 result files), `baseline-dist-hashes.txt` (`dist/learn/data/**` + `dist/index.html`).
 
 ## Architecture
+
+Written from `c4f35ed`: origin/main `1339194`, plus the mission start and the Baseline. `git fetch` on 2026-11-30 showed nothing newer.
+
+The measurements are in `/srv/critter-ai/agent-state/missions/critwire-learn-full-results/architect/`:
+- `pg.mts` and `pg-out.txt`: every PostGIS result, run uncut in `critwire_dev`;
+- `duck.mts` and `duck-out.txt`: every browser block, run in Node DuckDB over `dist/`;
+- `gate.mts`: `agreement()` over the whole of s6-zones;
+- `blocks/*.sql`: the group 2 and 3 sketches below, each one run.
+
+### Findings
+
+Ranked by impact.
+
+1. **The display cut hides what the prose reads. This is H14's cause.**
+   - **Where the cut lives:** `scripts/learn/result.ts:13-14` sets `MAX_CELL = 60` and `SHOWN_ROWS = 5`.
+   - **Every consumer:** `renderResult` (`:25-36`) is the one rendering for all of these:
+     - `checked/`, written at `runner.ts:306,360,502`. The page shows it verbatim as `<pre class="recorded">` (`module-html.ts:168` `labResult`).
+     - `e2e/__snapshots__/`, rendered by `e2e/helpers.ts:212` `rendered()` and asserted at `learn-browser.spec.ts:310,492,710` and `learn-screens.spec.ts:20`.
+     - The build's checks:
+       - `listing-blocks.ts:86` compares listing blocks with their snapshots;
+       - `star.ts:130` compares d6's star blocks, run in Node DuckDB, with `checked/`;
+       - `feed.ts:21` compares `checked/c1-feed.json` with `c1-feed-file`'s result.
+     - `agree.ts` `table()` (Finding 3).
+   - **Browser blocks:** the reader sees these live, from `site/learn/src/results.ts`: up to `DRAWN = 200` rows, cells uncut. Their cut exists only in the snapshots.
+   - **Size:** 91 results are cut, 56 of 149 in `checked/` and 35 of 69 snapshots.
+   - **The hash covers the uncut result (confirmed).** `result.ts:27` hashes the column line and every row through `rowLine(row, false)`. Only the displayed rows go through `rowLine(row, true)`. So changing the caps moves no hash.
+2. **What pins the cut.** Each of these changes in the format commit:
+   - Tests:
+     - `result.test.ts`: RR1, RQ20 and RR2.
+     - `runner.dbtest.ts:487-500` OR1: `generate_series(1, 7)`, `repeat('x', 100)`, `… 2 more rows` and "cells cut at 60".
+     - `agree.test.ts:42-46`: its zones fixture ends in `… 2 more rows`.
+     - `qa-fixes.ts:22` Q9: `"… 11 more rows"`.
+   - Plan 004: line 32 (§0 Result blocks) and line 10882 (c1's "first 60 characters").
+   - Prose: `setup.html:61`, `d3.html:60`, `e4.html:33`, `s3.html:30` and `c1.html:27`. A grep found no other page or 004 line that describes the cut.
+   - Not affected:
+     - `learn-labs.spec.ts` compares each `pre.recorded` with `checked/`, so it follows on its own.
+     - The release smoke (`e2e/release/live.spec.ts`) pins none of it.
+     - Older plans (for example `2026-10-30-…-l5-powerbi-capstone.md:186`) are history and stay as they are.
+3. **The agreement gate reads a cut table without saying so (fail fast).**
+   - **The fault:** `agree.ts:23-38` `table()` stops at the first line of another width, and that is the `… N more rows` line. So the zonal gate (`:111-124`) has checked only 5 of s6-zones' 7 zones.
+   - **Checked over all 7 zones** (`gate.mts`): the gate passes.
+
+     | Zone | SQL km² | geopandas km² | Records |
+     |---|---|---|---|
+     | 617 | 637 | 636 | equal |
+     | 613 | 198 | 198 | equal |
+     | 527 | 6062 | 6061 | equal |
+
+   - **Why they differ by 1 km²:**
+     - SQL takes `ST_Area(geom::geography)`, an area on the spheroid. geopandas takes a planar equal-area area in EPSG:6933.
+     - Unrounded, 527 is 6062.358 against 6061.353 (1.005 apart), and 617 is 636.515 against 636.493 (rounding crosses .5).
+     - Both are inside the gate's `> 1` (`:121`). A 638 for zone 617 fails, as it should.
+   - **No bug,** so no s6 change and no hash change.
+   - **Fix:** `table()` throws when the table ends at a `… N more row(s)` line.
+4. **Result boxes have no height limit and no name.**
+   - **Today:**
+     - `blocks.css:45-46`: `pre.recorded` scrolls only sideways.
+     - `results.css:19`: `.table-wrap { overflow-x: auto }`.
+     - `results.css:20`: `border-collapse: collapse`. Under collapse, sticky cells lose their borders.
+   - At 50 rows, a box is about 1,100 px tall.
+   - **At 375 px and at 200% text, the page never scrolls sideways today.** The Baseline's learn-ui "Phone" test passes on MAP, F3, G7, PLAYGROUND, SETUP and DATA.
+     - Long lines scroll inside the `pre` or `.table-wrap`.
+     - `pages.ts:83` `focusableScrollers` and `results.ts:48` put those boxes in the tab order, but neither gives them a role or a name.
+     - `learn-ui.spec.ts:670-692` `fitProblems` checks sideways overflow only.
+5. **A hard snapshot `expect` writes only one `-actual` per test.**
+   - `playwright.config.ts:18` sets `updateSnapshots: "none"`, which is right.
+   - `learn-browser.spec.ts:310` checks every page's browser blocks in one test.
+   - Playwright 1.58's `toMatchSnapshot` writes `<id>-actual.txt` under `${E2E_ARTIFACTS}/test-results/` on each mismatch, but a hard `expect` stops at the first one. The format change needs all 35.
+   - **Fix:** `expect.soft` at the 4 sites.
+6. **p3-check is sorted for looking up a country, but the text reads it as a ranking.**
+   - **Today:** `p3-check.sql` and its twin `p3-measures.dax` order by country code.
+   - **What the text reads:**
+     - Lab step 3 reads the visual "sorted by the ratio, highest first": Mauritania, Benin, Kenya, South Africa. Alphabetically, Mauritania is row 132 and Benin row 22.
+     - The Result reads Trinidad and Tobago (row 196) and Åland (row 13).
+   - With 215 rows, no cap near 50 can show those rows in alphabetical order.
+   - **By ratio:** MR is row 1, BJ row 3, KE row 7, ZA row 10 and CR row 13 (TT moves to 56, Åland to 114).
+   - **Ties:** non-zero ratios tie at 3 decimals (0.025, 0.108, 0.140), so order by the unrounded expression, then by code.
+7. **Numbers no block computes (S-29, P-33).** Each one checked true here with a sketch (Target design §7). There are also aggregates H14 didn't list (§10).
+8. **f3 quotes Mermaid, and f4's "fills such gaps" has no block.**
+   - `f3.html:8` quotes the Mermaid line; `f4.html:31` names the calendar without showing it.
+   - Measured: the devil has a record in every year from 2010 to 2023. So the calendar's result equals `f4-running`'s, sha256 `fbd2f429964c`. Its gaps are earlier: 1997–1999 and 2001.
+
+**Measurements.** Each entry is the full row count / the longest cell in code points.
+- **`checked/` (56):**
+  - c1-feed-file 1/35,178;
+  - c1-feed 1/109. Its `fullest` cell is `{"id": 917, "lat": -42.8981, "lon": 147.8865, "weight": 0.129817, "records": 256, "recording_hot_spot": true}`;
+  - d3-brin-sorted 6/78, d3-brin 6/75, d3-btree 5/77, d3-distance 7/89, d3-dwithin 10/97, d3-ex-before 7/79, d3-ex-rows 20/10, d3-ex 3/103, d3-few-rows 2/77, d3-gist-join 9/87, d3-join-index 9/83, d3-join-seq 8/59, d3-mcv 7/19, d3-range 2/77, d3-second-column 5/81, d3-stats 6/15, d3-two-columns 5/81;
+  - d5-privileges 13 rows. It is `tx: own`, so it wasn't run ad hoc; the adopt script's self-hash proves its full text (§4);
+  - d6-report 18/23;
+  - e4-checks 10/62, e4-credits 33/173, e4-quarantine 6/48;
+  - g1-area 9/28, g2-coverage 8/9, g2-invalid 11/22, g3-disagree 10/2, g4-ecoregions 7/46, g4-overlaps 11/9, g5-cast-plan 3/137, g5-degrees 6/10, g5-ex 3/105, g5-geography-index 6/145, g5-knn-plan 3/91, g7-countries 5/72, g7-country 35/86, g7-estimate 20/73, g7-ex 13/7, g7-records 12/67, g7-valuecount 20/6;
+  - p2-check 7/23, p2-ex-check 8/23, p3-check 215/10, p3-ex-check 8/23, p4-check 1/82, p4-ex-check 9/60;
+  - pg-smoke 16/19;
+  - s1-devil 12/60, s3-contiguity 11/5, s3-ex 6/5, s3-islands 10/19, s5-ex 8/60, s6-ex 14/67, s6-habitat 34/86, s6-zones 7/39.
+- **Snapshots (35):**
+  - d1-constraints 10/27;
+  - d2-list 1/120, d2-provenance 8/30, d2-repeat 16/16, d2-shared-titles 2/178, d2-unnest 20/2;
+  - f1-ex 6/27, f1-mammals 50/28, f1-skip 10/24;
+  - f2-basis 7/19, f2-over-500 22/4, f2-periods 7/19, f2-recent-over-500 17/4, f2-skip 16/4, f2-years 11/4;
+  - f3-bins 10/4, f3-brazil-list 12/23, f3-brazil-records 14/20, f3-ex 11/21, f3-listed-no-records 89/27, f3-on 14/16, f3-skip 14/16, f3-where 9/13;
+  - f4-above-average 21/4, f4-ex 9/8, f4-ranks 16/4, f4-running 14/4, f4-skip 16/4, f4-top-dataset 71/220, f4-years 27/4;
+  - s1-basis 7/19, s1-dominance 38/27, s1-ex 38/27, s1-listed-conflicts 2/65, s1-listed-species 50/27.
+- **Extremes:**
+  - The longest `EXPLAIN` line is 145 characters (g5-geography-index).
+  - Leaving out c1-feed-file, the longest cell is 220 (f4-top-dataset row 7, a dataset title).
+  - Over 50 rows: p3-check 215, f3-listed-no-records 89, f4-top-dataset 71.
+  - Exactly 50 rows: f1-mammals and s1-listed-species (critwire's 50 mammals).
+- **Node DuckDB and DuckDB-WASM render d2-list differently** (its hash differs), so browser results must come from the browser.
+
+**Areas that are fine:**
+- Python results (`renderPython`) and error results are never cut.
+- `learn:port` parses only the header line (`port.ts:19`).
+- `record.ts` writes `checked/` only when every gate has passed.
+
+### Target design
+
+**1. Format: one rule, in one place.**
+- **Caps:** `result.ts` gets `export const SHOWN_ROWS = 50; export const MAX_CELL = 240;`.
+- **Format:** the rendering doesn't change otherwise:
+  - after row 50 comes the line `… N more row(s)`;
+  - a cell over 240 code points shows its first 240, then `…`;
+  - the hash is unchanged.
+
+  The comment at `:23` gets the new numbers. The e2e may import both caps, since `e2e/helpers.ts` already imports result.ts.
+- **Why 50:**
+  - It's the brief's "about 50".
+  - Once p3-check is reordered, every result the text reads fits in 50 rows. The longest H14 place is g7-country, at 35.
+  - 50 keeps critwire's 50 mammals (f1-mammals, s1-listed-species) whole; 49 would cut both.
+  - Only p3-check and two browser results stay capped by rows.
+- **Why 240:**
+  - It's the smallest round cap above every measured cell (220) and every `EXPLAIN` line (145), with about 10% to spare.
+  - c1-feed's `fullest` cell (109) shows whole.
+  - Only c1-feed-file (35,178) stays cut, as the brief wants.
+- **The rule in 004 §0 "Result blocks"** becomes: "…then the column names, up to 50 rows (cells cut at 240 characters) and, past 50, how many more. The hash covers the column names and every row, uncut, so the cut never limits what is checked."
+
+**2. Gate.**
+- In `agree.ts`, `table()` throws `<id>: table cut at "<line>": a gate reads every row` when the line that ends the table matches `/^… \d+ more rows?$/`.
+- The header comment's "each zone s6-zones shows" becomes "every zone".
+- The zonal gate passes over all 7 zones (Finding 3).
+
+**3. Display.**
+- **CSS:**
+  - `results.css` gets one rule for both kinds of box. It loads after `blocks.css` in `learn.css`, so it wins:
+    ```css
+    /* A long result scrolls in its own box, down and across; the page never scrolls sideways. */
+    pre.recorded, .result .table-wrap { max-block-size: min(36rem, 70svh); overflow: auto; }
+    ```
+    - 36rem is about 28 recorded lines (.85rem at line-height 1.5), or about 17 table rows.
+    - 70svh keeps both edges of the box on a phone screen. At 200% text, 36rem is 1,152 px, so 70svh is the limit there.
+  - `.result table` becomes `border-collapse: separate; border-spacing: 0`. Cells only have bottom borders, so it looks the same.
+  - `.result thead th` adds `position: sticky; inset-block-start: 0; z-index: 1; background: var(--sheet)`. A live table keeps its column names in view while it scrolls.
+  - No new colour or token. The pairs already used (ink on paper and sheet, the rule, the 2px ink head rule) already pass AA in learn-walk's axe run, in both schemes.
+- **Markup:**
+  - `module-html.ts:168` `labResult` emits `<pre class="recorded" role="group" aria-label="Recorded result">`. `focusableScrollers` still adds `tabindex="0"`.
+  - In `results.ts:48` `table()`, the wrap gets `role="group"` and `aria-label="Result table"`. It keeps tabIndex 0.
+  - The comment at `pages.ts:81` changes from "What can scroll sideways" to "What can scroll". No code changes there.
+- **Tests, written first:**
+  - The pins in `module-html.test.ts:103,113,114,210` move to the new `<pre …>`.
+  - `learn-ui.spec.ts` `fitProblems` checks `main pre.recorded, main .result .table-wrap`:
+    - a box that overflows downwards without `overflow-y: auto|scroll` is a problem;
+    - so is a box taller than 70% of `innerHeight`, plus 1 px.
+  - The Phone list adds P3 (`/learn/power-bi/dax/`, with p3-check at 52 lines).
+  - Two learn-walk tests go beside d1's ArrowRight test:
+    1. In the playground, run `SELECT n FROM range(100) AS t (n) ORDER BY n` and focus `.result .table-wrap`. `PageDown` scrolls the box, not the page (`scrollY` stays put), and the `thead th` stays at the top of the box. This fails before the CSS.
+    2. `#q-p3-check pre.recorded`: the same check. It lands with the format commit, once the result has 52 lines.
+
+**4. The format change: one commit, right after the display change.**
+1. **Tests first:**
+   - `result.test`:
+     - RR1 shows 50 rows;
+     - RQ20 gets `… 1 more row` at 51 rows and `… 2 more rows` at 52;
+     - RR2 cuts at 240 and keeps `é`×240 whole;
+     - new: exactly 50 rows gives no "more" line.
+   - `runner.dbtest` OR1: `generate_series(1, 52)`, `repeat('x', 300)`, `/\n… 2 more rows$/`, `"x".repeat(240) + "…"`, "cells cut at 240".
+   - `agree.test`: the zones fixture becomes the full 7 rows, with no "more" line. A new AG case: a table followed by `… 2 more rows` throws.
+   - `learn-labs.spec.ts`:
+     - the H14 test (§9);
+     - the invariant test: every table result in `checked/` and `e2e/__snapshots__/` shows all its rows and whole cells, except `LONG`:
+       - p3-check, by rows;
+       - f3-listed-no-records and f4-top-dataset, by rows (the page draws both whole);
+       - c1-feed-file, by cell.
+
+       A new long result then fails until someone decides what it shows.
+   - learn-walk: the p3 keyboard test (§3).
+   - `qa-fixes.ts`:
+     - Q9's `has` becomes "the lab file checked the same 16 before it committed", and its values `["16 rows", "taxa | 143"]`. Its `not` stays.
+     - New H14 rows for the reworded sentences (§6).
+2. **Code:**
+   - `result.ts`;
+   - `agree.ts`;
+   - `expect.soft` at `learn-browser.spec.ts:310,492,710` and `learn-screens.spec.ts:20`. This stays permanent: a run then reports every differing block, and the test still fails.
+3. **Prose:** the five sentences (§6), 004 §0, 004:10882, and 004's own copies of those sentences.
+4. **Build and check:**
+   1. `pnpm typecheck && pnpm test`.
+   2. `pnpm build --draft`. It warns about listing blocks, star blocks and the feed.
+   3. A whole `pnpm learn:check --update`. It rewrites the 56 cut results and `checked.json`. result.ts is in the checker's import closure (`freshness.ts` `CHECKER_ENTRY`), so every key moves.
+   4. `pnpm build --draft` again.
+5. **Collect the browser results:** `E2E_ARTIFACTS=<state>/e2e-s-format pnpm exec playwright test e2e/learn-browser.spec.ts e2e/learn-screens.spec.ts`. It fails on exactly the 35 cut snapshots and writes each `<id>-actual.txt`.
+6. **Adopt them** with `<state>/adopt.mts`, a one-off in the state folder, not committed. It reads every changed `checked/` file (the old one is `git show c4f35ed:<path>`) and every `-actual`, and checks:
+   - Line 1 is unchanged, except for an `EXPLAIN` block (one with `-- plan:`), which it lists.
+   - **A full display** (rows shown = n, no cut cell): the first 12 hex of the sha256 of lines 2 onward, joined by `\n`, equal the header's. This proves the text is exactly the hashed result.
+   - **A partial display** (p3-check, f3-listed-no-records, f4-top-dataset, c1-feed-file): each old row equals the new row with its cells cut at 60, and the "more" line says n − 50.
+   - The `-actual` files are exactly the 35 cut snapshots, nothing else.
+
+   It then writes each of 004's result fences from the new file, deletes the 35 old snapshots, and logs each id to `<state>/format-adopt.log`.
+7. **Re-seed and verify:**
+   1. `pnpm learn:port d1 d2 f1 f2 f3 f4 s1` re-seeds the snapshots, so learn:port stays their only writer.
+   2. `pnpm learn:port --check all`.
+   3. Plain `pnpm build`.
+   4. The header diff (§11) is empty.
+   5. `pnpm typecheck`, `pnpm test`, OR1 (in `pnpm test:db`), and the whole `pnpm e2e`.
+   6. Commit.
+
+**5. Very long results.**
+- **p3-check: the block and its twin change.**
+  - SQL: `ORDER BY coalesce(r.records, 0) / NULLIF(h.forest_km2, 0) DESC NULLS LAST, h.country_code`.
+  - DAX: `ORDER BY [Sample records per 1,000 km2 of forest] DESC, dim_country[country_code]`. DAX sorts a blank last, the same as `NULLS LAST`.
+  - The hash changes from `a26cfe30c3ed` to `ad104051ecf7` (measured).
+  - The result shows rows 1–50, then `… 165 more rows`. It starts MR, NE, BJ, NA, SG, KM, KE, LY, EG, ZA, SD, UG, CR.
+  - What Lab step 3 reads is now visible: Mauritania (row 1), Benin (row 3, the first with at least 1,000 km²), Kenya (row 7) and South Africa (row 10).
+  - The Result text (`p3.html:30`, 004:10589) is reworded:
+    - Trinidad and Tobago and Åland give way to Costa Rica (row 13: 619 records, 23,208.77 km², 26.671);
+    - and "a country with forest and no records gets 0 from `COALESCE`, and sorts last, past the rows shown".
+  - Lab step 1's "row by row" still holds, because both are sorted the same way.
+- **f3-listed-no-records (89 rows) and f4-top-dataset (71 rows): no change.**
+  - They are browser blocks: the page draws every row live (`DRAWN` is 200).
+  - The prose reads the count and row 1 (f3), and rows 1–5 plus "read on down" (f4).
+  - Their snapshots show 50 rows, then `… 39 more rows` and `… 21 more rows`. The hash still covers every row.
+- **c1-feed-file stays cut,** at 240 characters.
+
+**6. Reworded sentences.** Each changes in its page and in 004 together, and each gets a qa-fixes row with the old wording as `not`.
+- **`setup.html:61`:** "The rows in every lab table, all 16 counts; the lab file checked the same 16 before it committed, so a lab that loaded has them." Q9 changes as in §4, plus a new row with `not: "The page prints the first five"`.
+- **`d3.html:60` (004:3356):** drop "(that line is cut short above)", giving "…so its Bitmap Index Scan's `actual rows` is a stand-in, ten per page, …". The line now shows whole. No number is added, because `EXPLAIN` text can move.
+- **`e4.html:33`:** "(the second, for its year, is the result's last row)".
+- **`s3.html:30`:** "Comoros (109), Sri Lanka (26) and the Philippines (12) follow, then Singapore (11), Japan (2), Trinidad and Tobago (2), Mauritius (1) and Niue (1); …". Its `from` is `checked/s3-islands.txt`.
+- **`c1.html:27` (004:10882):** "The result shows the cell's first 240 characters."
+- **runner.dbtest's pins:** as in §4, step 1.
+
+**7. Group 2.** Each number gets a block in the engine of its lab step's own blocks. Every result below was measured, and each block lands the 004 way, with a qa-fixes `from` row for each number the text quotes.
+
+| H14 | Page, place | Engine | New id | Result | Sketch |
+|---|---|---|---|---|---|
+| S-29 | s1 Check, after its paragraph | browser (the Check answers s1-ex, a browser block) | `s1-tiger-2021` | 4 rows, sha `b2850710884a`: "Bengal Tiger (Panthera tigris) Sighting based on Photographs from Facebook in India \| 1198", then 2, 1, 1 | `SELECT d.title, count(*) AS records FROM occurrences o JOIN species s ON s.id = o.species_id JOIN datasets d ON d.dataset_key = o.dataset_key WHERE s.common_name = 'Tiger' AND o.year = 2021 GROUP BY d.title ORDER BY records DESC, d.title` |
+| S-29 | s2 Lab step 1, after s2-nni | PostGIS | `s2-off-island` | `records \| farthest_km` = `188 \| 4.2` | The island CTE as in s4-cells (the largest `ST_Dump` part of Tasmania, in 3577). Devils not in it, but in a 5 km `s4_cells` cell (`EXISTS … ST_Contains`): `count(*)`, `round(max(ST_Distance)/1000, 1)` |
+| S-29 | s4 Concept: the block sits in the Worked example after s4-cells, which prints the 28; the Concept links to `#q-s4-no-cell` | PostGIS | `s4-no-cell` | 5 rows: `AU \| Tasmania \| 101 \| 12 \| 148.06 \| -42.64` (Maria Island); `AU \| NULL \| NULL \| 10` (off the coast); Victoria 3; `US \| New Mexico \| … \| 2`; Northern Territory 1 | Devils in no 5 km cell, `LEFT JOIN` the `ST_Dump` parts of `admin1_shapes` by `ST_Contains`. Columns: country, admin1, the part's km², records, average lon and lat. `ORDER BY records DESC, country_code, admin1, part_km2`. The Concept says "12 on Maria Island, the 101 km² part of Tasmania at 148.06° E" |
+| S-29 | s6 Lab step 2, after s6-habitat | PostGIS | `s6-arable` | Red-eyed Tree Frog 216, Brown-throated Sloth 15, Jaguar 5 (236 in all, as the text says) | `occurrences ⋈ occurrence_habitats ⋈ habitat_classes` (`'Arable Land'`) `⋈ species`, in CR, by species; `ORDER BY records DESC, common_name` |
+| P-33 | p1 Result | PostGIS over d6's star, after the five record-star blocks | `p1-check` | `40395 \| 2289 \| 0 \| 6545 \| 24002 \| 176` | One row from `fact_records`: `count(*)` and `count(*) FILTER` for year −1, country `ZZ`, month NULL, uncertainty NULL, and `NA` |
+| P-33 | p1 Check: `{{exercise:p1-ex-check}}` after p1-ex, a Show answer as on p3 and p4 | PostGIS, after dim-country, dim-habitat-class and fact-country-habitat | `p1-ex-check` | `75 \| 5578 \| 0 \| 0 \| 146579613.97 \| 822099.38 \| 33` | One row: classes, area rows, empty keys, rows with no class (`LEFT JOIN`), the total, Namibia's total, Namibia's rows |
+| P-33 | p3 Lab step 4 | PostGIS, the 7 star blocks | `p3-jaguar-check` | 10 rows: `BR \| 1370 \| 4281766.08 \| 0.320` … `CR \| 94 \| 23208.77 \| 4.050`; sha `cd7c0567f5ec` | p3-check's forest subquery `JOIN` the jaguar's records by country; `ORDER BY records DESC, country_code` |
+| P-33 | p4 Lab, the map step; the title and Credits steps point back to it | PostGIS, the 5 record-star blocks | `p4-map-check` | Jaguar 2000 records, 1995 places, 25 datasets, 22 to credit, largest the Jaguar Movement Database with 1948. Maned Wolf 1128, 697, 22, 17, ICMBio's SISBio 710. Tasmanian Devil 2000, 1014, 9, 7, the Tasmanian Natural Values Atlas 1413. Sha `dcc5ae7e0f9c` | Per species: `count(*)`, `count(DISTINCT (latitude, longitude))`, datasets, `FILTER (license = 'CC BY 4.0')` datasets, the largest dataset (`row_number` by count, then title) |
+| P-33 | p4, the same step | PostGIS, the same blocks | `p4-jaguar-check` | 10 rows: Brazil 1370, Paraguay 302, … | The jaguar's `fact_records ⋈ dim_country`, `count(*)` by name; `ORDER BY records DESC, name` |
+
+- **p1's metadata:**
+  - `curriculum.json` `tools` becomes `["PBI", "PG"]`.
+  - 004's table row for p1 and its `**Tool:**` line become "PBI + PG".
+  - `assemble.ts` builds `p1.sql`, and learn:check runs it like p2–p4's.
+  - `.m` blocks take no `// twin:` header.
+- **Getting the results into 004:**
+  - **A new PostGIS result:** write the block file and its slot, run `learn:check --module <page>`, then put the block and its result in 004 and run `learn:port --check all`. One whole `learn:check --update` then covers the group.
+  - **The new browser result** (s1-tiger-2021): seed 004 from Node DuckDB (`withBrowserTables`, as listing-blocks and star already do). Its columns are plain, with no LIST. The e2e confirms it; if it differs, take the `-actual` instead.
+
+**8. Group 3.**
+- **F-18:**
+  - **The diagram:** `site/learn/diagrams/f3-cardinality{,-dark}.{html,svg}`. It's drawn with diagram-design and the `critwire` profile, exported with `export_svg.py --system-fonts`, and checked by the build's `DIAGRAM_TOKENS` check.
+  - **What it shows:**
+    - Three tables: species, occurrences and countries.
+    - The join keys: `species.id` to `occurrences.species_id`, and `countries.code` to `occurrences.country_code`.
+    - Crow's feet: species is one to zero-or-many occurrences; countries is zero-or-one to many, with the circle on the countries end.
+    - The SVG's `<title>` serves as the alt text.
+  - **The prose:** in `f3.html:8` (and 004's f3 Concept), the two quoted Mermaid lines become words that read the drawing, followed by `{{diagram:f3-cardinality}}`. The link to the Schema page stays.
+  - **Tests:**
+    - `schema.spec.ts` `DIAGRAMS` gets `{ name: "f3-cardinality", url: "/learn/foundations/join/" }`, making 12.
+    - A qa row on f3 with `not: "species ||--o{ occurrences"`.
+- **F-23:**
+  - **The block:** `f4-calendar`, a browser block, in Lab step 4 after its paragraph:
+    ```sql
+    SELECT c.year, count(o.id) AS records,
+           count(o.id) - lag(count(o.id)) OVER (ORDER BY c.year) AS change,
+           sum(count(o.id)) OVER (ORDER BY c.year ROWS UNBOUNDED PRECEDING) AS running_total
+    FROM range(2010, 2024) AS c (year)
+    LEFT JOIN occurrences AS o ON o.year = c.year AND o.species_id = 48
+    GROUP BY c.year
+    ORDER BY c.year;
+    ```
+  - **Its result:** f4-running's 14 rows, sha256 `fbd2f429964c` (measured in Node DuckDB).
+  - **The prose after it says:**
+    - the rows are the same because the devil has records in every year from 2010 to 2023;
+    - `count(o.id)`, not `count(*)`, is what makes an empty year count 0;
+    - start the calendar earlier (1995) to see it fill gaps.
+
+    It names no gap years, since no block shows them.
+
+**9. H14, place by place: what the reader sees after, and the test that pins it.**
+- "The H14 test" is a learn-labs test. On the served page, each `#q-<id> pre.recorded` has the header `· n rows ·`, n + 2 lines, no "more" line and no cut cell.
+- "qa" is a QA_FIXES row: its `has` and `not` are checked on dist and on the origin, its `from.values` by learn-walk.
+
+| H14 | Place | Before | After | Pinned by |
+|---|---|---|---|---|
+| D-28 | d3 Lab step 9, `d3-stats` | 5 of 6 | 6 of 6 | H14 test |
+| D-28 | d3 Lab step 16, `d3-brin` (EXPLAIN) | 5 of 6 lines, line 5 cut | 6 whole lines; parenthesis dropped | H14 test; qa `not` |
+| D-28 | d5 Lab step 1, `d5-privileges` | 5 of 13 | 13 | H14 test |
+| G-38 | g1 `g1-area`, g2 `g2-invalid`, g4 `g4-ecoregions` | 5 of 9, 11, 7 | 9, 11, 7 | H14 test |
+| G-38 | g7 `g7-country`, `g7-ex` | 5 of 35, 13 | 35, 13 | H14 test |
+| S-28 | s1 `s1-devil`; s3 `s3-contiguity`, `s3-islands`, `s3-ex` | 5 of 12, 11, 10, 6 | 12, 11, 10, 6; s3 sentence reworded | H14 test; qa for s3 |
+| S-28 | s6 `s6-zones`, `s6-habitat`, `s6-ex` | 5 of 7, 34, 14 | 7 (the gate reads all 7), 34, 14 | H14 test; agree.test |
+| E-37 | e4 `e4-checks`, `e4-quarantine`, `e4-credits` | 5 of 10, 6, 33 | 10, 6, 33. The 29 CC BY and 4 CC0 datasets are all shown; 3,992 and 8 are sums of shown rows | H14 test; qa for e4 |
+| P-32 | p2 `p2-check`, `p2-ex-check`; p3 `p3-ex-check`; p4 `p4-ex-check` | 5 of 7, 8, 8, 9 | 7, 8, 8, 9 | H14 test |
+| P-32 | p3 `p3-check` | 5 of 215, alphabetical | 50 of 215, by ratio; the rows the Lab and Result read | H14 test: 52 lines, row 1 `MR \| 2 \| 0.10 \| 20000.000`, last line `… 165 more rows`; qa |
+| C-7 | c1 `c1-feed` `fullest` | 60 characters | the whole cell, 109 characters | H14 test: holds `"records": 256` and `"recording_hot_spot": true` |
+| C-7 (C-8) | c1 `c1-feed-file` sentence | "first 60 characters" | "first 240" | qa |
+| S-29 | s1 1,198; s2 4.2 km; s4 12 on Maria Island; s6 216 frogs | no block | `s1-tiger-2021`, `s2-off-island`, `s4-no-cell`, `s6-arable` | snapshot or `checked/` result; qa `from` |
+| P-33 | p1 2,289, 6,545, 24,002, 176, 822,099.38, 33; p3 94 / 4.050 and 1,370 / 0.320; p4 1,014, 1,948, 302, 1,128, 22 of 25 | no block | `p1-check`, `p1-ex-check`, `p3-jaguar-check`, `p4-map-check`, `p4-jaguar-check` | `checked/` result; qa `from` |
+| F-18 | f3 Concept | Mermaid quoted | `f3-cardinality` diagram | schema.spec `DIAGRAMS` (12); qa `not` |
+| F-23 | f4 Lab step 4 | words only | `f4-calendar` | learn-browser snapshot |
+
+**10. Handoff.**
+- The lead closes H14 with a line per idea.
+- A new item, "ideas for later", lists numbers the text states that no block shows and that H14 didn't list. For example:
+  - p3's 22 countries under 10 km², its 105 with records, 40,394, and Niue with 30 others;
+  - p4's 4 records north of Bass Strait and the Albuquerque specimens;
+  - s6's 54 of 59 and 3.3 km;
+  - s1's cheetah 919, softshell 362/87 and 11 species.
+
+  No blocks for these: the brief allows new blocks only for groups 2 and 3.
+
+**11. Hash lists,** in `/srv/critter-ai/agent-state/missions/critwire-learn-full-results/`.
+
+Each line is `<path> <line 1>` for every `checked/*.txt` and `e2e/__snapshots__/*.txt` file. These are header lines, not file sha256s: the file hashes in `baseline-result-hashes.txt` change for every cut result.
+- **`result-headers-before.txt`:** from `git show c4f35ed:<path>`.
+- **`result-headers-format.txt`:** after the format commit. Its diff with "before" must be empty, apart from any `EXPLAIN` exceptions, which are listed.
+- **`result-headers-after.txt`:** final. The expected diff with "before":
+  - p3-check `a26cfe30c3ed` → `ad104051ecf7`;
+  - 10 new ids, with their measured hashes where a sketch fixed them:
+    - `s1-tiger-2021` `b2850710884a`
+    - `s4-no-cell` `e951488baed4`
+    - `s6-arable` `32c9bad5b83e`
+    - `p1-check` `f67f2007942a`
+    - `p1-ex-check` `61fd968ecd27`
+    - `p3-jaguar-check` `cd7c0567f5ec`
+    - `p4-map-check` `dcc5ae7e0f9c`
+    - `f4-calendar` `fbd2f429964c`
+    - `s2-off-island` and `p4-jaguar-check`, whose hashes are set when their final columns are.
+- **`dist-hashes-after.txt`:** compared with `baseline-dist-hashes.txt`. `dist/index.html` and every `dist/learn/data/**` file except `index.html` must be identical.
+
+**12. Order of work.** Each step leaves the app working:
+1. **Display:** tests, then CSS and markup. No hash moves. Run learn-ui, learn-walk, learn-labs and `pnpm test`.
+2. **The format change,** as §4.
+3. **p3-check.**
+4. **Group 2.** p3 and group 2 may share one commit and one whole `--update`, to save a 10-minute run.
+5. **Group 3:** the diagram, then `f4-calendar`. Browser only, so no learn:check is needed.
+6. **Handoff.**
+7. **Final verification:** the Definition of done, including the perf budget on the map and f3.
+
+**Risks:**
+- **`EXPLAIN` text can move** in a whole `--update`. There are 21 such blocks; g5-geography-index's header differed in an ad hoc run, though not in the Baseline's whole run. It's an allowed exception: the adopt script lists each one, and each goes under Decisions.
+- **Time:**
+  - a whole learn:check takes about 10 minutes, ×3;
+  - the whole e2e about 19 minutes, ×3;
+  - test:db 24 minutes, once.
+
+  Run them one at a time.
+- **Collecting the `-actual` files** depends on `expect.soft` landing first.
+- **004's diff** is about 1,000 lines; `learn:port --check all` is the proof.
+- **The DAX change to `ORDER BY` can't be run,** since Power BI is Windows-only. Its SQL twin is the checked answer, and the DAX change is reviewed by reading it.
+- **Performance:** f3 gains one SVG (about 8 KB; only one scheme's file downloads). Measure the F5 budget.
+- **learn-screens shots change** (d3, g7, s4, p3, c1, f3). They are artifacts only, with no approved set unless `LEARN_SCREENS_APPROVED` is set.
+- **Disk:** keep at most two e2e folders.
+- **A box that scrolls down inside a page** is a nested scroll on touch screens. Capping it at 70svh leaves room to scroll the page around it.
+
+### Rejected alternatives
+
+- **A row cap of 100, 250 or no cap:** p3-check would show whole, a 215-row box, and 004 would grow by about 250 more lines. Once p3 is reordered, 50 covers every row the text reads.
+- **A row cap under 50:** it would cut the 50th row of f1-mammals and of s1-listed-species.
+- **No cell cap:** c1-feed-file's 35 KB would go into 004 and onto the page.
+- **`--update-snapshots`:** it skips the old-against-new check, bypasses learn:port as the one writer, and the brief forbids it.
+- **Seeding the format change from Node DuckDB:** d2-list renders differently there than in DuckDB-WASM.
+- **p3-check kept alphabetical, with the text reworded to rows 1–50:** Lab step 3 reads the table by ratio, as Power BI shows it.
+- **p3-check with `LIMIT 50`:** it breaks the twin, since the DAX returns all 215 rows, and the Result's "215 rows".
+- **Sticky header lines inside `pre.recorded`:** they would need markup per line and max-content sizing for sideways scrolling. learn-labs reads the plain text.
+- **`role="region"` on every result box:** d3 alone has about 20 boxes, and each would be a landmark. `group` names them without filling the landmark list.
+- **A committed adopt script:** it's a one-off migration, and a tool would need tests and upkeep.
+- **A looser zonal tolerance, or planar area in SQL:** the gate passes, so nothing needs fixing.
+- **A calendar from 1995:** F-23 and the brief fix 2010–2023.
+- **A shared view of jaguar records by country for p3 and p4:** it would be a lab object under the `learn_` rules, for 2 blocks.
+
+### Decisions (architecture)
+
+- **Caps:** `SHOWN_ROWS = 50` keeps the 50 mammals whole; `MAX_CELL = 240` is above every measured cell except the 35 KB feed.
+- **Formats:** the `… N more row(s)` line and the `…` cut stay as they are, so only the numbers change and no parser moves.
+- **`agree.ts` `table()`** throws on a cut table: a gate must read every row (fail fast).
+- **Zonal gate:** no fix. The 1 km² gaps are geodesic against planar area, inside the tolerance.
+- **p3-check** is reordered by ratio, in SQL and DAX. Its hash change is the brief's "very long results" exception.
+- **f3-listed-no-records and f4-top-dataset** don't change: the page draws them whole, and only their test snapshots are capped.
+- **c1-feed-file** stays cut at 240, and `c1.html:27` says 240.
+- **Result boxes:** at most `min(36rem, 70svh)` tall, `overflow: auto`, for recorded and live results alike, with the live head sticky. This meets the brief's "scrolls in its own box".
+- **Names:** `role="group"` with a constant `aria-label`, so each box is focusable and named without a landmark per result.
+- **Snapshot asserts** become `expect.soft` for good, so a run names every differing block.
+- **The adopt script** lives in the state folder. Its proof is the self-hash and the prefix checks, recorded in `format-adopt.log`.
+- **New browser results** are seeded from Node DuckDB and confirmed by the e2e (for plain columns, the same rendering).
+- **Group 2 engines:** s1 is browser, because its Check reads the browser s1-ex. s2, s4 and s6 are PostGIS, like their lab steps' SQL. p1, p3 and p4 are PostGIS over d6's star.
+- **p1 `tools`** become `["PBI", "PG"]`, because it now has PostGIS blocks, like p2–p4.
+- **s4-no-cell** goes in the Worked example, linked from the Concept: the Concept has no blocks, and s4-cells, which it follows, prints the 28.
+- **The f3 diagram** shows the 3 tables and 2 relationships the replaced sentence reads.
+- **f4-calendar** keeps 2010–2023, as the brief says. The text says it equals f4-running's result and teaches `count(o.id)`.
+- **Aggregates H14 didn't list** go to a new handoff item, not new blocks: the brief allows new blocks only for groups 2 and 3.
+- **`EXPLAIN` text** that `--update` rewrites, if any, is listed here with its old and new header.
 
 ## Architecture review (Fable)
 
@@ -184,5 +590,6 @@ From `8811ce2` (origin/main `1339194` + mission start), 2026-11-30. Logs, hashes
 ## Log
 
 - 2026-11-30 06:12 UTC: Baseline: typecheck, test 862, test:db 140, build, port --check, learn:check, e2e 231 all pass; hashes saved.
+- 2026-11-30 06:59 UTC: Architecture: caps 50 rows / 240 chars; zonal gate passes all 7 zones; p3-check re-sorted (only hash move); 9 group-2 blocks, f3-cardinality diagram, f4-calendar. Plan-only change.
 
 ## Summary
