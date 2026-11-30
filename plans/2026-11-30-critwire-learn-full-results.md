@@ -141,7 +141,7 @@ Out:
 
 - [x] Baseline: install, migrate, run typecheck, lint, unit and E2E tests; record the results under Baseline
 - [x] Architecture: `architect` writes findings and the target design
-- [ ] Fable review: `architecture-reviewer`
+- [x] Fable review: `architecture-reviewer`
 - [ ] Astra review: `astra-review` (write "Skipped: <reason>" if it's unavailable)
 - [ ] Gemini review: `gemini-review` (write "Skipped: <reason>" if it's unavailable)
 - [ ] Revision: `architect` resolves MUST-FIX items (check off as "none needed" if there are none)
@@ -570,6 +570,36 @@ Each line is `<path> <line 1>` for every `checked/*.txt` and `e2e/__snapshots__/
 
 ## Architecture review (Fable)
 
+Reviewed at `61162bb`, against the code and the architect's measurement files. **Verdict:** APPROVE WITH CHANGES.
+
+```
+VERDICT: APPROVE_WITH_CHANGES
+MUST-FIX:
+1. p3-check's pinned line count is off by one. A result with a "more" line has rows shown + 3 lines: `site/learn/labs/checked/p3-check.txt` today is 8 lines for 5 rows (header, columns, 5 rows, `… 210 more rows`). At 50 rows it is 53 lines, not 52. The plan says 52 in §3 ("p3-check at 52 lines"; "once the result has 52 lines"), §4 step 1 and §9's P-32 row ("52 lines … last line `… 165 more rows`"), which also contradicts §9's own "n + 2 lines" for a whole result. Tests are written first, so the wrong pin goes straight into learn-labs and learn-walk. Fix: 53 everywhere, and in the test derive it (`SHOWN_ROWS + 3`) instead of typing it.
+MISSED:
+1. A fifth snapshot assert: `e2e/release/live.spec.ts:79` compares `f3-listed-no-records`, `s1-listed` and `d2-listing-facts` with `e2e/__snapshots__/` through the same `rendered()` (and `:81` `e4-list-rows` with `checked/`). Finding 2 says the release smoke "pins none of it". No code change is needed (it follows the new snapshots), but the release smoke is the last check of the format change: list it with the four sites, and leave it a hard `expect`.
+2. Print. Learn has no `@media print` rule, so a printed lesson shows each recorded result whole today. `max-block-size` + `overflow: auto` would clip it at 36rem on paper. Add to `results.css`: `@media print { pre.recorded, .result .table-wrap { max-block-size: none; overflow: visible; } }`.
+SHOULD-CONSIDER:
+1. One "shown whole" check, by self-hash (sha256 of lines 2 onward = the header's 12 hex), in `e2e/helpers.ts`, used by the H14 test, the invariant test and `adopt.mts`. §4 and §9 say "no cut cell" without saying how; a test that looks for a trailing `…` misreads real data that ends in one. The self-hash is exact and holds for `EXPLAIN` blocks too.
+2. Name each recorded box by its block: `aria-label="Result of <id>"` (`labResult` has `b.id`). d3 has about 20 tab stops that would all read "Recorded result". `group` over `region` is a fair call against 20 landmarks.
+3. F-18: draw the occurrences end of both lines as zero-or-many (`o{`), as `site/learn/erd/schema.mmd:80,82` has it. §8's "countries is zero-or-one to many" is loose; a one-or-many foot would contradict the ERD and f3's own "zero or more records".
+4. p3 Lab step 1 says to compare `p3-measures` with `p3-check` "row by row": add that the twin shows the first 50 of its 215 rows. The DAX `ORDER BY` can't be run here, so keep its tiebreak (`dim_country[country_code]`) and say in Decisions that it was checked by reading only.
+5. Group 2 adds 5 star twins, each replaying 5–7 d6 blocks (twice under `--update`), plus a `p1.sql` download run. Note the new whole `learn:check` time in the Log, and update `AGENTS.md`'s "`--module p2|p3|p4` replays d6's star blocks" to include p1.
+```
+
+**Verified** (true as written):
+- **Hash covers the uncut result:** `result.ts:27` hashes `rowLine(row, false)` for every row; only shown rows are cut. Changing the caps moves no header. Re-hashing s6-zones' 7 rows gives `72c259664d1d`, the recorded header.
+- **Caps cover H14:** every H14 result is at most 35 rows (g7-country) except p3-check (215); the longest cell is 220 (f4-top-dataset), the longest `EXPLAIN` line 145, c1-feed's `fullest` 109. Only p3-check, f3-listed-no-records (89) and f4-top-dataset (71) exceed 50 rows; only c1-feed-file exceeds 240. Counts match: 43 + 32 results end in a "more" line; 21 blocks have `-- plan:`.
+- **Gate, honestly widened:** `agree.ts:32-36` stops at the "more" line, so only 5 zones were checked. From the committed files, all 7 pass at the unchanged tolerance (`:121`, `> 1`): 617 is 637 against 636, 613 is 198 against 198, records equal. No tolerance or read is loosened; the throw on a cut table is fail fast. `record.ts:78-79` writes nothing on a gate failure.
+- **Display commit moves no key:** the checker's import closure (27 files) holds `result.ts` and `agree.ts`, not `module-html.ts`, `pages.ts` or `site/learn/src/`. So only the format commit needs the whole `--update`.
+- **Display:** `* { box-sizing: border-box }` (`base.css:3`), so the 70svh cap includes padding and the fit test's 70% holds. `results.css` loads after `blocks.css`. The chip row is `z-index: 2` (`frame.css:35`), above the sticky head's 1. `[tabindex="0"]:focus-visible` already rings both boxes (`base.css:37`). No new token or colour, so `tokenErrors` and AA are untouched. The recipe (focusable named wrapper, `overflow: auto` + `max-block-size`, `border-collapse: separate`, sticky head) matches the `responsive-table` guide.
+- **Snapshot method:** Playwright 1.58.2 `handleDifferent` writes `<name>-actual.txt` on every mismatch under `updateSnapshots: "none"` (and `handleMissing` for a new block), so `expect.soft` at `learn-browser.spec.ts:310,492,710` and `learn-screens.spec.ts:20` yields all 35. Re-seeding through `learn:port` keeps it the only writer.
+- **Over-cap results:** f3's prose reads the count and row 1 (`f3.html:35`); f4's reads the top rows and the Jaguar, which is row 5 (`f4.html:19`); the page draws both whole (`DRAWN = 200`). p3-check by ratio puts MR, BJ, KE, ZA, CR at rows 1, 3, 7, 10, 13 (`architect/p3-rank.txt`); `forest_km2` is numeric, so the `ORDER BY` division isn't integer division.
+- **Group 2 engines:** s1's 1,198 is in its Check, which answers the browser block `s1-ex`; `s2-nni`, `s4-cells` and `s6-habitat` are PostGIS; s2 already reads `s4_cells` (`s2-quadrats.sql`). `s1-tiger-2021` re-run here: `b2850710884a`, 1198 + 2 + 1 + 1 = the text's 1,202. p1's download and stamp line follow from having a PostGIS block (`assemble.ts`, `module-html.ts:223`); nothing cross-checks `tools` against engines, and no test pins p1 as PBI-only.
+- **Group 3:** `f4-calendar` re-run here: 14 rows, `fbd2f429964c`, equal to f4-running. `DIAGRAMS` has 11 entries (`schema.spec.ts:137`).
+- **Scope:** `dist/learn/data/manifest.json` holds only data files (`cap`, `bytes`, `inputs`, `dois`, `files`), so no block or page change reaches `/learn/data/`; nothing touches `site/index.html` or `site/docs.*`.
+- **Pins and prose:** `runner.dbtest.ts:489-500`, `result.test.ts` RR1/RQ20/RR2, `agree.test.ts:45`, Q9 (`qa-fixes.ts:22`), 004:32 and the five sentences are the whole list; a grep of the pages, `docs/` and `AGENTS.md` found no other text describing the cut. Q9's new value `taxa | 143` is the manifest's count.
+
 ## Architecture review (Astra)
 
 ## Architecture review (Gemini)
@@ -591,5 +621,6 @@ Each line is `<path> <line 1>` for every `checked/*.txt` and `e2e/__snapshots__/
 
 - 2026-11-30 06:12 UTC: Baseline: typecheck, test 862, test:db 140, build, port --check, learn:check, e2e 231 all pass; hashes saved.
 - 2026-11-30 06:59 UTC: Architecture: caps 50 rows / 240 chars; zonal gate passes all 7 zones; p3-check re-sorted (only hash move); 9 group-2 blocks, f3-cardinality diagram, f4-calendar. Plan-only change.
+- 2026-11-30 07:20 UTC: Fable review: APPROVE WITH CHANGES; 1 MUST-FIX (p3-check pinned lines 53 not 52), 2 missed (live.spec snapshot site, print rule), 5 SHOULD-CONSIDER. Plan-only change.
 
 ## Summary
