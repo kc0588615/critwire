@@ -130,6 +130,7 @@ export const QA_FIXES: QaFix[] = [
   { q: "H14", url: "/learn/database-architecture/indexes/", has: "so its Bitmap Index Scan's <code>actual rows</code> is a stand-in, ten per page", not: "(that line is cut short above)" },
   { q: "H14", url: "/learn/etl/quality-provenance/", has: "(the second, for its year, is the result's last row)", not: "the row the result cuts" },
   { q: "H14", url: "/learn/spatial-statistics/weights/", has: "Comoros (109), Sri Lanka (26) and the Philippines (12) follow, then Singapore (11), Japan (2), Trinidad and Tobago (2), Mauritius (1) and Niue (1);", not: "the five rows the result cuts", from: { file: "site/learn/labs/checked/s3-islands.txt", values: ["10 rows", "SG | Singapore | 11", "NU | Niue | 1"] } },
+  { q: "H14", url: "/learn/power-bi/dax/", has: "Costa Rica, row 13, has 619 records and 23,208.77 km² of forest: 26.671 sample records per 1,000 km². A country with forest and no records gets 0 from <code>COALESCE</code>, and sorts last, past the rows shown.", not: "Trinidad and Tobago has 2 records", from: { file: "site/learn/labs/checked/p3-check.txt", values: ["MR | 2 | 0.10 | 20000.000", "CR | 619 | 23208.77 | 26.671"] } },
   { q: "H14", url: "/learn/capstone/game-feed/", has: "The result shows the cell's first 240 characters.", not: "first 60 characters" },
 ];
 

@@ -139,8 +139,10 @@ test("H14: each recorded result its lesson reads is shown whole on its page; p3-
       const lines = text.split("\n");
       if (id === "p3-check") {
         expect(lines, id).toHaveLength(SHOWN_ROWS + 3);
-        expect(lines[0], id).toBe("-- result: p3-check · 215 rows · sha256 a26cfe30c3ed");
-        expect(lines[2], id).toBe("AD | 0 | 179.18 | 0.000");
+        // Ranked by the ratio (plan §5): the rows Lab step 3 and the Result read are rows 1, 3, 7, 10 and 13.
+        expect(lines[0], id).toBe("-- result: p3-check · 215 rows · sha256 ad104051ecf7");
+        expect(lines[2], id).toBe("MR | 2 | 0.10 | 20000.000");
+        expect([lines[4], lines[8], lines[11], lines[14]].map((l) => l!.split(" | ")[0]), id).toEqual(["BJ", "KE", "ZA", "CR"]);
         expect(lines.at(-1), id).toBe(`… ${215 - SHOWN_ROWS} more rows`);
         continue;
       }

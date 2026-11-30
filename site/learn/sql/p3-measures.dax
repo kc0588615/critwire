@@ -19,4 +19,4 @@ FILTER (
     ),
     NOT ISBLANK ( [Forest km2] )
 )
-ORDER BY dim_country[country_code]
+ORDER BY [Sample records per 1,000 km2 of forest] DESC, dim_country[country_code]

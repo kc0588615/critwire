@@ -11210,7 +11210,7 @@ FILTER (
     ),
     NOT ISBLANK ( [Forest km2] )
 )
-ORDER BY dim_country[country_code]
+ORDER BY [Sample records per 1,000 km2 of forest] DESC, dim_country[country_code]
 ```
 
 The table it should return, from the same star in PostGIS. `NULLIF ( h.forest_km2, 0 )` turns a zero area into unknown, so the division gives NULL where `DIVIDE` gives blank, instead of an error.
@@ -11231,73 +11231,73 @@ FROM (SELECT f.country_code, sum(f.est_area_km2) AS forest_km2
       GROUP BY f.country_code) AS h
 LEFT JOIN (SELECT country_code, count(*) AS records FROM fact_records GROUP BY country_code) AS r
   ON r.country_code = h.country_code
-ORDER BY h.country_code;
+ORDER BY coalesce(r.records, 0) / NULLIF(h.forest_km2, 0) DESC NULLS LAST, h.country_code;
 ```
 
 ```text
--- result: p3-check · 215 rows · sha256 a26cfe30c3ed
+-- result: p3-check · 215 rows · sha256 ad104051ecf7
 country_code | records | forest_km2 | sample_records_per_1000_km2_forest
-AD | 0 | 179.18 | 0.000
-AE | 0 | 13.11 | 0.000
-AF | 0 | 2985.10 | 0.000
-AG | 0 | 51.59 | 0.000
-AI | 0 | 0.12 | 0.000
-AL | 0 | 7442.90 | 0.000
-AM | 0 | 3366.42 | 0.000
-AO | 6 | 395967.33 | 0.015
-AR | 1127 | 275955.36 | 4.084
-AT | 0 | 26263.16 | 0.000
-AU | 4636 | 945560.70 | 4.903
-AW | 0 | 0.02 | 0.000
-AX | 0 | 187.69 | 0.000
-AZ | 0 | 9920.54 | 0.000
-BA | 0 | 25081.91 | 0.000
-BB | 0 | 23.32 | 0.000
-BD | 2 | 18598.10 | 0.108
-BE | 1 | 3212.32 | 0.311
-BF | 1 | 286.81 | 3.487
-BG | 0 | 34047.82 | 0.000
-BI | 0 | 747.86 | 0.000
+MR | 2 | 0.10 | 20000.000
+NE | 9 | 7.92 | 1136.364
 BJ | 961 | 4173.38 | 230.269
-BL | 0 | 0.28 | 0.000
-BN | 0 | 4749.87 | 0.000
-BO | 33 | 567208.74 | 0.058
-BQ | 0 | 6.08 | 0.000
-BR | 5033 | 4281766.08 | 1.175
-BS | 0 | 2166.07 | 0.000
-BT | 5 | 28693.42 | 0.174
-BW | 81 | 3332.59 | 24.305
-BY | 0 | 56789.59 | 0.000
-BZ | 44 | 13604.97 | 3.234
-CA | 205 | 3205757.34 | 0.064
-CD | 56 | 1597602.92 | 0.035
-CF | 12 | 358330.79 | 0.033
-CG | 6 | 236473.71 | 0.025
-CH | 0 | 10289.34 | 0.000
-CI | 86 | 54587.36 | 1.575
-CL | 58 | 108987.61 | 0.532
-CM | 170 | 272172.55 | 0.625
-CN | 162 | 1318683.41 | 0.123
-CO | 2289 | 672713.85 | 3.403
+NA | 176 | 820.74 | 214.441
+SG | 11 | 69.41 | 158.479
+KM | 109 | 895.50 | 121.720
+KE | 2589 | 21410.40 | 120.923
+LY | 1 | 12.07 | 82.850
+EG | 1 | 12.78 | 78.247
+ZA | 2053 | 27333.51 | 75.109
+SD | 10 | 275.79 | 36.259
+UG | 497 | 15521.22 | 32.021
 CR | 619 | 23208.77 | 26.671
-CU | 0 | 31530.60 | 0.000
-CV | 0 | 5.99 | 0.000
-CW | 0 | 0.13 | 0.000
-CY | 0 | 889.99 | 0.000
-CZ | 0 | 13344.17 | 0.000
-DE | 29 | 45995.22 | 0.631
-DJ | 0 | 1.05 | 0.000
+BW | 81 | 3332.59 | 24.305
+MG | 2012 | 94499.15 | 21.291
+DK | 26 | 1400.08 | 18.570
+GF | 970 | 80679.47 | 12.023
+MQ | 3 | 339.99 | 8.824
+GM | 8 | 945.17 | 8.464
+TZ | 1493 | 184449.60 | 8.094
+RE | 6 | 838.71 | 7.154
+EC | 1098 | 164712.35 | 6.666
+TN | 6 | 954.30 | 6.287
+HK | 1 | 160.16 | 6.244
+ES | 391 | 66936.14 | 5.841
+AU | 4636 | 945560.70 | 4.903
+GN | 164 | 36104.62 | 4.542
+IQ | 1 | 232.97 | 4.292
+IN | 2179 | 522629.39 | 4.169
+AR | 1127 | 275955.36 | 4.084
+RW | 6 | 1469.98 | 4.082
+PA | 151 | 39818.71 | 3.792
+MX | 1661 | 469316.81 | 3.539
+BF | 1 | 286.81 | 3.487
+CO | 2289 | 672713.85 | 3.403
+BZ | 44 | 13604.97 | 3.234
+NP | 184 | 59008.41 | 3.118
+NL | 4 | 1374.21 | 2.911
+US | 6745 | 2402475.02 | 2.808
+HN | 137 | 50826.26 | 2.695
+MU | 1 | 371.59 | 2.691
+PY | 361 | 148844.00 | 2.425
+DO | 30 | 12915.94 | 2.323
+SO | 4 | 1980.26 | 2.020
+NI | 63 | 32560.36 | 1.935
+CI | 86 | 54587.36 | 1.575
+GQ | 37 | 25107.38 | 1.474
+PG | 508 | 387937.30 | 1.309
+ML | 2 | 1600.07 | 1.250
+BR | 5033 | 4281766.08 | 1.175
 … 165 more rows
 ```
 
 **Lab:**
-1. Run `p3-measures` in DAX query view and compare it with `p3-check`, row by row. Power BI shows the ratio with every decimal; the twin rounds it to 3 places.
+1. Run `p3-measures` in DAX query view and compare it with `p3-check`, row by row: both are sorted by the ratio, highest first. The result here shows the first 50 of its 215 rows; `p3.sql` returns them all. Power BI shows the ratio with every decimal; the twin rounds it to 3 places.
 2. Make the measures part of the model, as p2 did: a `DEFINE MEASURE` lasts for one query, and the visuals need model measures. `Records` is there from p2. Select `fact_country_habitat` in the Data pane, Home → New measure, and type `Forest km2 =` and its formula from `p3-measures` in the formula bar; then add the ratio the same way on `fact_records`, and give it 3 decimal places (Measure tools → Format).
 3. A table visual with `dim_country[name]`, `Records`, `Forest km2` and the ratio, sorted by the ratio, highest first. Mauritania heads it with 20,000: 2 records over 0.10 km² of forest. A ratio over a tiny denominator is noise; 22 countries have less than 10 km² of forest. Add a filter on this visual, `Forest km2` is greater than or equal to 1,000: Benin now heads the list with 230.269 (961 records, 4,173.38 km²), then Kenya and South Africa.
 4. Add a slicer with `dim_species[common_name]` and choose Jaguar. The records change and the forest doesn't, because `dim_species` filters `fact_records` only (p2): Costa Rica shows 94 records and 4.050, Brazil 1,370 records and 0.320. The ratio is now that species' sample records per 1,000 km² of forest. Countries without a jaguar record still show their forest and a ratio of 0, because `COALESCE` turns their blank count into 0.
 5. A calculated column next to the measure. Select `dim_country`, Table tools → New column, and type `Records (column) = COUNTROWS ( RELATEDTABLE ( fact_records ) )`. Add it to the table: with Jaguar still chosen, it shows each country's records of every species, because it was computed when the data loaded, before any slicer. Delete the column: a count that ignores the report's filters belongs in a measure, with `ALL` when the total is what's wanted.
 
-**Result:** 215 rows, one for each country the habitat map gives some forest; 105 of them have sample records. They hold 40,394 of the 40,395 records. The last is in Niue, whose habitat estimates hold no forest, so `FILTER` leaves it out, with the 30 other countries in the same case. Trinidad and Tobago has 2 records and 2,806.26 km² of forest: 0.713 sample records per 1,000 km². Åland has 187.69 km² of forest and no records: 0. No country's forest area is 0, so `NULLIF` changes no row here; it is there for the data that will have one.
+**Result:** 215 rows, one for each country the habitat map gives some forest; 105 of them have sample records. They hold 40,394 of the 40,395 records. The last is in Niue, whose habitat estimates hold no forest, so `FILTER` leaves it out, with the 30 other countries in the same case. Costa Rica, row 13, has 619 records and 23,208.77 km² of forest: 26.671 sample records per 1,000 km². A country with forest and no records gets 0 from `COALESCE`, and sorts last, past the rows shown. No country's forest area is 0, so `NULLIF` changes no row here; it is there for the data that will have one.
 
 **Exercise:** shares of a total. Write a DAX query that returns, for each continent, the records and the habitat area in km², and each as a share of its total over every country: the continent's value divided by the value with no country filter. Which continents hold a larger share of the records than of the area?
 
