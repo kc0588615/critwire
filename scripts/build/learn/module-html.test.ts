@@ -100,7 +100,7 @@ test("MH5 a PostGIS block: code, its recorded result, the download; the versions
   const html = render("{{block:x1-pg}}{{block:x1-pg2}}");
   assert.equal(count(html, "Checked 2026-10-28 on PostgreSQL 16.15, PostGIS 3.4.2, GEOS 3.12.1, GDAL 3.8.4."), 1);
   assert.ok(html.indexOf("Checked 2026-10-28") < html.indexOf('id="q-x1-pg"'));
-  assert.ok(html.includes('<pre class="recorded">\n-- result: x1-pg · 1 row · sha256 000000000000\ntag\n&lt;/pre&gt;</pre>'));
+  assert.ok(html.includes('<pre class="recorded" role="group" aria-label="Recorded result of x1-pg">\n-- result: x1-pg · 1 row · sha256 000000000000\ntag\n&lt;/pre&gt;</pre>'));
   assert.ok(html.includes('<p class="untested">Not run here: it needs two psql windows.</p>'));
   assert.equal(count(html, '<a href="/learn/labs/x1.sql">x1.sql</a>'), 2);
   assert.equal(count(html, 'data-dialog="lab"'), 2);
@@ -110,8 +110,8 @@ test("MH5 a PostGIS block: code, its recorded result, the download; the versions
 test("MH5b an EXPLAIN block lists what its plan must show, from its `-- plan:` lines, and labels the recorded plan an example", () => {
   const html = render("{{block:x1-plan}}");
   assert.ok(html.includes('<ul class="plan-checks"><li>the top node returns 9 rows (<code>actual rows=9</code>)</li><li>a line with <code>Index Cond: (a &lt; 3)</code></li><li>no line with <code>Seq Scan</code></li></ul>'));
-  assert.ok(html.indexOf('class="plan-checks"') < html.indexOf('<pre class="recorded">'));
-  assert.match(html, /<p class="plan-example">An example plan, from the versions above; yours passes if it shows the lines listed, whatever else differs\.<\/p>\n<pre class="recorded">/);
+  assert.ok(html.indexOf('class="plan-checks"') < html.indexOf('<pre class="recorded" role="group" aria-label="Recorded result of x1-plan">'));
+  assert.match(html, /<p class="plan-example">An example plan, from the versions above; yours passes if it shows the lines listed, whatever else differs\.<\/p>\n<pre class="recorded" role="group" aria-label="Recorded result of x1-plan">/);
   assert.ok(!render("{{block:x1-pg}}").includes("plan-checks"));
   assert.ok(!render("{{block:x1-pg}}").includes("plan-example"));
 });
@@ -207,7 +207,7 @@ test("MH11 a Python block: its code read-only with Copy and Lab schema, its reco
   assert.ok(py.includes('<div class="block-head"><span class="block-id">x1-py</span> <span class="engine">Python</span><span class="tools"><span class="copy"><button type="button" data-copy="code-x1-py" hidden>Copy<span class="visually-hidden"> x1-py</span></button><span role="status"></span></span><button type="button" data-dialog="lab" command="show-modal" commandfor="dialog-lab">Lab schema</button><a class="schema-link" href="/learn/schema/lab/">Lab schema</a></span></div>'));
   assert.ok(py.includes('<pre class="code" id="code-x1-py"><code>print(&#39;&lt;b&gt;&#39;)</code></pre>'));
   assert.ok(!py.includes("# q:") && !py.includes("# after:") && !py.includes("<textarea"));
-  assert.ok(py.includes('<pre class="recorded">\n-- result: x1-py · python · sha256 222222222222\n&lt;b&gt;</pre>'));
+  assert.ok(py.includes('<pre class="recorded" role="group" aria-label="Recorded result of x1-py">\n-- result: x1-py · python · sha256 222222222222\n&lt;b&gt;</pre>'));
   assert.ok(py.includes('<p class="download">In <a href="/learn/labs/x1.py">x1.py</a> and <a href="/learn/labs/x1.ipynb">x1.ipynb</a>, with the blocks it runs after.</p>'));
   assert.ok(!py.includes("x1.sql"));
   const pg = part(html, "x1-pg");

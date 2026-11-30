@@ -1,0 +1,5 @@
+-- result: s6-arable · 3 rows · sha256 32c9bad5b83e
+common_name | records
+Red-eyed Tree Frog | 216
+Brown-throated Sloth | 15
+Jaguar | 5

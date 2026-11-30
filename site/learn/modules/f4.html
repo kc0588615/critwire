@@ -28,7 +28,9 @@
 {{block:f4-years}}</li>
 <li><p>The Tasmanian Devil (id 48) year by year since 2010: the change from the year before with <code>lag</code>, and a running total. A window's frame is the part of it the function reads at each row; <code>ROWS UNBOUNDED PRECEDING</code> makes it "every row up to this one". Without it, rows that tie in the window's order would all get the total up to the last of them; here each year is one row, so nothing changes, but saying it is clearer. 2010 has no row before it, so its <code>change</code> is <code>NULL</code>.</p>
 {{block:f4-running}}
-<p>A year with no records would have no row, and <code>lag</code> would compare with the last year that has one, not the calendar year before. A calendar of years, left-joined (<a href="/learn/foundations/join/">f3</a>), fills such gaps.</p></li>
+<p>A year with no records would have no row, and <code>lag</code> would compare with the last year that has one, not the calendar year before. A calendar of years, left-joined (<a href="/learn/foundations/join/">f3</a>), fills such gaps. Here <code>range(2010, 2024)</code> makes the calendar, one row per year from 2010 to 2023 (the end is left out), and the Devil's records join to it:</p>
+{{block:f4-calendar}}
+<p>The rows equal the ones above, because the Devil has records in every year from 2010 to 2023. <code>count(o.id)</code>, not <code>count(*)</code>, is what makes an empty year count 0: the left join keeps a year with no records as one row whose <code>o</code> columns are all <code>NULL</code>, <code>count(*)</code> counts that row, and <code>count(o.id)</code> skips the <code>NULL</code>. Start the calendar earlier, at 1995, to see it fill gaps.</p></li>
 </ol>
 
 <h2>Result</h2>

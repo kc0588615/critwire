@@ -585,7 +585,8 @@
       "title": "Power Query",
       "track": "power-bi",
       "tools": [
-        "PBI"
+        "PBI",
+        "PG"
       ],
       "hours": 1.5,
       "prereqs": [

@@ -78,7 +78,7 @@ export function learnPages({ curriculum, pages, downloads, templates, erds, cont
   return out;
 }
 
-// What can scroll sideways: a <pre>, or an element whose class list holds the token table-wrap or diagram. A block's
+// What can scroll: a <pre>, or an element whose class list holds the token table-wrap or diagram. A block's
 // code is escaped, so `<pre` and `class="` only come from our own markup.
 const SCROLLER = /<(pre(?=[\s>])|[a-z]+(?=[^<>]*?\sclass="(?:[^"]*\s)?(?:table-wrap|diagram)(?:\s[^"]*)?"))[^<>]*>/g;
 

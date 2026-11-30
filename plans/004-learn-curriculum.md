@@ -29,7 +29,7 @@ Every example in this document is tested. A block is a fenced code block whose f
   - `# timeout: <seconds>` (Python): when the block is stopped; 60 by default.
   - `-- show: cards` is not a test header: it stays in the SQL learners see, and the page shows the result as animal cards (002 §8).
 - **Every other SQL block runs in a transaction the runner rolls back,** so each starts from the same database and the order of modules doesn't matter. Results must be deterministic: rows ordered by a unique key, `random()` only after `setseed()`, no clock; Python prints with explicit formats, never a DataFrame's repr.
-- **Result blocks.** The ```` ```text ```` block under a `ran` block starts `-- result: <id> · <n> rows · sha256 <12 hex>`, then the column names, the first 5 rows (cells cut at 60 characters) and how many more. The hash covers the column names and every row, uncut, so the 5 rows shown don't limit what is checked. A Python result starts `-- result: <id> · python · sha256 <12 hex>`, then the block's whole output. Only a run writes results (`pnpm learn:check --update` for PostGIS and Python); a changed result is a bug to explain, and lands here and in its recorded file together. An `EXPLAIN` block is the exception: its result block is an example of the plan, from the PostgreSQL, PostGIS and GEOS versions the page names, and the run checks its `-- plan:` lines instead of its hash, because plan text moves with versions and statistics. Data results keep their hashes.
+- **Result blocks.** The ```` ```text ```` block under a `ran` block starts `-- result: <id> · <n> rows · sha256 <12 hex>`, then the column names, up to 50 rows (cells cut at 240 characters) and, past 50, how many more. The hash covers the column names and every row, uncut, so the cut never limits what is checked. A Python result starts `-- result: <id> · python · sha256 <12 hex>`, then the block's whole output. Only a run writes results (`pnpm learn:check --update` for PostGIS and Python); a changed result is a bug to explain, and lands here and in its recorded file together. An `EXPLAIN` block is the exception: its result block is an example of the plan, from the PostgreSQL, PostGIS and GEOS versions the page names, and the run checks its `-- plan:` lines instead of its hash, because plan text moves with versions and statistics. Data results keep their hashes.
 - **Not counted:** ```` ```sh ```` and ```` ```powershell ```` fences are commands for the learner's own machine (installing PostgreSQL, Docker or `uv`; loading the lab file). They carry no headers and don't run here; §3 says which were checked another way. ```` ```mermaid ```` fences are the ERDs, checked against their files and the live catalogs (§6).
 
 ### Lab objects: the `learn_` rules
@@ -270,7 +270,17 @@ biomes | 14
 countries | 250
 country_habitats | 5578
 country_shapes | 247
-… 11 more rows
+datasets | 400
+ecoregions | 847
+habitat_classes | 75
+habitat_clips | 290
+occurrence_habitats | 40395
+occurrences | 40395
+sources | 5
+species | 76
+species_countries | 472
+species_sources | 591
+taxa | 143
 ```
 
 Labs that create roles or schemas (d5) clean up in the same block, so running a block twice, or stopping halfway through a module, leaves nothing behind. Their names start with `learn_`, and creating roles needs the CREATEROLE privilege (a superuser has it; on your own install, see §3.2). This check creates a read-only role, reads a table as that role, and removes it again: `DROP OWNED BY` takes away what the role was granted, and only then can `DROP ROLE` remove it. `pnpm learn:check` runs it from `site/learn/sql/pg-role-smoke.sql` as it runs every block: inside the runner's transaction, which it rolls back, so a failed line leaves nothing.
@@ -439,7 +449,7 @@ The table is in prerequisite order: every module's prerequisites come above it, 
 | e3 | ETL | idempotent | Run ids, deterministic outputs, checksums; critwire's own ingest → derive → build as the case study | Can I re-run the pipeline without doubling rows or changing its output? | Py + PG | 2.0 | e2 | full |
 | e4 | ETL | quality-provenance | Data quality checks written as SQL; license filters; provenance tables; citations; derived datasets | Which datasets must I credit, and under which license? Which checks stop a bad load? | Py + PG | 2.0 | e3 | full |
 | e5 | ETL | schedule | cron, systemd timers, Windows Task Scheduler; logs, alerts, incremental loads | How do I refresh weekly, and know when a run broke? | Py | 1.5 | e4 | full |
-| p1 | Power BI | power-query | Power Query: `Web.Contents` on critwire's CSV files; types with an explicit culture; refresh | How do I load the star from critwire.com so that it refreshes, on any locale? | PBI | 1.5 | d6 | full |
+| p1 | Power BI | power-query | Power Query: `Web.Contents` on critwire's CSV files; types with an explicit culture; refresh | How do I load the star from critwire.com so that it refreshes, on any locale? | PBI + PG | 1.5 | d6 | full |
 | p2 | Power BI | model | Relationships, cardinality, filter direction, conformed dimensions, factless facts | How do I filter records and habitat areas by the same country? | PBI + PG | 2.0 | p1 | full |
 | p3 | Power BI | dax | Measures: `COUNTROWS`, `DISTINCTCOUNT`, `CALCULATE`, ratios | How many sample records per 1,000 km² of forest, by country? | PBI + PG | 2.0 | p2 | full |
 | p4 | Power BI | maps-report | Map visuals, honest labels, publishing and scheduled refresh | How do I build a report that maps records and never calls them a range? | PBI + PG | 1.5 | p3 | full |
@@ -924,7 +934,9 @@ datasets | 400
 occurrences | 40395
 sources | 5
 species | 76
-… 3 more rows
+species_countries | 472
+species_sources | 591
+taxa | 143
 ```
 
 ### 4.4 The cap: 120 MB
@@ -1012,7 +1024,11 @@ id | common_name | photo_license
 19 | Floreana Giant Tortoise | NULL
 37 | Greater Bilby | Public domain
 47 | Ili Pika | NULL
-… 5 more rows
+51 | Jaguar | Public domain
+44 | Javan Rhinoceros | Public domain
+45 | Livingstone's Flying Fox | Public domain
+15 | Pancake Tortoise | Public domain
+2 | Spiny Softshell Turtle | Public domain
 ```
 
 **Concept:** A query reads tables and returns a new table; it never changes the data. Its clauses run in a fixed order, whatever order you write them in: `FROM` picks the table, `WHERE` keeps the rows whose condition is true, `SELECT` picks and names the columns, `ORDER BY` sorts, and `LIMIT` keeps the first rows. A table has no order of its own, so a result without `ORDER BY` can come back in any order, and "the first five" means nothing without it; sort on something unique (add `id` last) so that ties always fall the same way.
@@ -1110,7 +1126,51 @@ id | common_name | scientific_name
 41 | African Forest Elephant | Loxodonta cyclotis
 64 | African Savanna Elephant | Loxodonta africana
 65 | African Wild Dog | Lycaon pictus
-… 45 more rows
+71 | Andean Bear | Tremarctos ornatus
+28 | Asian Elephant | Elephas maximus
+23 | Aye-aye | Daubentonia madagascariensis
+70 | Baird's Tapir | Tapirus bairdii
+66 | Black Rhinoceros | Diceros bicornis
+26 | Black-footed Ferret | Mustela nigripes
+54 | Brown-throated Sloth | Bradypus variegatus
+58 | Cheetah | Acinonyx jubatus
+56 | Chimpanzee | Pan troglodytes
+69 | Dama Gazelle | Nanger dama
+32 | De Winton's Golden Mole | Cryptochloris wintoni
+67 | Eastern Long-beaked Echidna | Zaglossus bartoni
+33 | Ethiopian Wolf | Canis simensis
+52 | Giant Anteater | Myrmecophaga tridactyla
+36 | Giant Armadillo | Priodontes maximus
+73 | Giant Otter | Pteronura brasiliensis
+60 | Giant Panda | Ailuropoda melanoleuca
+55 | Giant Pangolin | Smutsia gigantea
+34 | Golden Snub-nosed Monkey | Rhinopithecus roxellana
+46 | Golden-rumped Sengi | Rhynchocyon chrysopygus
+43 | Goodfellow's Tree-kangaroo | Dendrolagus goodfellowi
+37 | Greater Bilby | Macrotis lagotis
+39 | Grévy's Zebra | Equus grevyi
+68 | Hirola | Beatragus hunteri
+49 | Hispaniolan Solenodon | Solenodon paradoxus
+47 | Ili Pika | Ochotona iliensis
+59 | Indian Pangolin | Manis crassicaudata
+61 | Indri | Indri indri
+51 | Jaguar | Panthera onca
+44 | Javan Rhinoceros | Rhinoceros sondaicus
+45 | Livingstone's Flying Fox | Pteropus livingstonii
+53 | Lowland Tapir | Tapirus terrestris
+72 | Maned Wolf | Chrysocyon brachyurus
+31 | Northern Hairy-nosed Wombat | Lasiorhinus krefftii
+29 | Okapi | Okapia johnstoni
+30 | Pygmy Three-toed Sloth | Bradypus pygmaeus
+35 | Red Panda | Ailurus fulgens
+38 | Saola | Pseudoryx nghetinhensis
+40 | Sumatran Orangutan | Pongo abelii
+24 | Sunda Pangolin | Manis javanica
+48 | Tasmanian Devil | Sarcophilus harrisii
+63 | Temminck's Pangolin | Smutsia temminckii
+25 | Tiger | Panthera tigris
+42 | Vancouver Island Marmot | Marmota vancouverensis
+27 | Western Long-beaked Echidna | Zaglossus bruijnii
 ```
 
 3. A page shows a few rows at a time: `LIMIT` takes a page and `OFFSET` skips the pages before it. The second page of five:
@@ -1159,7 +1219,7 @@ id | common_name | gbif_id | ncbi_id | inaturalist_id | wikidata_id
 19 | Floreana Giant Tortoise | NULL | 66189 | 57386 | Q486672
 27 | Western Long-beaked Echidna | NULL | 33543 | 75237 | Q635949
 35 | Red Panda | 5219446 | 9649 | NULL | Q41960
-… 1 more row
+40 | Sumatran Orangutan | 5707420 | 9601 | NULL | Q543424
 ```
 
 The three animals with no GBIF id are the ones whose identity in GBIF critwire hasn't settled (their `range_status` says so), so they have no records in the lab sample either: f3 finds them again with an anti join.
@@ -1199,7 +1259,17 @@ species_id | records | datasets | specimens | no_year
 25 | 2000 | 38 | 102 | 129
 52 | 2000 | 67 | 73 | 45
 53 | 2000 | 48 | 35 | 14
-… 11 more rows
+56 | 2000 | 36 | 177 | 113
+58 | 2000 | 32 | 38 | 8
+64 | 2000 | 48 | 79 | 26
+71 | 2000 | 43 | 27 | 15
+6 | 938 | 29 | 878 | 122
+70 | 853 | 38 | 109 | 59
+54 | 709 | 50 | 229 | 83
+73 | 611 | 32 | 25 | 15
+36 | 489 | 37 | 26 | 17
+10 | 308 | 38 | 166 | 52
+57 | 158 | 32 | 58 | 8
 ```
 
 **Concept:** An aggregate function turns many rows into one value: `count(*)` counts rows, `count(year)` counts the rows where `year` isn't `NULL`, `count(DISTINCT dataset_key)` counts different values, and `sum`, `min`, `max` and `avg` do what they say; all but `count(*)` skip `NULL`s. `GROUP BY` splits the rows into groups, one per distinct value of its columns (`NULL` makes a group of its own), and the aggregates then run once per group, so every column you select must be grouped or aggregated. The clauses now run in this order: `FROM`, `WHERE` (filters rows), `GROUP BY`, `HAVING` (filters groups, so it can use aggregates), `SELECT`, `ORDER BY`. `CASE WHEN … THEN … ELSE … END` computes a value row by row: use it to put rows into buckets, or inside `sum` to count only some rows, which turns one grouped query into a small cross-tab.
@@ -1245,7 +1315,12 @@ year | records
 2018 | 1458
 2019 | 1336
 2020 | 1663
-… 6 more rows
+2021 | 2859
+2022 | 960
+2023 | 476
+2024 | 449
+2025 | 535
+2026 | 74
 ```
 
 Records by basis of record:
@@ -1267,7 +1342,8 @@ PRESERVED_SPECIMEN | 10568
 MACHINE_OBSERVATION | 8418
 MATERIAL_SAMPLE | 1805
 OBSERVATION | 1384
-… 2 more rows
+MATERIAL_CITATION | 441
+OCCURRENCE | 192
 ```
 
 Both at once: one row per basis of record, one column per period, each a `sum` of a `CASE` that is 1 for the rows in that period. A record with no year falls in no period, so it gets a column of its own.
@@ -1293,7 +1369,8 @@ MACHINE_OBSERVATION | 0 | 1327 | 7039 | 52
 MATERIAL_CITATION | 1 | 38 | 159 | 243
 MATERIAL_SAMPLE | 0 | 165 | 1301 | 339
 OBSERVATION | 10 | 85 | 1288 | 1
-… 2 more rows
+OCCURRENCE | 1 | 86 | 95 | 10
+PRESERVED_SPECIMEN | 110 | 6541 | 2448 | 1469
 ```
 
 **Lab:**
@@ -1317,7 +1394,23 @@ species_id | records
 25 | 2000
 28 | 2000
 37 | 2000
-… 17 more rows
+48 | 2000
+51 | 2000
+52 | 2000
+53 | 2000
+56 | 2000
+58 | 2000
+64 | 2000
+71 | 2000
+61 | 1894
+46 | 1613
+72 | 1128
+17 | 1022
+6 | 938
+70 | 853
+54 | 709
+73 | 611
+75 | 552
 ```
 
 2. The same question for records from 2000 on: `WHERE` removes the older rows first, then `HAVING` judges what is left.
@@ -1341,7 +1434,18 @@ species_id | records
 58 | 1968
 71 | 1962
 53 | 1941
-… 12 more rows
+28 | 1940
+52 | 1883
+48 | 1858
+64 | 1853
+61 | 1839
+25 | 1827
+46 | 1591
+72 | 1097
+70 | 668
+17 | 587
+73 | 560
+56 | 525
 ```
 
 3. How many datasets contributed, under how many licenses, and from how many countries? `count(DISTINCT …)` counts each value once and skips `NULL`, so records with no country (`country_code` is `NULL`, §4) don't count as a country.
@@ -1425,15 +1529,25 @@ BO | Bolivia | 7 | 33
 BR | Brazil | 14 | 5033
 CL | Chile | 1 | 58
 CO | Colombia | 10 | 2289
-… 9 more rows
+EC | Ecuador | 9 | 1098
+FK | Falkland Islands | 0 | 0
+GF | French Guiana | 6 | 970
+GY | Guyana | 5 | 46
+PY | Paraguay | 7 | 361
+PE | Peru | 8 | 189
+SR | Suriname | 4 | 52
+UY | Uruguay | 1 | 1
+VE | Venezuela | 8 | 51
 ```
 
-**Concept:** Normalized tables (d2) keep each fact once, so most questions need several tables at once. A **join** pairs the rows of two tables wherever a condition, written after `ON`, is true; aliases (`species AS s`) keep the column names short and unambiguous. The ERD (Schema button, §6.1) says which columns to join on and what to expect: the line `species ||--o{ occurrences` reads "one species, zero or more records", so joining a species to its records turns one row into many, and `countries |o--o{ occurrences` says a record has at most one country, possibly none.
+**Concept:** Normalized tables (d2) keep each fact once, so most questions need several tables at once. A **join** pairs the rows of two tables wherever a condition, written after `ON`, is true; aliases (`species AS s`) keep the column names short and unambiguous. The ERD (Schema button, §6.1) says which columns to join on and what to expect; the drawing below shows the part this module joins: one species has zero or more records, so joining a species to its records turns one row into many, and a record has at most one country, possibly none.
 - An **inner join** (`JOIN`) keeps only the pairs that match: a species with no records disappears from the result without a word.
 - A **left join** (`LEFT JOIN`) keeps every row of the left table; where nothing matches, the right table's columns are `NULL`. Count a column of the right table (`count(o.id)`), not `count(*)`, to get 0 for those rows. A condition on the right table belongs in `ON`: in `WHERE` it throws away the rows the left join kept, because their `NULL`s fail it.
 - An **anti join** keeps the left rows that have no match: `LEFT JOIN … WHERE <right key> IS NULL`, or `WHERE NOT EXISTS (SELECT 1 FROM … WHERE <match>)`. Avoid `NOT IN (subquery)` for this: if the subquery returns one `NULL`, `NOT IN` is never true and the answer is empty.
 - A **many-to-many** relationship (an animal is recorded in many countries, a country holds many animals) needs a junction table of pairs, here `species_countries`; you join through it.
 - A join **multiplies rows**: joining one species to its 20 countries and its 2,000 records gives 40,000 rows, and every count over them is wrong. Join one "many" table at a time, or aggregate before joining (f4).
+
+**Diagram:** `f3-cardinality`, after the Concept's first paragraph: the tables `species`, `occurrences` and `countries`, with `species.id` beside `occurrences.species_id` and `countries.code` beside `occurrences.country_code` (which may be `NULL`), and the ERD's ends in words: exactly one species to zero or more records, zero or one country to zero or more records.
 
 **Worked example:** Which animals were recorded in Brazil? critwire answers it in two places. `species_countries` is critwire's published list (the junction between `species` and `countries`, 002's lesson 9), built from every open record in GBIF after critwire's country rule:
 
@@ -1456,7 +1570,13 @@ id | common_name | scientific_name
 56 | Chimpanzee | Pan troglodytes
 52 | Giant Anteater | Myrmecophaga tridactyla
 36 | Giant Armadillo | Priodontes maximus
-… 7 more rows
+73 | Giant Otter | Pteronura brasiliensis
+76 | Golden Poison Frog | Phyllobates terribilis
+51 | Jaguar | Panthera onca
+53 | Lowland Tapir | Tapirus terrestris
+72 | Maned Wolf | Chrysocyon brachyurus
+10 | Suriname Toad | Pipa pipa
+25 | Tiger | Panthera tigris
 ```
 
 The lab sample holds the records themselves, so it can also say how many:
@@ -1480,7 +1600,15 @@ id | common_name | records
 72 | Maned Wolf | 870
 53 | Lowland Tapir | 504
 54 | Brown-throated Sloth | 283
-… 9 more rows
+73 | Giant Otter | 217
+36 | Giant Armadillo | 185
+10 | Suriname Toad | 99
+25 | Tiger | 12
+56 | Chimpanzee | 9
+65 | African Wild Dog | 4
+76 | Golden Poison Frog | 2
+4 | Big-headed Turtle | 1
+50 | Addax | 1
 ```
 
 The two lists differ. `EXCEPT` returns the rows of the first query that the second doesn't have:
@@ -1578,7 +1706,52 @@ Aardvark | Cameroon | native-or-pre-1500 | Mammal Diversity Database
 Aardvark | Central African Republic | native-or-pre-1500 | Mammal Diversity Database
 Aardvark | Chad | native-or-pre-1500 | Mammal Diversity Database
 Aardvark | Djibouti | native-or-pre-1500 | Mammal Diversity Database
-… 84 more rows
+Aardvark | Equatorial Guinea | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Eritrea | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Eswatini | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Gabon | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Guinea | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Guinea-Bissau | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Lesotho | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Liberia | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Malawi | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Mauritania | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Mozambique | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Nigeria | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Republic of the Congo | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Rwanda | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Senegal | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Somalia | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | South Sudan | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | The Gambia | native-or-pre-1500 | Mammal Diversity Database
+Addax | Mauritania | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Burkina Faso | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Eritrea | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Ethiopia | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Guinea | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Guinea-Bissau | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Mali | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Senegal | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Sierra Leone | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Somalia | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Togo | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Angola | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Burkina Faso | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Chad | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Malawi | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Niger | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Senegal | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | South Sudan | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Sudan | native-or-pre-1500 | Mammal Diversity Database
+Baird's Tapir | Honduras | native-or-pre-1500 | Mammal Diversity Database
+Black Rhinoceros | Botswana | native-or-pre-1500 | Mammal Diversity Database
+Black Rhinoceros | Eswatini | native-or-pre-1500 | Mammal Diversity Database
+Black Rhinoceros | Mozambique | native-or-pre-1500 | Mammal Diversity Database
+Black Rhinoceros | Zambia | native-or-pre-1500 | Mammal Diversity Database
+Brown-throated Sloth | Argentina | native-or-pre-1500 | Mammal Diversity Database
+Brown-throated Sloth | Paraguay | native-or-pre-1500 | Mammal Diversity Database
+Cheetah | Burkina Faso | native-or-pre-1500 | Mammal Diversity Database
+… 39 more rows
 ```
 
    These 89 rows start with the Aardvark in Burundi: MDD lists it there as native or introduced before 1500, and no open record passes critwire's country rule. The two lists answer different questions, so neither is wrong. A listing is a source's claim and a record is someone's observation; a listed country with no record shows nothing either way, since the animal may be gone or nobody may have shared a record. Likewise, no row in this file means critwire holds no open listing for that pair, not that the animal is absent.
@@ -1604,7 +1777,15 @@ BO | Bolivia | 1
 BR | Brazil | 653
 CL | Chile | 1
 CO | Colombia | 503
-… 9 more rows
+EC | Ecuador | 519
+FK | Falkland Islands | 0
+GF | French Guiana | 19
+GY | Guyana | 0
+PY | Paraguay | 15
+PE | Peru | 1
+SR | Suriname | 0
+UY | Uruguay | 0
+VE | Venezuela | 0
 ```
 
    Move `o.year >= 2020` to `WHERE` and the countries with no recent record vanish: their `o.year` is `NULL`, the test is unknown, and `WHERE` drops them. The left join has quietly become an inner join.
@@ -1628,7 +1809,10 @@ BO | Bolivia | 1
 BR | Brazil | 653
 CL | Chile | 1
 CO | Colombia | 503
-… 4 more rows
+EC | Ecuador | 519
+GF | French Guiana | 19
+PY | Paraguay | 15
+PE | Peru | 1
 ```
 
 3. The row multiplier, or fan-out. The Jaguar has 2,000 records and 20 countries in `species_countries`; joining both to the species pairs every record with every country:
@@ -1715,7 +1899,11 @@ west | south | records | species
 -60 | -30 | 2171 | 7
 40 | -20 | 2078 | 5
 140 | -50 | 1993 | 1
-… 5 more rows
+-110 | 30 | 1968 | 14
+20 | -30 | 1863 | 7
+-60 | -20 | 1811 | 11
+-130 | 40 | 1809 | 13
+140 | -40 | 1559 | 3
 ```
 
 **Result:** Brazil has 12 animals in critwire's list and 14 in the sample; the two extra ones each rest on one stray record that critwire's rule leaves out. Five animals have no record in the sample, four of them for reasons `range_status` gives and one because of a dataset's license. A condition on the right table in `WHERE` turns a left join into an inner one (14 countries become 9), and joining two "many" tables at once turned 2,000 records into 40,000 rows. MDD lists 89 animal and country pairs with no open record, which settles nothing about either list. A degree box is cheap and works anywhere, but it is not an area (a 10° box near the poles is much smaller than one at the equator) and one outlier stretches it: GIS in SQL (g1, g3) does this properly with geometries.
@@ -1742,7 +1930,12 @@ CV | Cape Verde
 DJ | Djibouti
 ER | Eritrea
 GW | Guinea-Bissau
-… 6 more rows
+LS | Lesotho
+YT | Mayotte
+MA | Morocco
+SN | Senegal
+ST | São Tomé and Príncipe
+EH | Western Sahara
 ```
 
 The `LEFT JOIN … WHERE o.id IS NULL` form passes the check too. The `NOT IN` trap, in one line: whether `'BR'` is in a list holding `NULL` can't be ruled out, so `NOT IN` gives unknown, while a match still makes `IN` true.
@@ -1830,7 +2023,17 @@ species_id | year | records | dated | share_pct
 58 | 2007 | 919 | 1992 | 46.1
 71 | 2017 | 789 | 1985 | 39.7
 61 | 2017 | 649 | 1871 | 34.7
-… 11 more rows
+56 | 1972 | 646 | 1887 | 34.2
+51 | 2015 | 542 | 1994 | 27.2
+64 | 2015 | 475 | 1974 | 24.1
+53 | 2009 | 474 | 1986 | 23.9
+37 | 2021 | 428 | 1988 | 21.5
+8 | 1984 | 326 | 1891 | 17.2
+48 | 2004 | 285 | 1959 | 14.5
+52 | 2017 | 264 | 1955 | 13.5
+72 | 2018 | 149 | 1113 | 13.4
+28 | 2006 | 211 | 1951 | 10.8
+2 | 1976 | 87 | 1638 | 5.3
 ```
 
 **Concept:** A query can use another query's result as a table.
@@ -1870,8 +2073,53 @@ species_id | title | records | species_records | share_pct
 32 | NMNH Extant Specimen Records (USNM, US) | 1 | 1 | 100
 45 | INSDC Sequences | 109 | 109 | 100
 46 | Dakatcha Woodland Biodiversity Assessment | 1583 | 1613 | 98.1
-51 | Jaguar Movement Database: a GPS-based movement dataset of th… | 1948 | 2000 | 97.4
-… 66 more rows
+51 | Jaguar Movement Database: a GPS-based movement dataset of the apex predator in Neotropics | 1948 | 2000 | 97.4
+69 | Estación Experimental de Zonas Áridas (CSIC), Almería: EEZA-Ungulados | 390 | 403 | 96.8
+76 | Aunar esfuerzos y recursos técnicos, económicos y humanos con el fin de adelantar acciones de investigación para estimar las poblaciones y monitorear en el tiempo la rana venenosa Phyllobates terribilis (Valle del Cauca) | 287 | 299 | 96
+61 | Lemur_occurrences_TAF_MLP_20190917 | 1805 | 1894 | 95.3
+62 | Chinese Institute of Biology - Chinese Academy of Sciences | 53 | 61 | 86.9
+68 | Ground Census Data for Lake Nakuru and Nairobi National Parks | 19 | 22 | 86.4
+44 | Sharing vertebrate occurrence data from camera traps in Asia | 9 | 11 | 81.8
+39 | Kenya Wildlife Service, Laikipia Samburu Aerial Census, 2008 | 257 | 321 | 80.1
+25 | Bengal Tiger (Panthera tigris) Sighting based on Photographs from Facebook in India | 1585 | 2000 | 79.3
+37 | NSW BioNet Atlas | 1537 | 2000 | 76.9
+40 | MSB Mammal Collection (Arctos) | 81 | 111 | 73
+28 | MSB Mammal Collection (Arctos) | 1457 | 2000 | 72.9
+48 | Tasmanian Natural Values Atlas | 1413 | 2000 | 70.7
+23 | Lemur_occurrences_TAF_MLP_20190917 | 38 | 54 | 70.4
+11 | NMNH Extant Specimen Records (USNM, US) | 41 | 59 | 69.5
+17 | University of Canberra - Wildlife Genetics Database | 687 | 1022 | 67.2
+58 | EWT: Carnivore Conservation Programme Cheetah Tracking Data | 1343 | 2000 | 67.2
+70 | Ecología poblacional y conservación de Tapirus bairdii en la Sierra Mixe, Oaxaca | 570 | 853 | 66.8
+56 | Macaulay Library Audio and Video Collection | 1316 | 2000 | 65.8
+29 | NHMO Mammal collection | 11 | 17 | 64.7
+42 | MVZ Mammal Collection (Arctos) | 11 | 17 | 64.7
+72 | ICMBio \| Dados de ocorrência de espécies do Sistema de Autorização e Informações de Biodiversidade (SISBio) do ICMBio | 710 | 1128 | 62.9
+67 | NMNH Extant Specimen Records (USNM, US) | 5 | 8 | 62.5
+16 | India Biodiversity Portal publication grade dataset | 6 | 10 | 60
+20 | Census of the species of Benin. Data mobilized in the framework of JRS Benin project and funded by JRS Biodiversity Foundation | 34 | 60 | 56.7
+13 | University of Michigan Museum of Zoology, Division of Reptiles & Amphibians | 9 | 16 | 56.3
+34 | Field Museum of Natural History (Zoology) Mammal Collection | 11 | 22 | 50
+38 | Order Artiodactyla | 1 | 2 | 50
+74 | Anfibiofauna endémica frente al cambio climático: análisis de sensibilidad e incertidumbre | 113 | 229 | 49.3
+49 | ZFMK Mammalia collection | 14 | 31 | 45.2
+59 | Sharing vertebrate occurrence data from camera traps in Asia | 21 | 47 | 44.7
+22 | NABU\|naturgucker | 4 | 9 | 44.4
+63 | Mammal Collection (MHNG-MAMO) of Muséum d'histoire naturelle de Genève | 4 | 9 | 44.4
+65 | MSB Mammal Collection (Arctos) | 89 | 204 | 43.6
+31 | WildNet - Queensland Wildlife Data | 46 | 107 | 43
+71 | Fauna silvestre registrada en la Reserva Natural de la Sociedad Civil El Cedro | 858 | 2000 | 42.9
+24 | Sharing vertebrate occurrence data from camera traps in Asia | 91 | 214 | 42.5
+66 | Borror Lab of Bioacoustics (BLB), Ohio State University | 179 | 422 | 42.4
+52 | Global Roadkill Data: a dataset on terrestrial vertebrate mortality caused by collision with vehicles (Systematic Records) | 831 | 2000 | 41.6
+26 | MSB Mammal Collection (Arctos) | 51 | 128 | 39.8
+1 | University of Michigan Museum of Zoology, Division of Reptiles & Amphibians | 188 | 482 | 39
+4 | Royal Ontario Museum - Herpetology Collection | 12 | 32 | 37.5
+7 | Vertebrate Zoology Division - Herpetology, Yale Peabody Museum | 37 | 99 | 37.4
+60 | Field Museum of Natural History (Zoology) Mammal Collection | 9 | 25 | 36
+75 | University of Michigan Museum of Zoology, Division of Reptiles & Amphibians | 196 | 552 | 35.5
+36 | ICMBio \| Dados de ocorrência de espécies do Sistema de Autorização e Informações de Biodiversidade (SISBio) do ICMBio | 173 | 489 | 35.4
+… 21 more rows
 ```
 
 The top rows are species with a handful of records, or with one source only, so 100 % says little there; read on down. The Jaguar's sample is 97 % one GPS-collar dataset: most of its 2,000 points are positions of collared animals, not 2,000 separate sightings. s1 comes back to this. `row_number` breaks ties by `dataset_key` so that place 1 is always one row; with `rank`, a tie would keep both.
@@ -1897,7 +2145,22 @@ species_id | records
 25 | 2000
 28 | 2000
 37 | 2000
-… 16 more rows
+48 | 2000
+51 | 2000
+52 | 2000
+53 | 2000
+56 | 2000
+58 | 2000
+64 | 2000
+71 | 2000
+61 | 1894
+46 | 1613
+72 | 1128
+17 | 1022
+6 | 938
+70 | 853
+54 | 709
+73 | 611
 ```
 
 2. `row_number`, `rank` and `dense_rank` side by side, on records per species. Thirteen species sit at the sample's cap of 2,000 (§4), a tie:
@@ -1923,7 +2186,17 @@ species_id | records | by_row | by_rank | by_dense_rank
 25 | 2000 | 3 | 1 | 1
 28 | 2000 | 4 | 1 | 1
 37 | 2000 | 5 | 1 | 1
-… 11 more rows
+48 | 2000 | 6 | 1 | 1
+51 | 2000 | 7 | 1 | 1
+52 | 2000 | 8 | 1 | 1
+53 | 2000 | 9 | 1 | 1
+56 | 2000 | 10 | 1 | 1
+58 | 2000 | 11 | 1 | 1
+64 | 2000 | 12 | 1 | 1
+71 | 2000 | 13 | 1 | 1
+61 | 1894 | 14 | 14 | 2
+46 | 1613 | 15 | 15 | 3
+72 | 1128 | 16 | 16 | 4
 ```
 
 3. How does each year since 2000 rank against the others, and what share of those years' records does it hold? `sum(count(*)) OVER ()`, a window over every row, is the total.
@@ -1948,7 +2221,28 @@ year | records | place | share_pct
 2015 | 2039 | 3 | 7
 2007 | 1874 | 4 | 6.4
 2008 | 1698 | 5 | 5.8
-… 22 more rows
+2014 | 1666 | 6 | 5.7
+2020 | 1663 | 7 | 5.7
+2016 | 1526 | 8 | 5.2
+2018 | 1458 | 9 | 5
+2019 | 1336 | 10 | 4.6
+2013 | 1212 | 11 | 4.1
+2009 | 1199 | 12 | 4.1
+2012 | 1087 | 13 | 3.7
+2022 | 960 | 14 | 3.3
+2006 | 952 | 15 | 3.3
+2011 | 760 | 16 | 2.6
+2005 | 732 | 17 | 2.5
+2010 | 695 | 18 | 2.4
+2004 | 676 | 19 | 2.3
+2025 | 535 | 20 | 1.8
+2023 | 476 | 21 | 1.6
+2024 | 449 | 22 | 1.5
+2003 | 215 | 23 | 0.7
+2002 | 197 | 24 | 0.7
+2001 | 148 | 25 | 0.5
+2000 | 132 | 26 | 0.5
+2026 | 74 | 27 | 0.3
 ```
 
 4. The Tasmanian Devil (id 48) year by year since 2010: the change from the year before with `lag`, and a running total. `ROWS UNBOUNDED PRECEDING` makes the frame "every row up to this one"; it matters only when the order has ties, but saying it is clearer.
@@ -1973,10 +2267,51 @@ year | records | change | running_total
 2012 | 48 | -32 | 310
 2013 | 16 | -32 | 326
 2014 | 29 | 13 | 355
-… 9 more rows
+2015 | 18 | -11 | 373
+2016 | 20 | 2 | 393
+2017 | 25 | 5 | 418
+2018 | 4 | -21 | 422
+2019 | 4 | 0 | 426
+2020 | 1 | -3 | 427
+2021 | 16 | 15 | 443
+2022 | 23 | 7 | 466
+2023 | 2 | -21 | 468
 ```
 
-   A year with no records would have no row, and `lag` would compare with the last year that has one, not the calendar year before. A calendar of years, left-joined (f3), fills such gaps.
+   A year with no records would have no row, and `lag` would compare with the last year that has one, not the calendar year before. A calendar of years, left-joined (f3), fills such gaps. Here `range(2010, 2024)` makes the calendar, one row per year from 2010 to 2023 (the end is left out), and the Devil's records join to it:
+
+```sql
+-- q: f4-calendar
+-- status: ran
+SELECT c.year, count(o.id) AS records,
+       count(o.id) - lag(count(o.id)) OVER (ORDER BY c.year) AS change,
+       sum(count(o.id)) OVER (ORDER BY c.year ROWS UNBOUNDED PRECEDING) AS running_total
+FROM range(2010, 2024) AS c (year)
+LEFT JOIN occurrences AS o ON o.year = c.year AND o.species_id = 48
+GROUP BY c.year
+ORDER BY c.year;
+```
+
+```text
+-- result: f4-calendar · 14 rows · sha256 fbd2f429964c
+year | records | change | running_total
+2010 | 182 | NULL | 182
+2011 | 80 | -102 | 262
+2012 | 48 | -32 | 310
+2013 | 16 | -32 | 326
+2014 | 29 | 13 | 355
+2015 | 18 | -11 | 373
+2016 | 20 | 2 | 393
+2017 | 25 | 5 | 418
+2018 | 4 | -21 | 422
+2019 | 4 | 0 | 426
+2020 | 1 | -3 | 427
+2021 | 16 | 15 | 443
+2022 | 23 | 7 | 466
+2023 | 2 | -21 | 468
+```
+
+   The rows equal the ones above, because the Devil has records in every year from 2010 to 2023. `count(o.id)`, not `count(*)`, is what makes an empty year count 0: the left join keeps a year with no records as one row whose `o` columns are all `NULL`, `count(*)` counts that row, and `count(o.id)` skips the `NULL`. Start the calendar earlier, at 1995, to see it fill gaps.
 
 **Result:** Most species' samples lean on one or two datasets, and for the Jaguar one GPS-collar dataset is almost everything. Ranks show the cap at work: 13 species share rank 1, so `rank` jumps to 14 and `dense_rank` to 2; which you want depends on whether "third place" means "two ahead of you" or "the third distinct value". 2021 is the sample's biggest recent year, and the Devil's records fall sharply after 2010.
 
@@ -2013,7 +2348,10 @@ Amphibia | 6 | 938 | 2 | 19.6
 Amphibia | 75 | 552 | 3 | 11.6
 Mammalia | 25 | 2000 | 1 | 6.3
 Mammalia | 28 | 2000 | 2 | 6.3
-… 4 more rows
+Mammalia | 37 | 2000 | 3 | 6.3
+Reptilia | 2 | 2000 | 1 | 53.9
+Reptilia | 17 | 1022 | 2 | 27.5
+Reptilia | 1 | 482 | 3 | 13
 ```
 
 **Check:** `result, in order`: the order is part of the answer here. The skip exercise is checked the same way.
@@ -2060,7 +2398,11 @@ species_id_pkey | PRIMARY KEY
 species_col_id_key | UNIQUE
 species_gbif_id_key | UNIQUE
 species_inaturalist_id_key | UNIQUE
-… 5 more rows
+species_iucn_id_key | UNIQUE
+species_ncbi_id_key | UNIQUE
+species_scientific_name_key | UNIQUE
+species_slug_key | UNIQUE
+species_wikidata_id_key | UNIQUE
 ```
 
 Try to add a second animal with the tiger's id, 25. `INSERT INTO` adds a row: the columns in brackets, then their values in the same order. The database refuses, and nothing is added:
@@ -2519,7 +2861,7 @@ WHERE slug = 'jaguar';
 ```text
 -- result: d2-list · 1 row · sha256 2aac6d391e87
 id | slug | country_codes
-51 | jaguar | [AR, BO, BR, BZ, CO, CR, EC, GF, GT, GY, HN, MX, NI, PA, PE,…
+51 | jaguar | [AR, BO, BR, BZ, CO, CR, EC, GF, GT, GY, HN, MX, NI, PA, PE, PY, SR, US, UY, VE]
 ```
 
 1NF gives each item its own row, which is how `species_countries` is filled:
@@ -2542,7 +2884,21 @@ id | country_code
 51 | BR
 51 | BZ
 51 | CO
-… 15 more rows
+51 | CR
+51 | EC
+51 | GF
+51 | GT
+51 | GY
+51 | HN
+51 | MX
+51 | NI
+51 | PA
+51 | PE
+51 | PY
+51 | SR
+51 | US
+51 | UY
+51 | VE
 ```
 
 2NF: the key of `species_countries` is (`species_id`, `country_code`). A country's name depends on `country_code` alone, so a `country_name` column there would repeat each name once per animal recorded in that country, and a rename would have to find every copy:
@@ -2589,7 +2945,17 @@ Bovidae | 4
 Manidae | 4
 Canidae | 3
 Elephantidae | 3
-… 11 more rows
+Felidae | 3
+Bradypodidae | 2
+Cryptobranchidae | 2
+Dendrobatidae | 2
+Hominidae | 2
+Mustelidae | 2
+Rhinocerotidae | 2
+Tachyglossidae | 2
+Tapiridae | 2
+Trionychidae | 2
+Ursidae | 2
 ```
 
 The record's `sources` is a list of structs: each item names a source, its license, when critwire retrieved it, and the fields it supplied. Does a source's license depend on the source? In the file, each source has one license, written once per animal it supplied:
@@ -2634,7 +3000,9 @@ ids.gbif | GBIF Backbone Taxonomy | CC BY 4.0 | 2026-10-21
 ids.inaturalist | Wikidata | CC0 1.0 | 2026-10-20
 ids.iucn | critwire base | CC BY 4.0 | NULL
 ids.ncbi | Wikidata | CC0 1.0 | 2026-10-20
-… 3 more rows
+ids.wikidata | Wikidata | CC0 1.0 | 2026-10-20
+range.countriesWithOpenRecords | GBIF.org occurrence search | CC BY 4.0 | 2026-10-21
+taxonomy | Catalogue of Life | CC BY 4.0 | 2026-10-20
 ```
 
 The taxonomy and its own id are from the Catalogue of Life, the other outside ids from Wikidata and GBIF, the country list from GBIF's occurrence search. `ids.iucn` is critwire's own: critwire stores only the animal's IUCN id, never the Red List's data, whose terms don't allow republishing it.
@@ -2741,7 +3109,7 @@ ORDER BY title;
 ```text
 -- result: d2-shared-titles · 2 rows · sha256 c9adf8875927
 title | datasets
-Anfibios y reptiles de las regiones 30 (Parque Natural Sierr… | 2
+Anfibios y reptiles de las regiones 30 (Parque Natural Sierra Maderas del Carmen); 31 (Sierra El Burro-Río San Rodrigo); 36 (Sierra La Encantada); y 37 (Sierra El Pino), Coahuila | 2
 Order Primates | 2
 ```
 
@@ -2939,7 +3307,7 @@ QUERY PLAN
 Bitmap Heap Scan on occurrences (actual rows=9 loops=1)
   Recheck Cond: (species_id = 63)
   Heap Blocks: exact=6
-  ->  Bitmap Index Scan on occurrences_species_id_idx (actua…
+  ->  Bitmap Index Scan on occurrences_species_id_idx (actual rows=9 loops=1)
         Index Cond: (species_id = 63)
 ```
 
@@ -2991,7 +3359,7 @@ WHERE year >= 2026;
 ```text
 -- result: d3-few-rows · 2 rows · sha256 38ac5a7e9de0
 QUERY PLAN
-Index Scan using occurrences_year_idx on occurrences (actual…
+Index Scan using occurrences_year_idx on occurrences (actual rows=74 loops=1)
   Index Cond: (year >= 2026)
 ```
 
@@ -3040,7 +3408,7 @@ WHERE year BETWEEN 1850 AND 1859;
 ```text
 -- result: d3-range · 2 rows · sha256 d4f341dad05f
 QUERY PLAN
-Index Scan using occurrences_year_idx on occurrences (actual…
+Index Scan using occurrences_year_idx on occurrences (actual rows=26 loops=1)
   Index Cond: ((year >= 1850) AND (year <= 1859))
 ```
 
@@ -3071,7 +3439,9 @@ Hash Join (actual rows=9 loops=1)
   ->  Seq Scan on occurrences o (actual rows=40395 loops=1)
   ->  Hash (actual rows=1 loops=1)
         Buckets: 1024  Batches: 1  Memory Usage: 9kB
-… 3 more rows
+        ->  Seq Scan on species s (actual rows=1 loops=1)
+              Filter: (slug = 'temmincks-pangolin'::text)
+              Rows Removed by Filter: 75
 ```
 
 6. With the index from the worked example, it finds the animal first, then looks up its records (a nested loop: for each row outside, an index lookup inside). `species` is read in full both times: 76 rows fit in a few pages, and no index beats that.
@@ -3099,8 +3469,11 @@ Nested Loop (actual rows=9 loops=1)
   ->  Seq Scan on species s (actual rows=1 loops=1)
         Filter: (slug = 'temmincks-pangolin'::text)
         Rows Removed by Filter: 75
-  ->  Bitmap Heap Scan on occurrences o (actual rows=9 loops…
-… 4 more rows
+  ->  Bitmap Heap Scan on occurrences o (actual rows=9 loops=1)
+        Recheck Cond: (s.id = species_id)
+        Heap Blocks: exact=6
+        ->  Bitmap Index Scan on occurrences_species_id_idx (actual rows=9 loops=1)
+              Index Cond: (species_id = s.id)
 ```
 
 7. An index on two columns. The devil's records of 2010, found through both columns at once:
@@ -3127,7 +3500,7 @@ QUERY PLAN
 Bitmap Heap Scan on occurrences (actual rows=182 loops=1)
   Recheck Cond: ((species_id = 48) AND (year = 2010))
   Heap Blocks: exact=18
-  ->  Bitmap Index Scan on occurrences_species_year_idx (act…
+  ->  Bitmap Index Scan on occurrences_species_year_idx (actual rows=182 loops=1)
         Index Cond: ((species_id = 48) AND (year = 2010))
 ```
 
@@ -3154,7 +3527,7 @@ QUERY PLAN
 Bitmap Heap Scan on occurrences (actual rows=107 loops=1)
   Recheck Cond: ((year >= 1850) AND (year <= 1899))
   Heap Blocks: exact=44
-  ->  Bitmap Index Scan on occurrences_species_year_idx (act…
+  ->  Bitmap Index Scan on occurrences_species_year_idx (actual rows=107 loops=1)
         Index Cond: ((year >= 1850) AND (year <= 1899))
 ```
 
@@ -3181,7 +3554,7 @@ country_code | 0 | 106 | -0.164075
 id | 0 | -1 | 1
 license | 0 | 2 | 0.39390513
 species_id | 0 | 71 | 0.023194969
-… 1 more row
+year | 0.056665428 | 176 | 0.6244666
 ```
 
 10. The most common values, and the estimate each gives: the frequency times the rows the planner expects. Because `d3-analyze` read every row, the estimates are exact; with the default sample they would be close.
@@ -3211,7 +3584,8 @@ MACHINE_OBSERVATION | 8418 | 8418
 MATERIAL_CITATION | 441 | 441
 MATERIAL_SAMPLE | 1805 | 1805
 OBSERVATION | 1384 | 1384
-… 2 more rows
+OCCURRENCE | 192 | 192
+PRESERVED_SPECIMEN | 10568 | 10568
 ```
 
 11. Two conditions together: the devil's records in Australia. The planner multiplies the two frequencies, as if an animal's country were chance:
@@ -3288,11 +3662,14 @@ WHERE cs.country_code = 'NP';
 -- result: d3-gist-join · 9 rows · sha256 831e30c01c92
 QUERY PLAN
 Nested Loop (actual rows=184 loops=1)
-  ->  Index Scan using country_shapes_pkey on country_shapes…
+  ->  Index Scan using country_shapes_pkey on country_shapes cs (actual rows=1 loops=1)
         Index Cond: (country_code = 'NP'::text)
-  ->  Bitmap Heap Scan on occurrences o (actual rows=184 loo…
+  ->  Bitmap Heap Scan on occurrences o (actual rows=184 loops=1)
         Filter: st_covers(cs.geom, geom)
-… 4 more rows
+        Rows Removed by Filter: 22
+        Heap Blocks: exact=24
+        ->  Bitmap Index Scan on occurrences_geom_idx (actual rows=206 loops=1)
+              Index Cond: (geom @ cs.geom)
 ```
 
 14. Records within half a degree of a point in Tasmania. (Degrees, because the lab's points are longitude and latitude; g1 and g5 measure in metres.) `ST_DWithin` widens the point into a box half a degree each way, the index finds the records in the box, and the exact distance runs on those only:
@@ -3320,8 +3697,12 @@ Nested Loop (actual rows=186 loops=1)
   ->  Seq Scan on admin1_shapes a (actual rows=1 loops=1)
         Filter: (name = 'Tasmania'::text)
         Rows Removed by Filter: 293
-  ->  Bitmap Heap Scan on occurrences o (actual rows=186 loo…
-… 5 more rows
+  ->  Bitmap Heap Scan on occurrences o (actual rows=186 loops=1)
+        Filter: st_dwithin(geom, st_pointonsurface(a.geom), '0.5'::double precision)
+        Rows Removed by Filter: 118
+        Heap Blocks: exact=39
+        ->  Bitmap Index Scan on occurrences_geom_idx (actual rows=304 loops=1)
+              Index Cond: (geom && st_expand(st_pointonsurface(a.geom), '0.5'::double precision))
 ```
 
 15. The same question written with `ST_Distance`. Same rows, but there is no box to give the index, so every record's distance is computed:
@@ -3346,11 +3727,12 @@ WHERE a.name = 'Tasmania';
 -- result: d3-distance · 7 rows · sha256 b000623aa7a8
 QUERY PLAN
 Nested Loop (actual rows=186 loops=1)
-  Join Filter: (st_distance(o.geom, st_pointonsurface(a.geom…
+  Join Filter: (st_distance(o.geom, st_pointonsurface(a.geom)) < '0.5'::double precision)
   Rows Removed by Join Filter: 40209
   ->  Seq Scan on admin1_shapes a (actual rows=1 loops=1)
         Filter: (name = 'Tasmania'::text)
-… 2 more rows
+        Rows Removed by Filter: 293
+  ->  Seq Scan on occurrences o (actual rows=40395 loops=1)
 ```
 
 16. A BRIN index on `year`, as the table is stored. A BRIN index returns page ranges, not rows; PostgreSQL counts ten rows per page in its `actual rows`. The table's 40,395 rows fill seven ranges of 128 pages, and four of them hold some record from the 1850s, so 512 pages are read and rechecked row by row:
@@ -3377,8 +3759,8 @@ Bitmap Heap Scan on occurrences (actual rows=26 loops=1)
   Recheck Cond: ((year >= 1850) AND (year <= 1859))
   Rows Removed by Index Recheck: 26264
   Heap Blocks: lossy=512
-  ->  Bitmap Index Scan on occurrences_year_brin (actual row…
-… 1 more row
+  ->  Bitmap Index Scan on occurrences_year_brin (actual rows=5120 loops=1)
+        Index Cond: ((year >= 1850) AND (year <= 1859))
 ```
 
 17. The same index on a copy stored in year order (`occurrences_by_year`; `CLUSTER` reorders a table in place, but it locks the table while it does). Now the 1850s sit in the first range only:
@@ -3404,12 +3786,12 @@ WHERE year BETWEEN 1850 AND 1859;
 ```text
 -- result: d3-brin-sorted · 6 rows · sha256 7f856cb65d9e
 QUERY PLAN
-Bitmap Heap Scan on occurrences_by_year (actual rows=26 loop…
+Bitmap Heap Scan on occurrences_by_year (actual rows=26 loops=1)
   Recheck Cond: ((year >= 1850) AND (year <= 1859))
   Rows Removed by Index Recheck: 6488
   Heap Blocks: lossy=128
-  ->  Bitmap Index Scan on occurrences_by_year_brin (actual …
-… 1 more row
+  ->  Bitmap Index Scan on occurrences_by_year_brin (actual rows=1280 loops=1)
+        Index Cond: ((year >= 1850) AND (year <= 1859))
 ```
 
 18. What each costs on disk: the BRIN index is three pages, a B-tree on the same column about a twentieth of the table.
@@ -3454,7 +3836,21 @@ id | year | month
 6004147534 | 2009 | NULL
 6004147500 | 2009 | NULL
 6004147435 | 2009 | NULL
-… 15 more rows
+6004146708 | 2009 | NULL
+6004146312 | 2009 | NULL
+6004145628 | 2009 | NULL
+6004145589 | 2009 | NULL
+6004145533 | 2009 | NULL
+6004145434 | 2009 | NULL
+6004145368 | 2009 | NULL
+6004143968 | 2009 | NULL
+6004143858 | 2009 | NULL
+6004143645 | 2009 | NULL
+6004143519 | 2009 | NULL
+6004143049 | 2009 | NULL
+6004142385 | 2009 | NULL
+6004142337 | 2009 | NULL
+6004142134 | 2009 | NULL
 ```
 
 As loaded, PostgreSQL reads every record, keeps the devil's 1,390 from the decade and sorts them to return twenty:
@@ -3482,8 +3878,9 @@ Limit (actual rows=20 loops=1)
   ->  Sort (actual rows=20 loops=1)
         Sort Key: year DESC, id DESC
         Sort Method: top-N heapsort  Memory: 26kB
-        ->  Seq Scan on occurrences (actual rows=1390 loops=…
-… 2 more rows
+        ->  Seq Scan on occurrences (actual rows=1390 loops=1)
+              Filter: ((year >= 2000) AND (year <= 2009) AND (species_id = 48))
+              Rows Removed by Filter: 39005
 ```
 
 Create the one index that lets it read just those twenty rows, with no sort and no sequential scan, and show the plan.
@@ -3513,8 +3910,8 @@ LIMIT 20;
 -- result: d3-ex · 3 rows · sha256 662b60fd19af
 QUERY PLAN
 Limit (actual rows=20 loops=1)
-  ->  Index Scan Backward using occurrences_species_year_id_…
-        Index Cond: ((species_id = 48) AND (year >= 2000) AN…
+  ->  Index Scan Backward using occurrences_species_year_id_idx on occurrences (actual rows=20 loops=1)
+        Index Cond: ((species_id = 48) AND (year >= 2000) AND (year <= 2009))
 ```
 
 **Check:** Compare your plan with the answer's: a `Limit` over an `Index Scan` or `Index Scan Backward` on your index with `actual rows=20`, its `Index Cond` holding both the animal and the years, and no `Sort` or `Seq Scan` anywhere. Then run the query itself: its twenty rows equal `d3-ex-rows`'. An index on `(species_id)` alone, or on `(year, species_id)`, still needs the `Sort`.
@@ -4145,7 +4542,14 @@ this database | CREATE | false
 this database | TEMPORARY | false
 schema learn_curriculum | CREATE | false
 schema learn_curriculum | USAGE | true
-… 8 more rows
+schema public | CREATE | false
+schema public | USAGE | true
+table species | DELETE | false
+table species | INSERT | false
+table species | SELECT | true
+table species | TRUNCATE | false
+table species | UPDATE | false
+function ST_Area(geometry) | EXECUTE | true
 ```
 
 The two grants show as `SELECT` on the table and `USAGE` on `learn_curriculum`. The other `true`s come from PUBLIC: `USAGE` on `public` and every function. The database rows are this server's answer, read from its ACLs: critwire's test database grants `CONNECT` and `TEMPORARY` only to named roles, so the role has neither. In a new database of yours PUBLIC has both, and the same block shows `true` for them; likewise the `false` for `CREATE` on `public` holds only where PUBLIC's `CREATE` is gone (a new database since PostgreSQL 15, or revoked by hand). So run the block on the server that matters instead of reasoning from the defaults. PUBLIC's privileges are harmless for reading, but "nothing else" also means other databases on the server: there, revoke `CONNECT` from PUBLIC, as critwire's test database does. As the database's owner, on a server you run (the tests never change a database's privileges, so this block isn't run here; `learn` is your lab database):
@@ -4605,7 +5009,19 @@ Amphibia | Asia | 16
 Amphibia | Europe | 2
 Amphibia | North America | 343
 Amphibia | South America | 411
-… 13 more rows
+Mammalia | Africa | 8421
+Mammalia | Asia | 2372
+Mammalia | Europe | 102
+Mammalia | North America | 2680
+Mammalia | Oceania | 3857
+Mammalia | South America | 10065
+Reptilia | Africa | 57
+Reptilia | Asia | 8
+Reptilia | Europe | 4
+Reptilia | North America | 228
+Reptilia | Oceania | 586
+Reptilia | Seven seas (open ocean) | 2
+Reptilia | South America | 4
 ```
 
 The query never mentions genus, family or `taxa`: the dimension already holds the class. Every join is from the fact to one dimension by its key, which is the shape reporting tools expect (Power BI draws each as a one-to-many relationship, p2). `Seven seas (open ocean)` is Natural Earth's continent for island countries far from any continent, such as Mauritius and Réunion. Records with no year fall out here only because the `WHERE` asks for a decade; they still join, to year `-1`.
@@ -4958,7 +5374,10 @@ Victoria | -36.9 | 227926 | 227940 | 356935 | 1.57 | 1.56
 Australian Capital Territory | -35.5 | 2308 | 2308 | 3491 | 1.51 | 1.51
 Jervis Bay Territory | -35.2 | 38 | 38 | 57 | 1.50 | 1.50
 New South Wales | -32.2 | 798508 | 798822 | 1124405 | 1.41 | 1.40
-… 4 more rows
+South Australia | -30.1 | 980495 | 980510 | 1325025 | 1.35 | 1.34
+Western Australia | -25.5 | 2528692 | 2528685 | 3143425 | 1.24 | 1.23
+Queensland | -22.6 | 1733023 | 1732687 | 2049785 | 1.18 | 1.17
+Northern Territory | -19.4 | 1352490 | 1352476 | 1531269 | 1.13 | 1.12
 ```
 
 The ellipsoid and Albers agree to within 0.1 % for every state: Tasmania is 67,697 km² as geography and 67,696 km² in Albers. Web Mercator draws it 1.81 times too large, 122,485 km². The stretch grows southward, from 1.13 for the Northern Territory to Tasmania's 1.81, and matches 1 ÷ cos² of the centroid's latitude to within 0.01. (`ST_Centroid` on SRID 4326 works in degrees, close enough to pick a latitude.)
@@ -5236,7 +5655,12 @@ ecoregions | 112 | Nested shells | 1846 | 1845 | MULTIPOLYGON | 0.0
 ecoregions | 114 | Nested shells | 13 | 12 | MULTIPOLYGON | -0.4
 ecoregions | 309 | Ring Self-intersection | 27 | 27 | MULTIPOLYGON | 0.0
 ecoregions | 320 | Nested shells | 2968 | 2966 | MULTIPOLYGON | 0.0
-… 6 more rows
+ecoregions | 466 | Ring Self-intersection | 8 | 8 | MULTIPOLYGON | 0.0
+ecoregions | 469 | Ring Self-intersection | 239 | 239 | MULTIPOLYGON | 0.0
+ecoregions | 481 | Ring Self-intersection | 41 | 41 | MULTIPOLYGON | 0.0
+ecoregions | 483 | Ring Self-intersection | 1 | 1 | MULTIPOLYGON | 0.0
+ecoregions | 505 | Ring Self-intersection | 5 | 5 | MULTIPOLYGON | 0.0
+ecoregions | 811 | Ring Self-intersection | 481 | 477 | MULTIPOLYGON | -0.2
 ```
 
 All 247 country outlines are valid; 11 shapes aren't. One is an admin-1 area, Goiás (`BRA-1294`), whose ring touches itself at a point: a "ring self-intersection" in GEOS's words, as against the bow-tie's "self-intersection", where two edges cross. Ten are RESOLVE ecoregions, 7 with a ring self-intersection and 3 with nested shells: the source has its own self-intersections, and simplifying each ecoregion to 0.05° (§4.1) moved some edges onto others. The three with nested shells are mangrove ecoregions made of many small parts (East African mangroves, 1,846 parts; Madagascar's; Indus River Delta–Arabian Sea's, 2,968), where one part ended up inside another. `ST_MakeValid` keeps every one a MultiPolygon, merges a few parts (the Arabian–Persian Gulf coastal plain desert, 811, goes from 481 to 477), and changes no area by more than 0.4 km². The eleven are pinned: this block's recorded result is checked every time the course is rebuilt, so a shape that turns invalid, or one that stops being so, shows up as a changed result.
@@ -5266,7 +5690,9 @@ NO | SJ | 2F2F11FF2 | 62100 | 100.0
 FR | RE | 2F2F11FF2 | 2542 | 100.0
 FR | GP | 2F2F11FF2 | 1540 | 100.0
 FR | MQ | 2F2F11FF2 | 1063 | 100.0
-… 3 more rows
+FR | YT | 2F2F11FF2 | 411 | 100.0
+NL | BQ | 2F2F11FF2 | 248 | 100.0
+NZ | TK | 2F2F11FF2 | 5 | 100.0
 ```
 
 `a.geom && b.geom` keeps only the pairs whose bounding boxes overlap, a test the spatial index answers (d3), before `ST_Relate` compares the shapes themselves. Eight pairs overlap, and in each the smaller outline lies wholly inside the larger: Natural Earth draws France with its overseas regions (French Guiana, Réunion, Guadeloupe, Martinique, Mayotte), Norway with Svalbard and Jan Mayen, the Netherlands with the Caribbean Netherlands and New Zealand with Tokelau, and the lab also has each of those places' own outline. Read `2F2F11FF2` in order: the interiors share an area (`2`); the larger's interior reaches beyond the smaller (`2` in third place); their boundaries share lines (`1`), the coast; and the seventh character, `F`, says no part of the smaller's interior lies outside the larger. Every outline is valid, but the layer isn't a coverage, and a point in French Guiana is in two outlines (Spatial joins, g3, counts the records this puts in two countries).
@@ -5436,7 +5862,11 @@ BJ | BF | 28
 GF | BR | 18
 EC | PE | 15
 GF | SR | 12
-… 5 more rows
+PE | BO | 6
+AR | PY | 4
+CO | BR | 4
+TZ | KE | 4
+BJ | NE | 3
 ```
 
 The disagreements are pairs of neighbours: 78 records coded US inside Mexico's outline, 28 coded Benin inside Burkina Faso's, 18 coded French Guiana inside Brazil's, 15 coded Ecuador inside Peru's, 12 coded French Guiana inside Suriname's. Each is a record a few kilometres over a border, a border the 1:50m outline draws a few kilometres off, or a publisher's country that isn't where the point is; the query can't say which. Distance and overlay (g4) measures how close to a border such records lie.
@@ -5561,7 +5991,8 @@ eco_id | name | biome | km2 | pct
 458 | Costa Rican seasonal moist forests | Tropical & Subtropical Moist Broadleaf Forests | 8400 | 16.4
 506 | Talamancan montane forests | Tropical & Subtropical Moist Broadleaf Forests | 8311 | 16.2
 527 | Central American dry forests | Tropical & Subtropical Dry Broadleaf Forests | 6062 | 11.8
-… 2 more rows
+617 | Southern Mesoamerican Pacific mangroves | Mangroves | 637 | 1.2
+613 | Mesoamerican Gulf-Caribbean mangroves | Mangroves | 198 | 0.4
 ```
 
 Seven ecoregions reach into Costa Rica, led by the Isthmian-Atlantic moist forests (17,288 km², 33.7 %). Five are moist or dry broadleaf forest; the other two are mangroves along the coasts, Southern Mesoamerican Pacific (637 km²) and Mesoamerican Gulf-Caribbean (198 km²). `ST_Intersects` in the `ON` clause picks the ecoregions, with the index; `ST_Intersection` in the `SELECT` cuts only those seven. The shares add up to 97.3 %, not 100: the Lab asks why.
@@ -5623,7 +6054,12 @@ all | NULL | 678.2
 458+527 | 212111212 | 143.8
 458+506 | 212111212 | 76.3
 458+471 | 212101212 | 62.0
-… 6 more rows
+471+506 | 212111212 | 53.5
+471+617 | 212101212 | 44.4
+527+617 | 212111212 | 41.9
+458+470 | 212101212 | 31.8
+458+617 | 212101212 | 25.2
+470+613 | 212101212 | 17.6
 ```
 
 Ten pairs overlap, 678.2 km² in all: the 675 km² that step 1's pieces counted twice (a few square kilometres lie in three ecoregions at once, and come into three pairs). The largest are between neighbours along long borders: the Isthmian-Atlantic moist forests and the Talamancan montane forests (181.7 km²), the seasonal moist and the dry forests (143.8). Each is a thin strip along a border that each ecoregion, simplified on its own, drew in a slightly different place. Compare the matrices with g2's `2F2F11FF2`, a territory wholly inside its country: here the third and seventh characters are `2` too, so each piece also reaches outside the other. These are partial overlaps between shapes that are each valid: the layer isn't a coverage, and nothing about one row says so. Pieces that overlap are counted twice by any sum over them, as step 1's was; a partition (each overlap given to one ecoregion, each gap to the nearest) would need rules of its own, and the honest report is the overlay's error: here about 1.3 % of the country in overlaps and 4.0 % in gaps.
@@ -5792,8 +6228,8 @@ LIMIT 5;
 -- result: g5-knn-plan · 3 rows · sha256 c1ec5c12ff81
 QUERY PLAN
 Limit (actual rows=5 loops=1)
-  ->  Index Scan using occurrences_geom_idx on occurrences o…
-        Order By: (geom <-> '0101000020E6100000C3F5285C8F6A6…
+  ->  Index Scan using occurrences_geom_idx on occurrences o (actual rows=5 loops=1)
+        Order By: (geom <-> '0101000020E6100000C3F5285C8F6A6240713D0AD7A37045C0'::geometry)
 ```
 
 The index scan reads the records in order of distance and stops when `Limit` has five: 5 rows read of 40,395, and no `Sort`.
@@ -5832,7 +6268,7 @@ id | km | degrees | east_deg | north_deg | by_degrees | by_metres
 6004133858 | 8.003 | 0.0738 | 0.023 | -0.070 | 17 | 18
 6004134874 | 8.003 | 0.0738 | 0.023 | -0.070 | 18 | 19
 6004136872 | 8.003 | 0.0738 | 0.023 | -0.070 | 19 | 20
-… 1 more row
+6004137205 | 8.003 | 0.0738 | 0.023 | -0.070 | 20 | 21
 ```
 
 Record 6004135264 is 7.997 km from the point, the 16th nearest in metres, but 30th by `<->`. It lies to the south-west, 0.065° west and 0.054° south: 0.0844° by `<->`. Thirteen records 8.003 km away, nearly due south (0.023° east, 0.070° south), are only 0.0738° away by `<->`, so they take ranks 16 to 28 ahead of it, and so does one 8.185 km away. At 42.88° south a degree of longitude is about 81.7 km on the ground and a degree of latitude about 111.1 km, so `<->` counts the west part 1.36 times too long. The 20 nearest by degrees miss the 16th nearest in metres and take the 21st instead. The difference here is metres, but it grows towards the poles and with the distances involved; a list ranked by `<->` on SRID 4326 is a list of candidates, not an answer in metres.
@@ -5857,7 +6293,7 @@ WHERE ST_DWithin(o.geom::geography, ST_SetSRID(ST_Point(147.33, -42.88), 4326)::
 -- result: g5-cast-plan · 3 rows · sha256 05bf25e03416
 QUERY PLAN
 Seq Scan on occurrences o (actual rows=55 loops=1)
-  Filter: st_dwithin((geom)::geography, '0101000020E6100000C…
+  Filter: st_dwithin((geom)::geography, '0101000020E6100000C3F5285C8F6A6240713D0AD7A37045C0'::geography, '20000'::double precision, true)
   Rows Removed by Filter: 40340
 ```
 
@@ -5883,11 +6319,11 @@ WHERE ST_DWithin(o.geom::geography, ST_SetSRID(ST_Point(147.33, -42.88), 4326)::
 -- result: g5-geography-index · 6 rows · sha256 00b2f96fdafb
 QUERY PLAN
 Bitmap Heap Scan on occurrences o (actual rows=55 loops=1)
-  Filter: st_dwithin((geom)::geography, '0101000020E6100000C…
+  Filter: st_dwithin((geom)::geography, '0101000020E6100000C3F5285C8F6A6240713D0AD7A37045C0'::geography, '20000'::double precision, true)
   Rows Removed by Filter: 11
   Heap Blocks: exact=19
-  ->  Bitmap Index Scan on occurrences_geography_idx (actual…
-… 1 more row
+  ->  Bitmap Index Scan on occurrences_geography_idx (actual rows=66 loops=1)
+        Index Cond: ((geom)::geography && _st_expand('0101000020E6100000C3F5285C8F6A6240713D0AD7A37045C0'::geography, '20000'::double precision))
 ```
 
 The index finds 66 records whose boxes come within 20 km of the point, the exact test keeps the same 55, and only the pages holding the 66 are read (`Heap Blocks`), not the whole table. The query didn't change: only the index did.
@@ -5955,8 +6391,8 @@ LIMIT 20;
 -- result: g5-ex · 3 rows · sha256 ce122751eb76
 QUERY PLAN
 Limit (actual rows=20 loops=1)
-  ->  Index Scan using occurrences_geography_idx on occurren…
-        Order By: ((geom)::geography <-> '0101000020E6100000…
+  ->  Index Scan using occurrences_geography_idx on occurrences o (actual rows=20 loops=1)
+        Order By: ((geom)::geography <-> '0101000020E6100000C3F5285C8F6A6240713D0AD7A37045C0'::geography)
 ```
 
 **Check:** Compare your plan with the answer's: a `Limit` over an `Index Scan` on your index with `actual rows=20`, its `Order By` on `(geom)::geography <->`, and no `Sort` or `Seq Scan` anywhere. Run the query itself: record 6004135264 is 16th, as in g5-degrees' `by_metres`. On a sphere the distances differ from `ST_Distance`'s on the ellipsoid by a few metres in 7 km (7,088 m against 7,081 m for the eleven records at one spot), which can swap two records whose distances are that close; sort the 20 by `ST_Distance` if that matters. Ordering by `ST_Distance(geom::geography, …)` instead gives the right rows too, but measures all 40,395 and sorts them. Taking 40 candidates by `<->` on `geom` and sorting them by metres also finds the 16th here, through the existing index, but nothing in the query says 40 is enough.
@@ -6338,9 +6774,15 @@ habitat_code | name | records
 109 | Forest – Subtropical/tropical moist montane | 87
 106 | Forest – Subtropical/tropical moist lowland | 30
 307 | Shrubland – Subtropical/tropical high altitude | 23
-507 | Wetlands (inland) – Permanent freshwater marshes/pools (unde… | 21
+507 | Wetlands (inland) – Permanent freshwater marshes/pools (under 8 ha) | 21
 1401 | Arable Land | 13
-… 7 more rows
+108 | Forest – Subtropical/tropical swamp | 12
+1405 | Urban Areas | 6
+306 | Shrubland – Subtropical/tropical moist | 3
+1403 | Plantations | 3
+900 | Marine Neritic | 2
+503 | Wetlands (inland) – Shrub dominated wetlands | 1
+1200 | Marine Intertidal | 1
 ```
 
 All 202 records in the window have a class: the window has no nodata cells. 87 are on moist montane forest, 30 on moist lowland forest, 23 on high-altitude shrubland, and 21 on small freshwater marshes, a class with 0.1 % of the window's land (step 3). Arable land, over a third of the cells, holds 13. Records gather where people go to look, so these counts describe the recording as much as the animals; s6 compares records with the classes' areas.
@@ -6374,7 +6816,21 @@ habitat_code | cells
 106 | 102946
 306 | 36961
 1405 | 33473
-… 15 more rows
+1403 | 33385
+307 | 29887
+108 | 10318
+1402 | 6361
+900 | 6329
+500 | 1113
+507 | 653
+201 | 563
+803 | 294
+503 | 256
+1200 | 168
+407 | 85
+511 | 49
+105 | 15
+1206 | 13
 ```
 
 693,893 of the window's 698,896 cells have their centre inside the outline. The other 5,003 are the sea in its north-east corner, all of them marine neritic (900). Another 6,329 marine neritic cells lie inside the outline, along the coast: a 1:50m outline and a 100 m map don't draw the same coastline (g3, g5). The 20 classes run from arable land, 253,016 cells, to tidepools, 13.
@@ -6426,7 +6882,21 @@ habitat_code | name | cells | map_km2 | est_km2 | pct
 106 | Forest – Subtropical/tropical moist lowland | 102946 | 1029.46 | 1006.14 | 14.8
 306 | Shrubland – Subtropical/tropical moist | 36961 | 369.61 | 361.29 | 5.3
 1405 | Urban Areas | 33473 | 334.73 | 327.59 | 4.8
-… 15 more rows
+1403 | Plantations | 33385 | 333.85 | 326.53 | 4.8
+307 | Shrubland – Subtropical/tropical high altitude | 29887 | 298.87 | 292.46 | 4.3
+108 | Forest – Subtropical/tropical swamp | 10318 | 103.18 | 100.83 | 1.5
+1402 | Pastureland | 6361 | 63.61 | 62.22 | 0.9
+900 | Marine Neritic | 6329 | 63.29 | 61.88 | 0.9
+500 | Wetlands (inland) | 1113 | 11.13 | 10.89 | 0.2
+507 | Wetlands (inland) – Permanent freshwater marshes/pools (under 8 ha) | 653 | 6.53 | 6.38 | 0.1
+201 | Savanna - Dry | 563 | 5.63 | 5.51 | 0.1
+803 | Desert – Cold | 294 | 2.94 | 2.88 | 0.0
+503 | Wetlands (inland) – Shrub dominated wetlands | 256 | 2.56 | 2.50 | 0.0
+1200 | Marine Intertidal | 168 | 1.68 | 1.64 | 0.0
+407 | Grassland – Subtropical/tropical high altitude | 85 | 0.85 | 0.83 | 0.0
+511 | Wetlands (inland) – Alpine wetlands (inc. temporary waters from snowmelt) | 49 | 0.49 | 0.48 | 0.0
+105 | Forest – Subtropical/tropical dry | 15 | 0.15 | 0.15 | 0.0
+1206 | Tidepools | 13 | 0.13 | 0.13 | 0.0
 ```
 
 The window's land inside the outline is an estimated 6,785.90 km², from 836 area calls instead of 693,893. Each class's map area, cells × 0.01 km², is 2.3 % above its estimate: at 10° N a cell covers 0.978 of an equator cell (the worked example). Arable land is 36.5 % of the area, moist montane forest 25.7 % and moist lowland forest 14.8 %; the marsh class with 21 records, 0.1 %.
@@ -6514,7 +6984,7 @@ error | countries | largest_km2 | outline_km2 | est_km2 | est_over_outline | wor
 all | 247 | 16973548.42 | 146715521 | 146579614 | 0.999074 | NULL
 under 1 % | 215 | 16973548.42 | 146711158 | 146575271 | 0.999074 | NULL
 1 to 5 % | 21 | 430.33 | 3957 | 3951 | 0.998359 | NULL
-5 to 20 % | 8 | 134.94 | 390 | 375 | 0.961755 | SX -17.3, MF +10.6, CC -9.8, MO -6.2, PN +5.9, BL -5.8, VG -…
+5 to 20 % | 8 | 134.94 | 390 | 375 | 0.961755 | SX -17.3, MF +10.6, CC -9.8, MO -6.2, PN +5.9, BL -5.8, VG -5.7, BM -5.1
 20 % or more | 3 | 10.21 | 16 | 17 | 1.050974 | VA -100.0, TV +28.9, TK -28.6
 ```
 
@@ -6570,7 +7040,36 @@ NULL | NULL | 51297.88 | 51199.23 | -0.2 | 99.99
 109 | Forest – Subtropical/tropical moist montane | 13115.84 | 13095.13 | -0.2 | 25.57
 106 | Forest – Subtropical/tropical moist lowland | 7127.03 | 7108.44 | -0.3 | 13.89
 201 | Savanna - Dry | 3533.35 | 3528.48 | -0.1 | 6.89
-… 30 more rows
+105 | Forest – Subtropical/tropical dry | 2242.40 | 2236.93 | -0.2 | 4.37
+1403 | Plantations | 2122.75 | 2107.19 | -0.7 | 4.14
+306 | Shrubland – Subtropical/tropical moist | 1941.93 | 1932.61 | -0.5 | 3.79
+307 | Shrubland – Subtropical/tropical high altitude | 1930.12 | 1922.46 | -0.4 | 3.76
+1405 | Urban Areas | 637.86 | 635.29 | -0.4 | 1.24
+900 | Marine Neritic | 507.14 | 513.68 | 1.3 | 0.99
+108 | Forest – Subtropical/tropical swamp | 440.10 | 438.16 | -0.4 | 0.86
+1402 | Pastureland | 387.41 | 384.76 | -0.7 | 0.76
+107 | Forest – Subtropical/tropical mangrove vegetation above high tide level | 302.26 | 302.48 | 0.1 | 0.59
+500 | Wetlands (inland) | 239.05 | 238.52 | -0.2 | 0.47
+909 | Seagrass (Submerged) | 183.82 | 186.81 | 1.6 | 0.36
+507 | Wetlands (inland) – Permanent freshwater marshes/pools (under 8 ha) | 107.09 | 107.11 | 0.0 | 0.21
+503 | Wetlands (inland) – Shrub dominated wetlands | 79.94 | 80.44 | 0.6 | 0.16
+505 | Wetlands (inland) – Permanent freshwater lakes (over 8 ha) | 79.67 | 79.61 | -0.1 | 0.16
+1200 | Marine Intertidal | 71.61 | 72.18 | 0.8 | 0.14
+100 | Forest | 27.69 | 27.63 | -0.2 | 0.05
+908 | Marine Neritic – Coral Reef | 27.20 | 28.94 | 6.4 | 0.05
+305 | Shrubland – Subtropical/tropical dry | 15.97 | 15.91 | -0.4 | 0.03
+803 | Desert – Cold | 13.80 | 13.74 | -0.4 | 0.03
+515 | Wetlands (inland) – Seasonal/intermittent saline, brackish or alkaline lakes and flats | 10.20 | 10.28 | 0.7 | 0.02
+501 | Wetlands (inland) – Permanent rivers/streams/creeks (includes waterfalls) | 8.98 | 8.55 | -4.8 | 0.02
+502 | Wetlands (inland) – Seasonal/intermittent/irregular rivers/streams/creeks | 4.56 | 4.38 | -3.9 | 0.01
+407 | Grassland – Subtropical/tropical high altitude | 4.51 | 4.48 | -0.6 | 0.01
+511 | Wetlands (inland) – Alpine wetlands (inc. temporary waters from snowmelt) | 2.45 | 2.44 | -0.5 | 0.00
+1206 | Tidepools | 1.53 | 1.54 | 0.8 | 0.00
+1207 | Mangrove Submerged Roots | 1.18 | 1.20 | 2.0 | 0.00
+506 | Wetlands (inland) – Seasonal/intermittent freshwater lakes (over 8 ha) | 1.06 | 1.03 | -2.4 | 0.00
+406 | Grassland – Subtropical/tropical seasonally wet/flooded | 0.40 | 0.39 | -3.0 | 0.00
+300 | Shrubland | 0.35 | 0.35 | -0.8 | 0.00
+405 | Grassland – Subtropical/tropical dry | 0.05 | 0.05 | 2.3 | 0.00
 ```
 
 Over all of Costa Rica the two methods differ by 0.2 %: 51,199.23 km² by method 3 against 51,297.88 km² by method 1, whose cells cover 99.99 % of the outline's area. Every class over 100 km² agrees within 1 % except two marine ones, and the eight largest, each over 1,900 km², within 0.7 %. The marine classes come out larger by method 3: coral reef (908) by 6.4 %, seagrass (909) 1.6 % and marine neritic (900) 1.3 %. A 1 km cell on the coast whose centre is inside the outline counts whole, sea included: the border cells of the Concept. Rivers and streams (501, 502) come out 4.8 and 3.9 % smaller. Classes this small, a median of 5 and 3 cells of 100 m in each 1 km cell they touch, carry the largest relative differences, since a few cells either way is a large share of them. For a country this size, the published summary stands for the 100 m map to within 1 % for its main classes; read the small and coastal ones as rough.
@@ -6642,7 +7141,14 @@ NULL | 3953.67 | 3944.68 | -0.2 | 2.7
 304 | 739.01 | 738.71 | 0.0 | 2.1
 305 | 10.53 | 10.57 | 0.4 | 0.0
 404 | 57.52 | 57.78 | 0.4 | 5.6
-… 8 more rows
+500 | 45.18 | 44.55 | -1.4 | 8.3
+900 | 195.82 | 193.51 | -1.2 | 14.2
+909 | 116.89 | 115.58 | -1.1 | 11.4
+1200 | 15.75 | 15.32 | -2.8 | 5.3
+1401 | 20.03 | 20.07 | 0.2 | 0.4
+1402 | 1054.65 | 1051.64 | -0.3 | 1.4
+1403 | 96.11 | 96.05 | -0.1 | 1.9
+1405 | 64.32 | 63.37 | -1.5 | 14.9
 ```
 
 **Check:** Over the window's land the methods differ by 0.2 %: 3,944.68 km² by method 3 against 3,953.67 km² by method 1. The classes that differ most, by 1.1 to 2.8 %, are intertidal (1200), urban areas (1405), inland wetlands (500), marine neritic (900) and seagrass (909): 5 to 15 % of their area lies in 1 km cells the outline crosses, where method 3 takes the whole cell or none of it. Classes away from the coast agree within 0.4 %, and what's left there is the grids' misfit: a 1 km cell spans 11.04 cells of 100 m, so a whole one holds 121, 132 or 144 of their centres, and sharing its area among them is close, not exact. 003 §5 found the same pattern, larger, for Trinidad and Tobago and for Åland on 1:10m outlines: marine classes +12.5 % and +13.9 %, with three quarters of their area in border cells. The comparison judges the summary's method, not the map: both columns are estimates from the same classification.
@@ -6696,7 +7202,8 @@ PRESERVED_SPECIMEN | 10568 | 26.2 | 67
 MACHINE_OBSERVATION | 8418 | 20.8 | 22
 MATERIAL_SAMPLE | 1805 | 4.5 | 47
 OBSERVATION | 1384 | 3.4 | 5
-… 2 more rows
+MATERIAL_CITATION | 441 | 1.1 | 16
+OCCURRENCE | 192 | 0.5 | 11
 ```
 
 `sum(count(*)) OVER ()` is a window over the grouped rows (f4): the total of all groups, beside each one, so each row can show its share. Human observations are 43.5 % of the 40,395 records and preserved specimens 26.2 %. Machine observations are 20.8 %, from only 22 of the sample's 71 species: a few species carry nearly all the devices. The two rows below the cut are `MATERIAL_CITATION` (441) and `OCCURRENCE` (192).
@@ -6732,7 +7239,39 @@ Golden-rumped Sengi | 1613 | 11 | 1583 | 98.1
 Jaguar | 2000 | 25 | 1948 | 97.4
 Dama Gazelle | 403 | 9 | 390 | 96.8
 Golden Poison Frog | 299 | 5 | 287 | 96
-… 33 more rows
+Indri | 1894 | 10 | 1805 | 95.3
+Grévy's Zebra | 321 | 18 | 257 | 80.1
+Tiger | 2000 | 38 | 1585 | 79.3
+Greater Bilby | 2000 | 10 | 1537 | 76.9
+Sumatran Orangutan | 111 | 7 | 81 | 73
+Asian Elephant | 2000 | 22 | 1457 | 72.9
+Tasmanian Devil | 2000 | 9 | 1413 | 70.7
+Cheetah | 2000 | 32 | 1343 | 67.2
+Pig-nosed Turtle | 1022 | 17 | 687 | 67.2
+Baird's Tapir | 853 | 38 | 570 | 66.8
+Chimpanzee | 2000 | 36 | 1316 | 65.8
+Maned Wolf | 1128 | 22 | 710 | 62.9
+Axolotl | 229 | 15 | 113 | 49.3
+African Wild Dog | 204 | 24 | 89 | 43.6
+Northern Hairy-nosed Wombat | 107 | 5 | 46 | 43
+Andean Bear | 2000 | 43 | 858 | 42.9
+Sunda Pangolin | 214 | 19 | 91 | 42.5
+Black Rhinoceros | 422 | 21 | 179 | 42.4
+Giant Anteater | 2000 | 67 | 831 | 41.6
+Black-footed Ferret | 128 | 21 | 51 | 39.8
+Blanding's Turtle | 482 | 22 | 188 | 39
+Hellbender | 552 | 20 | 196 | 35.5
+Giant Armadillo | 489 | 37 | 173 | 35.4
+Giant Otter | 611 | 32 | 209 | 34.2
+Darwin Frog | 125 | 14 | 41 | 32.8
+Brown-throated Sloth | 709 | 50 | 216 | 30.5
+Coastal Tailed Frog | 2000 | 31 | 580 | 29
+African Savanna Elephant | 2000 | 48 | 483 | 24.2
+Red-eyed Tree Frog | 938 | 29 | 224 | 23.9
+Lowland Tapir | 2000 | 48 | 425 | 21.3
+Suriname Toad | 308 | 38 | 53 | 17.2
+Spiny Softshell Turtle | 2000 | 53 | 329 | 16.5
+Aardvark | 158 | 32 | 24 | 15.2
 ```
 
 Of the 38 species with at least 100 records, 17 have more than half from one dataset and 6 have 90 % or more. Livingstone's flying fox's 109 come from a single dataset, the golden-rumped sengi's 98.1 % from one biodiversity survey, the jaguar's 97.4 % from one dataset. For these species, any pattern in the records is first a pattern in one project's work.
@@ -6796,7 +7335,13 @@ Tasmanian Museum and Art Gallery provider for OZCAM | MATERIAL_SAMPLE | 558 | 27
 Tasmanian Natural Values Atlas | OCCURRENCE | 46 | 2.3 | 2005 | 2010
 Tasmanian Museum and Art Gallery provider for OZCAM | PRESERVED_SPECIMEN | 10 | 0.5 | NULL | NULL
 Museums Victoria provider for OZCAM | PRESERVED_SPECIMEN | 5 | 0.3 | NULL | NULL
-… 7 more rows
+Australian Museum provider for OZCAM | PRESERVED_SPECIMEN | 3 | 0.2 | NULL | NULL
+MVZ Mammal Collection (Arctos) | PRESERVED_SPECIMEN | 3 | 0.2 | 1954 | 1955
+South Australian Museum Adelaide provider for OZCAM | PRESERVED_SPECIMEN | 3 | 0.2 | 1907 | 1909
+MSB Mammal Collection (Arctos) | PRESERVED_SPECIMEN | 2 | 0.1 | 2015 | 2017
+Northern Territory Museum and Art Gallery provider for OZCAM | PRESERVED_SPECIMEN | 1 | 0.1 | 1930 | 1930
+Queensland Museum provider for OZCAM | PRESERVED_SPECIMEN | 1 | 0.1 | NULL | NULL
+Tasmanian Museum and Art Gallery provider for OZCAM | HUMAN_OBSERVATION | 1 | 0.1 | NULL | NULL
 ```
 
 The devil's 2,000 records are 70.7 % the Tasmanian Natural Values Atlas (1,367 `OBSERVATION` and 46 `OCCURRENCE`) and 27.9 % material samples, such as tissue, at the Tasmanian Museum and Art Gallery (558 `MATERIAL_SAMPLE`, 2000 to 2023); the other 9 rows are museum specimens and one observation. The atlas's first year, 1599, comes before the first European sighting of Tasmania (1642): a date to check before trusting a time series (Quality and provenance, e4). 20 of the 28 museum specimens have no year at all.
@@ -6865,7 +7410,51 @@ African Savanna Elephant | Mammal Diversity Database | 34 | 24 | 10
 Giant Pangolin | Mammal Diversity Database | 17 | 7 | 10
 Cheetah | Mammal Diversity Database | 21 | 13 | 8
 African Wild Dog | Mammal Diversity Database | 19 | 11 | 8
-… 45 more rows
+Temminck's Pangolin | Mammal Diversity Database | 19 | 12 | 7
+Giant Anteater | Mammal Diversity Database | 15 | 11 | 4
+Black Rhinoceros | Mammal Diversity Database | 12 | 8 | 4
+Dama Gazelle | Mammal Diversity Database | 5 | 2 | 3
+Chimpanzee | Mammal Diversity Database | 20 | 18 | 2
+Brown-throated Sloth | Mammal Diversity Database | 12 | 10 | 2
+Giant Armadillo | Mammal Diversity Database | 11 | 10 | 1
+Baird's Tapir | Mammal Diversity Database | 8 | 7 | 1
+Sunda Pangolin | Mammal Diversity Database | 7 | 6 | 1
+Addax | Mammal Diversity Database | 3 | 2 | 1
+Eastern Long-beaked Echidna | Mammal Diversity Database | 2 | 1 | 1
+Hirola | Mammal Diversity Database | 2 | 1 | 1
+Western Long-beaked Echidna | Mammal Diversity Database | 1 | 0 | 1
+Ili Pika | Mammal Diversity Database | 1 | 0 | 1
+Jaguar | Mammal Diversity Database | 19 | 19 | 0
+Asian Elephant | Mammal Diversity Database | 13 | 13 | 0
+Tiger | Mammal Diversity Database | 11 | 11 | 0
+Lowland Tapir | Mammal Diversity Database | 11 | 11 | 0
+Giant Otter | Mammal Diversity Database | 10 | 10 | 0
+African Forest Elephant | Mammal Diversity Database | 6 | 6 | 0
+Maned Wolf | Mammal Diversity Database | 6 | 6 | 0
+Andean Bear | Mammal Diversity Database | 5 | 5 | 0
+Red Panda | Mammal Diversity Database | 4 | 4 | 0
+Indian Pangolin | Mammal Diversity Database | 4 | 4 | 0
+Saola | Mammal Diversity Database | 2 | 2 | 0
+Grévy's Zebra | Mammal Diversity Database | 2 | 2 | 0
+Hispaniolan Solenodon | Mammal Diversity Database | 2 | 2 | 0
+Aye-aye | Mammal Diversity Database | 1 | 1 | 0
+Black-footed Ferret | Mammal Diversity Database | 1 | 1 | 0
+Okapi | Mammal Diversity Database | 1 | 1 | 0
+Pygmy Three-toed Sloth | Mammal Diversity Database | 1 | 1 | 0
+Northern Hairy-nosed Wombat | Mammal Diversity Database | 1 | 1 | 0
+De Winton's Golden Mole | Mammal Diversity Database | 1 | 1 | 0
+Ethiopian Wolf | Mammal Diversity Database | 1 | 1 | 0
+Golden Snub-nosed Monkey | Mammal Diversity Database | 1 | 1 | 0
+Greater Bilby | Mammal Diversity Database | 1 | 1 | 0
+Sumatran Orangutan | Mammal Diversity Database | 1 | 1 | 0
+Vancouver Island Marmot | Mammal Diversity Database | 1 | 1 | 0
+Goodfellow's Tree-kangaroo | Mammal Diversity Database | 1 | 1 | 0
+Javan Rhinoceros | Mammal Diversity Database | 1 | 1 | 0
+Livingstone's Flying Fox | Mammal Diversity Database | 1 | 1 | 0
+Golden-rumped Sengi | Mammal Diversity Database | 1 | 1 | 0
+Tasmanian Devil | Mammal Diversity Database | 1 | 1 | 0
+Giant Panda | Mammal Diversity Database | 1 | 1 | 0
+Indri | Mammal Diversity Database | 1 | 1 | 0
 ```
 
    These 50 rows start with the Aardvark: MDD lists it in 42 countries, 19 with open records and 23 without. The African Savanna Elephant has 10 of 34 without, and the Giant Pangolin 10 of 17. A gap says where open records were shared, and nothing about whether the animal is still there.
@@ -6899,7 +7488,7 @@ ORDER BY s.id, m.country, m.origin, m.presence, m.sourceKey;
 ```text
 -- result: s1-listed-conflicts · 2 rows · sha256 9557e3eb4326
 animal | country | origin | presence | source | url
-Black Rhinoceros | South Africa | introduced | present | Global Register of Introduced and Invasive Species - South A… | https://www.gbif.org/species/134848921
+Black Rhinoceros | South Africa | introduced | present | Global Register of Introduced and Invasive Species - South Africa | https://www.gbif.org/species/134848921
 Black Rhinoceros | South Africa | native-or-pre-1500 | present | Mammal Diversity Database | https://www.mammaldiversity.org/taxon/1006113
 ```
 
@@ -6942,10 +7531,65 @@ Grévy's Zebra | 321 | 2008 | 257 | 80.1
 Tiger | 2000 | 2021 | 1202 | 60.1
 Livingstone's Flying Fox | 109 | 2016 | 61 | 56
 Golden-rumped Sengi | 1613 | 2021 | 763 | 47.3
-… 33 more rows
+Cheetah | 2000 | 2007 | 919 | 46
+Andean Bear | 2000 | 2017 | 789 | 39.5
+Indri | 1894 | 2017 | 649 | 34.3
+Chimpanzee | 2000 | 1972 | 646 | 32.3
+Baird's Tapir | 853 | 2015 | 239 | 28
+Jaguar | 2000 | 2015 | 542 | 27.1
+African Savanna Elephant | 2000 | 2015 | 475 | 23.8
+Lowland Tapir | 2000 | 2009 | 474 | 23.7
+Greater Bilby | 2000 | 2021 | 428 | 21.4
+Sumatran Orangutan | 111 | 2019 | 23 | 20.7
+Black Rhinoceros | 422 | 1990 | 74 | 17.5
+Coastal Tailed Frog | 2000 | 1984 | 326 | 16.3
+Giant Otter | 611 | 2019 | 98 | 16
+Pig-nosed Turtle | 1022 | 2008 | 160 | 15.7
+Tasmanian Devil | 2000 | 2004 | 285 | 14.3
+Aardvark | 158 | 2017 | 22 | 13.9
+African Wild Dog | 204 | 2018 | 28 | 13.7
+Darwin Frog | 125 | 1983 | 17 | 13.6
+Axolotl | 229 | 1971 | 31 | 13.5
+Giant Anteater | 2000 | 2017 | 264 | 13.2
+Maned Wolf | 1128 | 2018 | 149 | 13.2
+Giant Armadillo | 489 | 2019 | 62 | 12.7
+Red-eyed Tree Frog | 938 | 1964 | 112 | 11.9
+Asian Elephant | 2000 | 2006 | 211 | 10.6
+Hellbender | 552 | 1960 | 58 | 10.5
+Black-footed Ferret | 128 | 1982 | 12 | 9.4
+Northern Hairy-nosed Wombat | 107 | 1983 | 10 | 9.3
+Blanding's Turtle | 482 | 1979 | 43 | 8.9
+Brown-throated Sloth | 709 | 2011 | 62 | 8.7
+Suriname Toad | 308 | 1962 | 24 | 7.8
+Dama Gazelle | 403 | 1981 | 23 | 5.7
+Spiny Softshell Turtle | 2000 | 1976 | 87 | 4.4
+Sunda Pangolin | 214 | 2014 | 9 | 4.2
 ```
 
 **Check:** Four species have half or more of their records in one year: the golden poison frog (251 of 299 in 2017, 83.9 %), Grévy's zebra (257 of 321 in 2008, 80.1 %), the tiger (1,202 of 2,000 in 2021, 60.1 %) and Livingstone's flying fox (61 of 109 in 2016, 56 %). Each peak is one project: the frog's year is one population survey in Colombia, the zebra's one aerial census in Kenya, and 1,198 of the tiger's are photographs of tigers posted on Facebook in India, gathered into one dataset. The cheetah's busiest year, 2007, is 919 fixes from one tracking study. A chart of records by year shows when projects ran, not when animals were common. Without `WHERE year IS NOT NULL`, the records with no year form a group of their own, and for 11 species it outnumbers every real year (the spiny softshell turtle's 362 against 87 in 1976), so the "busiest year" comes out empty.
+
+The tiger's 2021 records by dataset, the 1,198 among them:
+
+```sql
+-- q: s1-tiger-2021
+-- status: ran
+SELECT d.title, count(*) AS records
+FROM occurrences AS o
+JOIN species AS s ON s.id = o.species_id
+JOIN datasets AS d ON d.dataset_key = o.dataset_key
+WHERE s.common_name = 'Tiger' AND o.year = 2021
+GROUP BY d.dataset_key, d.title
+ORDER BY records DESC, d.title, d.dataset_key;
+```
+
+```text
+-- result: s1-tiger-2021 · 4 rows · sha256 b2850710884a
+title | records
+Bengal Tiger (Panthera tigris) Sighting based on Photographs from Facebook in India | 1198
+India Biodiversity Portal publication grade dataset | 2
+Global Roadkill Data: a dataset on terrestrial vertebrate mortality caused by collision with vehicles (Opportunistic Records) | 1
+Mammal occurrence records (2020-23) in the Valparai Plateau and Anamalai Tiger Reserve, Western Ghats, India | 1
+```
 
 **Dialects:**
 - **PostgreSQL:** `count(DISTINCT (a, b))` counts distinct pairs through a row value; `ILIKE` matches without regard to case; `round(x, 1)` takes a `numeric`, which `100.0 * count(*)` already is.
@@ -7042,6 +7686,36 @@ distinct locations | 913 | 0 | 2298.4 | 4194.3 | 0.548 | -26.1
 ```
 
 Counting every record, 1,109 of the 1,784 records on the main island sit on exactly the same spot as another record, so their nearest-neighbour distance is 0. The mean distance is 985.8 m where randomness gives 3,000.5 m: R = 0.329, z −54.3. Counting the 913 distinct locations once, R = 0.548 (z −26.1). Both are far below 1, so the records are clustered either way; the duplicates make it look twice as strong. The 1,784 are fewer than the quadrats' 1,972 because a hexagon that touches land reaches past the outline: 188 records lie in a cell but outside the island, at most 4.2 km from it. A z-score beyond ±1.96 means a mean distance this far from the expected, in either direction, would happen by chance less than 5 % of the time.
+
+The 188 records in a cell but off the main island, and the farthest of them from its outline:
+
+```sql
+-- q: s2-off-island
+-- status: ran
+-- engine: postgis
+WITH island AS (
+  SELECT (part).geom
+  FROM (SELECT ST_Dump(ST_Transform(geom, 3577)) AS part
+        FROM admin1_shapes WHERE country_code = 'AU' AND name = 'Tasmania') AS parts
+  ORDER BY ST_Area((part).geom) DESC
+  LIMIT 1
+), devils AS (
+  SELECT o.id, ST_Transform(o.geom, 3577) AS geom
+  FROM occurrences AS o JOIN species AS s ON s.id = o.species_id
+  WHERE s.scientific_name = 'Sarcophilus harrisii'
+)
+SELECT count(*) AS records,
+       round((max(ST_Distance(d.geom, island.geom)) / 1000)::numeric, 1) AS farthest_km
+FROM devils AS d, island
+WHERE NOT ST_Contains(island.geom, d.geom)
+  AND EXISTS (SELECT 1 FROM s4_cells AS c WHERE c.edge_m = 5000 AND ST_Contains(c.geom, d.geom));
+```
+
+```text
+-- result: s2-off-island · 1 row · sha256 deac8346cd8e
+records | farthest_km
+188 | 4.2
+```
 
 2. DBSCAN with `eps` 2 km and `minpoints` 20 (ArcGIS Pro's Density-based Clustering, DBSCAN method). `ST_ClusterDBSCAN` is a window function: it gives each point its cluster's number, or `NULL` for noise:
 
@@ -7231,7 +7905,12 @@ edge_m | neighbours | cells
 5000 | 3 | 36
 5000 | 4 | 66
 5000 | 5 | 45
-… 6 more rows
+5000 | 6 | 939
+10000 | 2 | 6
+10000 | 3 | 18
+10000 | 4 | 27
+10000 | 5 | 24
+10000 | 6 | 221
 ```
 
 On the 5 km grid, 939 of the 1,094 cells have all six neighbours; the coast leaves the rest with fewer, down to one cell with a single neighbour (cell 1051). On the 10 km grid, 221 of the 296 cells have six and the fewest is two (6 cells). No cell has none, so the band leaves no island. A cell with no neighbour would show as a row with 0, since `count(*)` over no rows gives 0, and the result has no such row.
@@ -7332,7 +8011,11 @@ MG | Madagascar | 2012
 KM | Comoros | 109
 LK | Sri Lanka | 26
 PH | Philippines | 12
-… 5 more rows
+SG | Singapore | 11
+JP | Japan | 2
+TT | Trinidad and Tobago | 2
+MU | Mauritius | 1
+NU | Niue | 1
 ```
 
 Ten islands hold records, among them Australia (4,636) and Madagascar (2,012). Contiguity weights over countries would give both no neighbour, so a statistic over countries would drop them or fail. The other five are Singapore (11), Japan (2), Trinidad and Tobago (2), Mauritius (1) and Niue (1); Singapore is here because its outline doesn't reach Malaysia's across the strait between them.
@@ -7425,7 +8108,7 @@ band_neighbours | cells | records | shortest_km | longest_km
 3 | 36 | 16 | 15.00 | 17.32
 4 | 66 | 243 | 15.00 | 15.00
 5 | 45 | 133 | 15.00 | 15.00
-… 1 more row
+6 | 939 | 1523 | 8.66 | 8.66
 ```
 
 **Check:** the 939 cells with six neighbours in the band reach 8.66 km (√3 times the edge), the touching cells, so for them k = 6 and the band agree. Every cell on the coast reaches farther: 15.00 km (3 times the edge, the second ring) for the cells with four or five band neighbours, 15.00 to 17.32 km for those with three, 17.32 km for the cells with two, and 22.91 km for cell 1051, more than two and a half times an interior cell's reach. Those 155 coastal cells hold 449 of the 1,972 records in cells. k = 6 keeps the number of neighbours equal and lets the distance grow; the band keeps the distance equal and lets the number shrink. For s4 the band is the better choice: the cells are equal, they cover one island with no gap, and the band leaves no island, so a coastal cell is compared with the cells it touches, not with cells two rings inland. k-nearest earns its place where units differ in size and spacing, like countries, or where a band would leave islands; then state k and the tie rule with the result.
@@ -7443,7 +8126,7 @@ band_neighbours | cells | records | shortest_km | longest_km
 
 **Concept:** One number for "do similar values sit together?", and how to test it:
 - **Spatial autocorrelation** is the tendency of values at nearby places to be alike (positive) or unlike (negative). A **global** statistic gives one number for the whole study area; a local one (s5) says where.
-- **Cells, not points.** A record has no value to compare with its neighbours', and many records share one spot (s2). So the records are counted into equal-area hexagons over Tasmania's main island, at two sizes (edges of 5 and 10 km), and each cell's value is `y = ln(1 + n)`, where `n` is its number of records. The logarithm keeps the few cells with hundreds of records from outweighing everything else. Records outside every cell drop out: 28 of the devil's 2,000 at 5 km (12 on Maria Island, others off the coast, on the mainland, and 2 in New Mexico), 10 at 10 km.
+- **Cells, not points.** A record has no value to compare with its neighbours', and many records share one spot (s2). So the records are counted into equal-area hexagons over Tasmania's main island, at two sizes (edges of 5 and 10 km), and each cell's value is `y = ln(1 + n)`, where `n` is its number of records. The logarithm keeps the few cells with hundreds of records from outweighing everything else. Records outside every cell drop out: 28 of the devil's 2,000 at 5 km (12 on Maria Island, the 101 km² part of Tasmania at 148.06° E, as `s4-no-cell` shows, others off the coast, on the mainland, and 2 in New Mexico), 10 at 10 km.
 - **Weights** say which cells are neighbours: `w_ij` is cell j's weight for cell i, 0 when they aren't neighbours. Here two cells are neighbours when their centroids are within a **distance band** of twice the edge. In a hexagon grid with edge `e`, the centroids of touching cells are √3·e ≈ 1.73·e apart and the next ring's 3·e, so a band of 2·e gives each cell exactly the cells it touches, and since no pair lies near 2·e, a rounding difference between two programs can't move a pair across.
 - **Row standardization** divides each of cell i's weights by `k_i`, its number of neighbours, so each cell's weights sum to 1 and `Σ_j w_ij y_j` is the mean of its neighbours' values: its **spatial lag**.
 - **Moran's I** compares each cell's deviation from the mean, `z_i = y_i − ȳ`, with its neighbours': `I = (n / S0) · Σ_i Σ_j w_ij z_i z_j / Σ_i z_i²`, where `n` is the number of cells and `S0` the sum of all weights (equal to `n` with row-standardized weights). With no pattern, I is close to its **expectation** `E[I] = −1/(n−1)`; above it, similar values cluster; below, they alternate.
@@ -7512,6 +8195,39 @@ edge_m | cells | records_in_cells | records_in_no_cell | max_n
 ```
 
 The island gives 1,094 cells of 5 km and 296 of 10 km. 1,972 of the 2,000 records fall in a 5 km cell and 1,990 in a 10 km one; the fullest cell holds 256 records at 5 km and 475 at 10 km. `ST_HexagonGrid` returns the hexagons covering the island's bounding box, with their column and row (`i`, `j`), so `WHERE ST_Intersects` keeps the ones touching land. `ST_Contains` puts a record in the one cell that contains it.
+
+The 28 records in no 5 km cell, by the state or territory they fall in (none for a record at sea), with the size of the piece of land around them and their average position:
+
+```sql
+-- q: s4-no-cell
+-- status: ran
+-- engine: postgis
+WITH devils AS (
+  SELECT o.id, o.country_code, o.geom, ST_Transform(o.geom, 3577) AS g
+  FROM occurrences AS o JOIN species AS s ON s.id = o.species_id
+  WHERE s.scientific_name = 'Sarcophilus harrisii'
+), outside AS (
+  SELECT d.* FROM devils AS d
+  WHERE NOT EXISTS (SELECT 1 FROM s4_cells AS c WHERE c.edge_m = 5000 AND ST_Contains(c.geom, d.g))
+), parts AS (
+  SELECT a.country_code, a.name, (ST_Dump(a.geom)).geom AS geom FROM admin1_shapes AS a
+)
+SELECT o.country_code, p.name AS admin1, round((ST_Area(p.geom::geography) / 1e6)::numeric) AS part_km2,
+       count(*) AS records, round(avg(ST_X(o.geom))::numeric, 2) AS lon, round(avg(ST_Y(o.geom))::numeric, 2) AS lat
+FROM outside AS o LEFT JOIN parts AS p ON ST_Contains(p.geom, o.geom)
+GROUP BY o.country_code, p.name, p.geom
+ORDER BY records DESC, o.country_code, admin1, part_km2, lon, lat;
+```
+
+```text
+-- result: s4-no-cell · 5 rows · sha256 e951488baed4
+country_code | admin1 | part_km2 | records | lon | lat
+AU | Tasmania | 101 | 12 | 148.06 | -42.64
+AU | NULL | NULL | 10 | 146.21 | -40.59
+AU | Victoria | 227697 | 3 | 146.41 | -37.16
+US | New Mexico | 315137 | 2 | -106.66 | 35.08
+AU | Northern Territory | 1341400 | 1 | 134.36 | -25.61
+```
 
 Before building weights from a distance band, look at the distances. In a hexagon grid with edge `e`, centroids are √3·e apart (the touching cells), then 3·e (the next ring). A threshold of 2·e sits between the two, with no pair near it, so every cell gets exactly its touching cells and a rounding error can't move a pair across. The block also counts duplicate centroids and cells with no neighbour (an "island"), which would break the statistic.
 
@@ -8000,7 +8716,9 @@ Tasmanian Museum and Art Gallery provider for OZCAM | 237 | 21.4 | 555 | 28.1
 Northern Territory Museum and Art Gallery provider for OZCAM | 1 | 0.1 | 1 | 0.1
 Museums Victoria provider for OZCAM | 0 | 0.0 | 5 | 0.3
 MVZ Mammal Collection (Arctos) | 0 | 0.0 | 3 | 0.2
-… 3 more rows
+South Australian Museum Adelaide provider for OZCAM | 0 | 0.0 | 3 | 0.2
+Australian Museum provider for OZCAM | 0 | 0.0 | 2 | 0.1
+Queensland Museum provider for OZCAM | 0 | 0.0 | 1 | 0.1
 ```
 
 **Check:** The 39 hot spots, 3.6 % of the 1,094 cells, hold 1,108 of the 1,972 records in cells (870 + 237 + 1), 56 %. The atlas supplies 78.5 % of them against 71.1 % of all records in cells, and the museum's dataset 21.4 % against 28.1 %: the hot spots are, even more than the sample, the atlas's. Five of the eight datasets have no record in a hot spot. So the map of hot spots is largely a map of where the atlas's observers worked; before reading it as anything about devils, a report says which datasets made it, as s1 did for the whole sample. `FILTER (WHERE p.hot)` counts one kind of row inside a group, and `sum(…) OVER ()` over the grouped counts gives the column's total for the shares.
@@ -8063,7 +8781,8 @@ eco_id | name | km2 | records | jaguar | per_1000_km2 | record_ratio | jaguar_ra
 458 | Costa Rican seasonal moist forests | 8400 | 107 | 0 | 12.7 | 1.26 | 0.00
 506 | Talamancan montane forests | 8311 | 13 | 0 | 1.6 | 0.15 | 0.00
 527 | Central American dry forests | 6062 | 62 | 61 | 10.2 | 1.01 | 7.29
-… 2 more rows
+617 | Southern Mesoamerican Pacific mangroves | 637 | 7 | 7 | 11.0 | 1.09 | 7.41
+613 | Mesoamerican Gulf-Caribbean mangroves | 198 | 4 | 0 | 20.2 | 2.00 | 0.00
 ```
 
 Read it one CTE at a time. `zones` cuts each ecoregion that touches the outline to the outline (`ST_Intersection`, g4). `records` keeps the records coded `CR` that lie inside the outline. `per_zone` joins records to zones with `ST_Contains` and counts them, with `LEFT JOIN` and `count(r.id)` so a zone with no record gets 0, not no row; the jaguar's records are counted with `FILTER`. `ST_Area` on `geography` measures on the WGS 84 ellipsoid, in m². The last query divides each zone's share by the column totals, `sum(…) OVER ()`; `nullif` keeps a zone with no record from dividing by zero.
@@ -8158,10 +8877,62 @@ habitat_code | name | est_area_km2 | records | record_ratio
 106 | Forest – Subtropical/tropical moist lowland | 7108.44 | 128 | 1.49
 201 | Savanna - Dry | 3528.48 | 35 | 0.82
 105 | Forest – Subtropical/tropical dry | 2236.93 | 42 | 1.55
-… 29 more rows
+1403 | Plantations | 2107.19 | 2 | 0.08
+306 | Shrubland – Subtropical/tropical moist | 1932.61 | 7 | 0.30
+307 | Shrubland – Subtropical/tropical high altitude | 1922.46 | 44 | 1.89
+1405 | Urban Areas | 635.29 | 10 | 1.30
+900 | Marine Neritic | 513.68 | 59 | 9.50
+108 | Forest – Subtropical/tropical swamp | 438.16 | 1 | 0.19
+1402 | Pastureland | 384.76 | 0 | 0.00
+107 | Forest – Subtropical/tropical mangrove vegetation above high tide level | 302.48 | 0 | 0.00
+500 | Wetlands (inland) | 238.52 | 0 | 0.00
+909 | Seagrass (Submerged) | 186.81 | 0 | 0.00
+507 | Wetlands (inland) – Permanent freshwater marshes/pools (under 8 ha) | 107.11 | 4 | 3.09
+503 | Wetlands (inland) – Shrub dominated wetlands | 80.44 | 0 | 0.00
+505 | Wetlands (inland) – Permanent freshwater lakes (over 8 ha) | 79.61 | 13 | 13.51
+1200 | Marine Intertidal | 72.18 | 0 | 0.00
+908 | Marine Neritic – Coral Reef | 28.94 | 7 | 20.01
+100 | Forest | 27.63 | 0 | 0.00
+305 | Shrubland – Subtropical/tropical dry | 15.91 | 0 | 0.00
+803 | Desert – Cold | 13.74 | 0 | 0.00
+515 | Wetlands (inland) – Seasonal/intermittent saline, brackish or alkaline lakes and flats | 10.28 | 0 | 0.00
+501 | Wetlands (inland) – Permanent rivers/streams/creeks (includes waterfalls) | 8.55 | 0 | 0.00
+407 | Grassland – Subtropical/tropical high altitude | 4.48 | 0 | 0.00
+502 | Wetlands (inland) – Seasonal/intermittent/irregular rivers/streams/creeks | 4.38 | 0 | 0.00
+511 | Wetlands (inland) – Alpine wetlands (inc. temporary waters from snowmelt) | 2.44 | 0 | 0.00
+1206 | Tidepools | 1.54 | 0 | 0.00
+1207 | Mangrove Submerged Roots | 1.20 | 0 | 0.00
+506 | Wetlands (inland) – Seasonal/intermittent freshwater lakes (over 8 ha) | 1.03 | 0 | 0.00
+406 | Grassland – Subtropical/tropical seasonally wet/flooded | 0.39 | 0 | 0.00
+300 | Shrubland | 0.35 | 0 | 0.00
+405 | Grassland – Subtropical/tropical dry | 0.05 | 0 | 0.00
 ```
 
 Arable land, 31 % of the estimated area, holds 236 of the 619 records (ratio 1.21); 216 of them are red-eyed tree frogs, recorded in 1 km cells that are mostly farmland: the cell's class, not the pond the frog sat in. Moist montane forest, a quarter of the area, holds 31 (0.20), and plantations 2 on 2,107 km² (0.08). The highest ratios belong to small classes at the coast: Marine Neritic, the sea over the continental shelf, has 59 records on 514 km² (9.50), and its coral reefs 7 on 29 km² (20.01). The 1:50m outline takes in some coastal water, and a 1 km cell that is mostly sea gets a marine class even when the record was made on the shore; 54 of the 59 lie inside the outline, up to 3.3 km from its edge, and 5 outside it. Such a ratio measures where the map's coastline, the outline and the records' coordinates disagree, not where frogs, sloths and jaguars live. The block also counts the 28 records outside the outline against areas inside it: the exercise fixes that.
+
+The 236 records on arable land, by species:
+
+```sql
+-- q: s6-arable
+-- status: ran
+-- engine: postgis
+SELECT s.common_name, count(*) AS records
+FROM occurrences AS o
+JOIN occurrence_habitats AS oh ON oh.occurrence_id = o.id
+JOIN habitat_classes AS hc ON hc.code = oh.habitat_code
+JOIN species AS s ON s.id = o.species_id
+WHERE o.country_code = 'CR' AND hc.name = 'Arable Land'
+GROUP BY s.id, s.common_name
+ORDER BY records DESC, s.common_name, s.id;
+```
+
+```text
+-- result: s6-arable · 3 rows · sha256 32c9bad5b83e
+common_name | records
+Red-eyed Tree Frog | 216
+Brown-throated Sloth | 15
+Jaguar | 5
+```
 
 **Result:** Costa Rica's 591 records inside the outline are spread unevenly over its ecoregions: the montane forests hold about a seventh of what their area predicts and the lowland forests a little more, and the chi-square test rejects records in proportion to area (77.4, 6 degrees of freedom, p 1.2 × 10⁻¹⁴). PostGIS and GeoPandas count the same records in every zone, with areas within 1 km². The jaguar's records sit almost only in the dry forests and the Pacific mangroves, 7.29 and 7.41 times its share. By habitat class, arable land holds 1.21 times its share of the records and the coastal marine classes 9.50 and 20.01. All of these are ratios of recording: they say where people recorded, and where one collar dataset's animals walked, not which forest a jaguar prefers.
 
@@ -8204,7 +8975,15 @@ habitat_code | name | records | jaguar | jaguar_datasets | jaguar_ratio
 900 | Marine Neritic | 54 | 12 | 1 | 1.40
 1401 | Arable Land | 236 | 5 | 1 | 0.13
 106 | Forest – Subtropical/tropical moist lowland | 108 | 0 | 0 | 0.00
-… 9 more rows
+307 | Shrubland – Subtropical/tropical high altitude | 44 | 0 | 0 | 0.00
+109 | Forest – Subtropical/tropical moist montane | 31 | 0 | 0 | 0.00
+505 | Wetlands (inland) – Permanent freshwater lakes (over 8 ha) | 13 | 0 | 0 | 0.00
+1405 | Urban Areas | 10 | 0 | 0 | 0.00
+306 | Shrubland – Subtropical/tropical moist | 7 | 0 | 0 | 0.00
+507 | Wetlands (inland) – Permanent freshwater marshes/pools (under 8 ha) | 4 | 0 | 0 | 0.00
+908 | Marine Neritic – Coral Reef | 4 | 0 | 0 | 0.00
+1403 | Plantations | 2 | 0 | 0 | 0.00
+108 | Forest – Subtropical/tropical swamp | 1 | 0 | 0 | 0.00
 ```
 
 **Check:** The outline drops 28 records: Marine Neritic goes from 59 to 54, its coral reefs from 7 to 4, and moist lowland forest from 128 to 108. The jaguar's 94 records are all inside the outline and fall in four classes. Every record in dry forest (42) and in dry savanna (35) is a jaguar, 6.29 times its share of 94 in 591; it has 12 of the 54 in Marine Neritic (1.40) and 5 of the 236 on arable land (0.13), and none anywhere else. `jaguar_datasets` is 1 in each: all 94 come from the Jaguar Movement Database, GPS collars worn by jaguars tracked in the dry north-west (s1). Normalizing for effort removes the other species' recording, not the collar dataset's: a ratio of one species from one dataset says where the collared animals walked, in a habitat map's classes at 1 km, not which habitat jaguars prefer. `count(DISTINCT dataset_key) FILTER (WHERE jaguar)` counts the datasets of one kind of row inside a group, as s5's exercise counted rows.
@@ -9531,11 +10310,15 @@ ORDER BY records DESC, check_name;
 -- result: e4-checks · 10 rows · sha256 2ac7773edbfd
 check_name | action | records
 no coordinate uncertainty | flag | 24002
-repeats a record: same species, dataset, place, year and mon… | flag | 15643
+repeats a record: same species, dataset, place, year and month | flag | 15643
 coordinate uncertainty over 100 km | flag | 297
 year before 1700 | flag | 10
 GBIF country code with no countries row | reject | 0
-… 5 more rows
+coordinates exactly 0, 0 | reject | 0
+coordinates out of range | reject | 0
+dataset with no title or publisher | reject | 0
+license not CC0 1.0 or CC BY 4.0 | reject | 0
+year after the download (2026) | reject | 0
 ```
 
 **Expected:** every reject check is 0: the sample was loaded with them (§A.1), and they guard each refresh. The flags are what a reviewer reads:
@@ -9584,7 +10367,7 @@ gbif_id | check_name | value
 9000000004 | coordinate uncertainty negative, NaN or infinite | Infinity
 9000000005 | coordinates exactly 0, 0 | 0.0, 0.0
 9000000006 | coordinate uncertainty negative, NaN or infinite | -Infinity
-… 1 more row
+9000000006 | year after the download (2026) | 2031
 ```
 
 Each made-up record breaks one check except the last, which breaks two and gets two report rows; record 9000000001 passes them all and would load. A test written `coordinate_uncertainty_m < 0` catches 9000000002 and 9000000006's `-Infinity`, and passes 9000000003 and 9000000004: `NaN` and `Infinity` compare above 0. The report keeps the source's key and the value as delivered, so the fix can go back to the source.
@@ -9647,12 +10430,39 @@ ORDER BY records DESC, d.doi, o.license;
 ```text
 -- result: e4-credits · 33 rows · sha256 80800d03f9ae
 title | publisher | doi | license | records
-Jaguar Movement Database: a GPS-based movement dataset of th… | Instituto Chico Mendes de Conservação da Biodiversidade - IC… | 10.71819/lr0yrg | CC BY 4.0 | 1948
+Jaguar Movement Database: a GPS-based movement dataset of the apex predator in Neotropics | Instituto Chico Mendes de Conservação da Biodiversidade - ICMBIO | 10.71819/lr0yrg | CC BY 4.0 | 1948
 Tasmanian Natural Values Atlas | Department of Natural Resources and Environment Tasmania | 10.15468/rtnb4m | CC BY 4.0 | 1413
 Tasmanian Museum and Art Gallery provider for OZCAM | Tasmanian Museum and Art Gallery | 10.15468/ijp8p9 | CC BY 4.0 | 569
-Feline and other mammals monitoring 2025 in Tres Mesas wind … | ENGIE | 10.15468/ze7rdr | CC BY 4.0 | 8
-ICMBio \| Dados de ocorrência de espécies do Sistema de Autor… | Instituto Chico Mendes de Conservação da Biodiversidade - IC… | 10.71819/wrldzz | CC BY 4.0 | 8
-… 28 more rows
+Feline and other mammals monitoring 2025 in Tres Mesas wind farm - ENGIE Mexico | ENGIE | 10.15468/ze7rdr | CC BY 4.0 | 8
+ICMBio \| Dados de ocorrência de espécies do Sistema de Autorização e Informações de Biodiversidade (SISBio) do ICMBio | Instituto Chico Mendes de Conservação da Biodiversidade - ICMBIO | 10.71819/wrldzz | CC BY 4.0 | 8
+Museums Victoria provider for OZCAM | Museums Victoria | 10.15468/lp1ctu | CC BY 4.0 | 5
+Actualización de la base de datos del Atlas Mastozoológico de México | Comisión nacional para el conocimiento y uso de la biodiversidad | 10.15468/e8dbiq | CC BY 4.0 | 4
+Monitoreo de Felinos Silvestres asociados a Sistemas Agropecuarios en las Cuencas del Caño Zarzal y Caño La Vizcaína, Barrancabermeja, Santander | Fundación Cuidar la Tierra | 10.15472/nmwagx | CC BY 4.0 | 4
+Registro de avistamientos de fauna durante recorridos de control y vigilancia en el Parque Nacional Yasuní | Ministerio de Ambiente y Energía de Ecuador - MAE | 10.60545/ivnnle | CC BY 4.0 | 4
+Australian Museum provider for OZCAM | Australian Museum | 10.15468/e7susi | CC BY 4.0 | 3
+Données opportunistes faune du Groupe d'Étude et de Protection des Oiseaux en Guyane. - Données d'observations de carnivores de Guyane. Extraction de Faune Guyane en 12/2019 | UAR PatriNat (OFB-MNHN-CNRS-IRD), Paris | 10.15468/hu4e6q | CC BY 4.0 | 3
+MSB Mammal Collection (Arctos) | Museum of Southwestern Biology | 10.15468/oirgxw | CC0 1.0 | 3
+MVZ Mammal Collection (Arctos) | Museum of Vertebrate Zoology | 10.15468/uwudf9 | CC0 1.0 | 3
+South Australian Museum Adelaide provider for OZCAM | South Australian Museum | 10.15468/wz4rrh | CC BY 4.0 | 3
+Avistajes de espcies de valor especial en áreas protegidas del noreste de Argentina | Administración de Parques Nacionales, Argentina | 10.15468/kqvnlg | CC BY 4.0 | 2
+Estimation de la densité par piège photographique de la grande faune guyanaise | UAR PatriNat (OFB-MNHN-CNRS-IRD), Paris | 10.15468/ywj84a | CC BY 4.0 | 2
+Cámaras Trampa Paisaje Jaguar | Ministerio de Ambiente y Energía de Ecuador - MAE | 10.60545/qfnjnr | CC BY 4.0 | 2
+Fortalecimiento de las colecciones de ECOSUR. Primera fase (Mamíferos San cristóbal) | Comisión nacional para el conocimiento y uso de la biodiversidad | 10.15468/18w4ag | CC BY 4.0 | 1
+KUBI Mammalogy Collection | University of Kansas Biodiversity Institute | 10.15468/a3woj7 | CC BY 4.0 | 1
+Northern Territory Museum and Art Gallery provider for OZCAM | Museum and Art Gallery of the Northern Territory | 10.15468/giro3a | CC BY 4.0 | 1
+Monitoreo de señales y huellas de fauna mediante senderos en el Refugio de Vida Silvestre Pambilar | Ministerio de Ambiente y Energía de Ecuador - MAE | 10.15468/hw9678 | CC BY 4.0 | 1
+Inventario de aves y mamíferos en humedales de Laguna de Términos y Pantanos de Centla en Tabasco y Campeche | Comisión nacional para el conocimiento y uso de la biodiversidad | 10.15468/k9w4dr | CC BY 4.0 | 1
+Actualización y enriquecimiento de las bases de datos del proyecto de evaluación y análisis geográfico de la diversidad faunística de Chiapas | Comisión nacional para el conocimiento y uso de la biodiversidad | 10.15468/kndvje | CC BY 4.0 | 1
+Censo nacional del jaguar y sus presas (1a etapa) (Ejido 20 de noviembre calakmul) | Comisión nacional para el conocimiento y uso de la biodiversidad | 10.15468/lhgip7 | CC BY 4.0 | 1
+Queensland Museum provider for OZCAM | Queensland Museum | 10.15468/lotsye | CC BY 4.0 | 1
+Field Museum of Natural History (Zoology) Mammal Collection | Field Museum | 10.15468/n4zgxw | CC0 1.0 | 1
+Données naturalistes de Frédéric LEBLANC | UAR PatriNat (OFB-MNHN-CNRS-IRD), Paris | 10.15468/rb4qit | CC BY 4.0 | 1
+Registro de avistamientos de fauna durante recorridos de control y vigilancia en el Refugio de vida Silvestre Pambilar | Ministerio de Ambiente y Energía de Ecuador - MAE | 10.15468/rbvr7a | CC BY 4.0 | 1
+VERTEBRADOS DE VALOR ESPECIAL EN ÁREAS PROTEGIDAS DE LA ARGENTINA | Administración de Parques Nacionales, Argentina | 10.15468/s5t7po | CC BY 4.0 | 1
+Angelo State Natural History Collections (ASNHC) Mammal specimens (Arctos) | Angelo State Natural History Collections (ASNHC) | 10.15468/vbfxbd | CC0 1.0 | 1
+Sistematización de las colecciones científicas del Instituto de Historia Natural y Ecología, (IHNE) Chiapas | Comisión nacional para el conocimiento y uso de la biodiversidad | 10.15468/z3ver6 | CC BY 4.0 | 1
+Écologie et comportement des grands félins | UAR PatriNat (OFB-MNHN-CNRS-IRD), Paris | 10.15468/zbhkuf | CC BY 4.0 | 1
+Registro de Cámaras Trampa del Refugio de Vida Silvestre Pambilar | Ministerio de Ambiente y Energía de Ecuador - MAE | 10.60545/ixyczp | CC BY 4.0 | 1
 ```
 
 4. The derived-dataset registration for that subset: the request body, built but never posted.
@@ -10264,11 +11074,11 @@ run 4 · links, TRANSFORM_VERSION = 2 again · exit 0 · INFO refresh: nothing c
 
 ### 5.6 Power BI
 
-Four modules, seven hours, in Power BI Desktop (§3.5), with PostGIS twins (§3.2) from p2 on, on the star d6 builds: eight CSV files under `https://critwire.com/learn/data/star/` (§A.3). Build mission L5 (§9) wrote them in full from their outlines, in §5.3's form. Power BI runs only on Windows, so its blocks are `untested` here, and the tests check what they can instead (§0): every file a block names, against the star's manifest. Each DAX block is a query for Power BI's DAX query view (its icon on the left bar): its `DEFINE MEASURE` lines can be added to the model from there, and its `EVALUATE` returns a small table. A PostGIS block beside it, its twin (`// twin:`, §0), computes the same table from the same star with `star.sql` (d6), so its result is the table Power BI should show. The twin checks the arithmetic only, not M parsing, relationship direction, filter context or DAX execution: those need Power BI itself. §10 asks the owner for one check on Windows.
+Four modules, seven hours, in Power BI Desktop (§3.5), with PostGIS twins (§3.2) from p2 on, and PostGIS checks of p1's load, on the star d6 builds: eight CSV files under `https://critwire.com/learn/data/star/` (§A.3). Build mission L5 (§9) wrote them in full from their outlines, in §5.3's form. Power BI runs only on Windows, so its blocks are `untested` here, and the tests check what they can instead (§0): every file a block names, against the star's manifest. Each DAX block is a query for Power BI's DAX query view (its icon on the left bar): its `DEFINE MEASURE` lines can be added to the model from there, and its `EVALUATE` returns a small table. A PostGIS block beside it, its twin (`// twin:`, §0), computes the same table from the same star with `star.sql` (d6), so its result is the table Power BI should show. The twin checks the arithmetic only, not M parsing, relationship direction, filter context or DAX execution: those need Power BI itself. §10 asks the owner for one check on Windows.
 
 #### p1 · power-query
 
-**Tool:** PBI · **Time:** 1.5 h · **Prereqs:** d6
+**Tool:** PBI + PG · **Time:** 1.5 h · **Prereqs:** d6
 
 **Concept:** get the star into Power BI with Power Query, so it loads the same way on any computer and refreshes in the Power BI Service. **Power Query** is the tool inside Power BI Desktop (and Excel) that fetches and shapes data before it reaches the model. It records each step as a line of **M**, its formula language, so a load is code you can read, copy and review. Four rules make a load that works anywhere:
 - **A fixed base URL.** `Web.Contents` fetches the file. Give it a fixed base URL and put the file name in `RelativePath`: the Power BI Service can then refresh the published report on a schedule with anonymous access. A whole URL built by joining text is a **dynamic data source**, which the Service won't refresh.
@@ -10330,6 +11140,28 @@ A record with no month, or no stated uncertainty, has an empty cell, which becom
 
 **Result:** eight tables, with the manifest's rows: `dim_species` 76, `dim_country` 251, `dim_dataset` 400, `dim_year` 177, `fact_records` 40,395, `fact_species_country` 472, `dim_habitat_class` 75 and `fact_country_habitat` 5,578 (246 countries). In `fact_records`, 2,289 records have year `-1` (unknown) and none has country `ZZ`; 6,545 have no month and 24,002 no stated uncertainty, all null; 176 are from Namibia, `NA`. Refresh repeats the load from critwire.com and gives the same tables until the files change.
 
+The counts for `fact_records`, from the same star in PostGIS: `count(*) FILTER (WHERE …)` counts only the rows that pass its test, so one query gives every count side by side.
+
+```sql
+-- q: p1-check
+-- status: ran
+-- engine: postgis
+-- after: d6-star-dim-species, d6-star-dim-country, d6-star-dim-dataset, d6-star-dim-year, d6-star-fact-records
+SELECT count(*) AS records,
+       count(*) FILTER (WHERE year = -1) AS year_unknown,
+       count(*) FILTER (WHERE country_code = 'ZZ') AS country_zz,
+       count(*) FILTER (WHERE month IS NULL) AS no_month,
+       count(*) FILTER (WHERE coordinate_uncertainty_m IS NULL) AS no_uncertainty,
+       count(*) FILTER (WHERE country_code = 'NA') AS namibia
+FROM fact_records;
+```
+
+```text
+-- result: p1-check · 1 row · sha256 f67f2007942a
+records | year_unknown | country_zz | no_month | no_uncertainty | namibia
+40395 | 2289 | 0 | 6545 | 24002 | 176
+```
+
 **Exercise:** a load check in M. Load `dim_habitat_class` and `fact_country_habitat` with `LoadStar`, and return one small table to compare with the manifest: each table's rows, the area rows with an empty key, the area rows whose class isn't in `dim_habitat_class`, the total estimated area, and Namibia's. Which type keeps the area's sums exact?
 
 **Answer:** `Currency.Type` (fixed decimal number) for `est_area_km2`. `Table.NestedJoin` with `JoinKind.LeftAnti` keeps the rows of the first table that have no match in the second, so its row count is the number of orphans. A text key is checked for both `null` and `""`.
@@ -10351,6 +11183,30 @@ let
     })
 in
     Check
+```
+
+Its PostGIS check, the numbers the load should return. A `LEFT JOIN` keeps every area row, and an area whose class is missing gets a NULL `c.habitat_code`, so counting those rows counts the orphans, as `JoinKind.LeftAnti` does:
+
+```sql
+-- q: p1-ex-check
+-- status: ran
+-- engine: postgis
+-- after: d6-star-dim-country, d6-star-dim-habitat-class, d6-star-fact-country-habitat
+SELECT (SELECT count(*) FROM dim_habitat_class) AS classes,
+       count(*) AS area_rows,
+       count(*) FILTER (WHERE f.country_code IS NULL OR f.country_code = '' OR f.habitat_code IS NULL) AS empty_key,
+       count(*) FILTER (WHERE c.habitat_code IS NULL) AS no_class,
+       sum(f.est_area_km2) AS total_km2,
+       sum(f.est_area_km2) FILTER (WHERE f.country_code = 'NA') AS namibia_km2,
+       count(*) FILTER (WHERE f.country_code = 'NA') AS namibia_rows
+FROM fact_country_habitat AS f
+LEFT JOIN dim_habitat_class AS c ON c.habitat_code = f.habitat_code;
+```
+
+```text
+-- result: p1-ex-check · 1 row · sha256 61fd968ecd27
+classes | area_rows | empty_key | no_class | total_km2 | namibia_km2 | namibia_rows
+75 | 5578 | 0 | 0 | 146579613.97 | 822099.38 | 33
 ```
 
 **Check:** 75 and 5,578 rows, as the manifest says; no empty key and no area without its class; 146,579,613.97 km² in all, and 822,099.38 km² for Namibia, whose 33 rows kept their code. Change `LoadStar`'s culture to `"de-DE"` and run it again: every area is read with the dot as a thousands separator, and the totals no longer match. The areas are estimates from a habitat map (§4.1), not measurements.
@@ -10434,7 +11290,8 @@ Africa | 10791 | 29 | 28
 North America | 9688 | 39 | 36
 Oceania | 5147 | 8 | 9
 Asia | 2985 | 21 | 20
-… 2 more rows
+Europe | 469 | 19 | 11
+Seven seas (open ocean) | 7 | 2 | 2
 ```
 
 **Lab:**
@@ -10495,7 +11352,9 @@ Antarctica | NULL | 12356486.85
 Asia | 2985 | 31108178.20
 Europe | 469 | 23004583.24
 North America | 9688 | 24217714.23
-… 3 more rows
+Oceania | 5147 | 8497467.80
+Seven seas (open ocean) | 7 | 16072.02
+South America | 11308 | 17675712.41
 ```
 
 **Check:** eight rows, the seven continents with records plus Antarctica, with 12,356,486.85 km² and no records. The areas add up to 146,579,613.97 km², p1's total; `Unknown` (`ZZ`) has neither records nor area, so it's left out. Records and areas sit side by side only because both facts reach `dim_country`: put `dim_species[class]` in place of the continent and every row shows the same total area, since the habitat fact has no species. The area is land the habitat map classifies, estimated from it: it says nothing about where a species lives, and the records say only where it was recorded.
@@ -10544,7 +11403,7 @@ FILTER (
     ),
     NOT ISBLANK ( [Forest km2] )
 )
-ORDER BY dim_country[country_code]
+ORDER BY [Sample records per 1,000 km2 of forest] DESC, dim_country[country_code]
 ```
 
 The table it should return, from the same star in PostGIS. `NULLIF ( h.forest_km2, 0 )` turns a zero area into unknown, so the division gives NULL where `DIVIDE` gives blank, instead of an error.
@@ -10565,28 +11424,110 @@ FROM (SELECT f.country_code, sum(f.est_area_km2) AS forest_km2
       GROUP BY f.country_code) AS h
 LEFT JOIN (SELECT country_code, count(*) AS records FROM fact_records GROUP BY country_code) AS r
   ON r.country_code = h.country_code
-ORDER BY h.country_code;
+ORDER BY coalesce(r.records, 0) / NULLIF(h.forest_km2, 0) DESC NULLS LAST, h.country_code;
 ```
 
 ```text
--- result: p3-check · 215 rows · sha256 a26cfe30c3ed
+-- result: p3-check · 215 rows · sha256 ad104051ecf7
 country_code | records | forest_km2 | sample_records_per_1000_km2_forest
-AD | 0 | 179.18 | 0.000
-AE | 0 | 13.11 | 0.000
-AF | 0 | 2985.10 | 0.000
-AG | 0 | 51.59 | 0.000
-AI | 0 | 0.12 | 0.000
-… 210 more rows
+MR | 2 | 0.10 | 20000.000
+NE | 9 | 7.92 | 1136.364
+BJ | 961 | 4173.38 | 230.269
+NA | 176 | 820.74 | 214.441
+SG | 11 | 69.41 | 158.479
+KM | 109 | 895.50 | 121.720
+KE | 2589 | 21410.40 | 120.923
+LY | 1 | 12.07 | 82.850
+EG | 1 | 12.78 | 78.247
+ZA | 2053 | 27333.51 | 75.109
+SD | 10 | 275.79 | 36.259
+UG | 497 | 15521.22 | 32.021
+CR | 619 | 23208.77 | 26.671
+BW | 81 | 3332.59 | 24.305
+MG | 2012 | 94499.15 | 21.291
+DK | 26 | 1400.08 | 18.570
+GF | 970 | 80679.47 | 12.023
+MQ | 3 | 339.99 | 8.824
+GM | 8 | 945.17 | 8.464
+TZ | 1493 | 184449.60 | 8.094
+RE | 6 | 838.71 | 7.154
+EC | 1098 | 164712.35 | 6.666
+TN | 6 | 954.30 | 6.287
+HK | 1 | 160.16 | 6.244
+ES | 391 | 66936.14 | 5.841
+AU | 4636 | 945560.70 | 4.903
+GN | 164 | 36104.62 | 4.542
+IQ | 1 | 232.97 | 4.292
+IN | 2179 | 522629.39 | 4.169
+AR | 1127 | 275955.36 | 4.084
+RW | 6 | 1469.98 | 4.082
+PA | 151 | 39818.71 | 3.792
+MX | 1661 | 469316.81 | 3.539
+BF | 1 | 286.81 | 3.487
+CO | 2289 | 672713.85 | 3.403
+BZ | 44 | 13604.97 | 3.234
+NP | 184 | 59008.41 | 3.118
+NL | 4 | 1374.21 | 2.911
+US | 6745 | 2402475.02 | 2.808
+HN | 137 | 50826.26 | 2.695
+MU | 1 | 371.59 | 2.691
+PY | 361 | 148844.00 | 2.425
+DO | 30 | 12915.94 | 2.323
+SO | 4 | 1980.26 | 2.020
+NI | 63 | 32560.36 | 1.935
+CI | 86 | 54587.36 | 1.575
+GQ | 37 | 25107.38 | 1.474
+PG | 508 | 387937.30 | 1.309
+ML | 2 | 1600.07 | 1.250
+BR | 5033 | 4281766.08 | 1.175
+… 165 more rows
 ```
 
 **Lab:**
-1. Run `p3-measures` in DAX query view and compare it with `p3-check`, row by row. Power BI shows the ratio with every decimal; the twin rounds it to 3 places.
+1. Run `p3-measures` in DAX query view and compare it with `p3-check`, row by row: both are sorted by the ratio, highest first. The result here shows the first 50 of its 215 rows; `p3.sql` returns them all. Power BI shows the ratio with every decimal; the twin rounds it to 3 places.
 2. Make the measures part of the model, as p2 did: a `DEFINE MEASURE` lasts for one query, and the visuals need model measures. `Records` is there from p2. Select `fact_country_habitat` in the Data pane, Home → New measure, and type `Forest km2 =` and its formula from `p3-measures` in the formula bar; then add the ratio the same way on `fact_records`, and give it 3 decimal places (Measure tools → Format).
 3. A table visual with `dim_country[name]`, `Records`, `Forest km2` and the ratio, sorted by the ratio, highest first. Mauritania heads it with 20,000: 2 records over 0.10 km² of forest. A ratio over a tiny denominator is noise; 22 countries have less than 10 km² of forest. Add a filter on this visual, `Forest km2` is greater than or equal to 1,000: Benin now heads the list with 230.269 (961 records, 4,173.38 km²), then Kenya and South Africa.
 4. Add a slicer with `dim_species[common_name]` and choose Jaguar. The records change and the forest doesn't, because `dim_species` filters `fact_records` only (p2): Costa Rica shows 94 records and 4.050, Brazil 1,370 records and 0.320. The ratio is now that species' sample records per 1,000 km² of forest. Countries without a jaguar record still show their forest and a ratio of 0, because `COALESCE` turns their blank count into 0.
+
+The jaguar's countries, from the same star in PostGIS: `p3-check`'s forest by country, joined to the jaguar's records by country, most records first.
+
+```sql
+-- q: p3-jaguar-check
+-- status: ran
+-- engine: postgis
+-- after: d6-star-dim-species, d6-star-dim-country, d6-star-dim-dataset, d6-star-dim-year, d6-star-fact-records, d6-star-dim-habitat-class, d6-star-fact-country-habitat
+SELECT h.country_code, r.records, h.forest_km2,
+       round(1000 * r.records / NULLIF(h.forest_km2, 0), 3) AS sample_records_per_1000_km2_forest
+FROM (SELECT f.country_code, sum(f.est_area_km2) AS forest_km2
+      FROM fact_country_habitat AS f
+      JOIN dim_habitat_class AS c ON c.habitat_code = f.habitat_code
+      WHERE c.level1_name = 'Forest'
+      GROUP BY f.country_code) AS h
+JOIN (SELECT f.country_code, count(*) AS records
+      FROM fact_records AS f JOIN dim_species AS s ON s.species_id = f.species_id
+      WHERE s.common_name = 'Jaguar'
+      GROUP BY f.country_code) AS r ON r.country_code = h.country_code
+ORDER BY r.records DESC, h.country_code;
+```
+
+```text
+-- result: p3-jaguar-check · 10 rows · sha256 cd7c0567f5ec
+country_code | records | forest_km2 | sample_records_per_1000_km2_forest
+BR | 1370 | 4281766.08 | 0.320
+PY | 302 | 148844.00 | 2.029
+AR | 125 | 275955.36 | 0.453
+CR | 94 | 23208.77 | 4.050
+MX | 86 | 469316.81 | 0.183
+EC | 9 | 164712.35 | 0.055
+GF | 7 | 80679.47 | 0.087
+CO | 4 | 672713.85 | 0.006
+US | 2 | 2402475.02 | 0.001
+VE | 1 | 483175.68 | 0.002
+```
+
 5. A calculated column next to the measure. Select `dim_country`, Table tools → New column, and type `Records (column) = COUNTROWS ( RELATEDTABLE ( fact_records ) )`. Add it to the table: with Jaguar still chosen, it shows each country's records of every species, because it was computed when the data loaded, before any slicer. Delete the column: a count that ignores the report's filters belongs in a measure, with `ALL` when the total is what's wanted.
 
-**Result:** 215 rows, one for each country the habitat map gives some forest; 105 of them have sample records. They hold 40,394 of the 40,395 records. The last is in Niue, whose habitat estimates hold no forest, so `FILTER` leaves it out, with the 30 other countries in the same case. Trinidad and Tobago has 2 records and 2,806.26 km² of forest: 0.713 sample records per 1,000 km². Åland has 187.69 km² of forest and no records: 0. No country's forest area is 0, so `NULLIF` changes no row here; it is there for the data that will have one.
+**Result:** 215 rows, one for each country the habitat map gives some forest; 105 of them have sample records. They hold 40,394 of the 40,395 records. The last is in Niue, whose habitat estimates hold no forest, so `FILTER` leaves it out, with the 30 other countries in the same case. Costa Rica, row 13, has 619 records and 23,208.77 km² of forest: 26.671 sample records per 1,000 km². A country with forest and no records gets 0 from `COALESCE`, and sorts last, past the rows shown. No country's forest area is 0, so `NULLIF` changes no row here; it is there for the data that will have one.
 
 **Exercise:** shares of a total. Write a DAX query that returns, for each continent, the records and the habitat area in km², and each as a share of its total over every country: the continent's value divided by the value with no country filter. Which continents hold a larger share of the records than of the area?
 
@@ -10644,7 +11585,9 @@ Antarctica | NULL | 12356486.85 | NULL | 0.0843
 Asia | 2985 | 31108178.20 | 0.0739 | 0.2122
 Europe | 469 | 23004583.24 | 0.0116 | 0.1569
 North America | 9688 | 24217714.23 | 0.2398 | 0.1652
-… 3 more rows
+Oceania | 5147 | 8497467.80 | 0.1274 | 0.0580
+Seven seas (open ocean) | 7 | 16072.02 | 0.0002 | 0.0001
+South America | 11308 | 17675712.41 | 0.2799 | 0.1206
 ```
 
 **Check:** eight rows, p2's exercise with two more columns. Europe holds 1.2% of the records and 15.7% of the area, Asia 7.4% and 21.2%; South America 28.0% and 12.1%, Oceania 12.7% and 5.8%. Each share column adds up to 1. Antarctica's share of records is blank, not 0: `DIVIDE` of a blank count is blank, as the twin's NULL is.
@@ -10719,15 +11662,82 @@ GROUP BY s.common_name;
 ```text
 -- result: p4-check · 1 row · sha256 26cbac454e1c
 map_title | records | datasets | datasets_to_credit
-Tasmanian Devil: 2,000 open GBIF records (where people recor… | 2000 | 9 | 7
+Tasmanian Devil: 2,000 open GBIF records (where people recorded it, not its range) | 2000 | 9 | 7
 ```
 
 **Lab:**
 1. Run `p4-labels` in DAX query view and compare it with `p4-check`. Then add `Map title` and `Datasets to credit` to the model as p3 did (select `fact_records`, Home → New measure); `Records` is there from p2.
 2. Prepare the coordinates. Select `fact_records[latitude]` in the Data pane and, under Column tools, set Data category to Latitude and Summarization to Don't summarize; the same for `longitude`, with Longitude. Otherwise the visual sums or averages them and draws one point where there should be many.
 3. The map. Add a slicer with `dim_species[common_name]` and choose Tasmanian Devil. Add an Azure Maps visual (if it isn't in the Visualizations pane, your admin has turned it off): `latitude` to Latitude, `longitude` to Longitude, `basis_of_record` to Legend, and `dim_dataset[title]` to Tooltips. Records at the same coordinates share a point: the devil's 2,000 records sit at 1,014 places. Almost all are on Tasmania; 4 records lie north of Bass Strait, and one point is in Albuquerque, New Mexico: two preserved specimens, CC0, from a museum collection there. A point is where a record was made, which for a specimen can be far from any wild animal; the map says nothing about where the devil isn't. Choose Jaguar: 1,948 of its 2,000 records are GPS-collar fixes from the Jaguar Movement Database (`MACHINE_OBSERVATION`), and they draw collared animals' paths; the jaguar's records lie mostly in Brazil (1,370) and Paraguay (302).
-4. The title. Select the map, and in the Format pane, General → Title → Text, select the fx button, Format style Field value, field `Map title`. The title now follows the slicer: "Jaguar: 2,000 open GBIF records (where people recorded it, not its range)"; choose Maned Wolf and it reads 1,128. Clear the slicer and it reads "Selected species: 40,395 …": a title must hold for every state of the page, the empty one too.
-5. Credits. A card visual with `Datasets to credit`, and a text box beneath the map with the sample's citations from `star/manifest.json`. For the devil, the card shows 7; for the jaguar, 22 of its 25 datasets. The exercise builds the table that names them.
+
+The map's numbers, from the same star in PostGIS: for each of the three species, its records, the distinct places they sit at (`count(DISTINCT (latitude, longitude))` counts each pair of coordinates once), its datasets, those to credit, and its largest dataset.
+
+```sql
+-- q: p4-map-check
+-- status: ran
+-- engine: postgis
+-- after: d6-star-dim-species, d6-star-dim-country, d6-star-dim-dataset, d6-star-dim-year, d6-star-fact-records
+WITH chosen AS (
+  SELECT s.common_name, f.*
+  FROM fact_records AS f JOIN dim_species AS s ON s.species_id = f.species_id
+  WHERE s.common_name IN ('Tasmanian Devil', 'Jaguar', 'Maned Wolf')
+), per_dataset AS (
+  SELECT c.species_id, d.title, count(*) AS records,
+         row_number() OVER (PARTITION BY c.species_id ORDER BY count(*) DESC, d.title, d.dataset_key) AS place
+  FROM chosen AS c JOIN dim_dataset AS d ON d.dataset_key = c.dataset_key
+  GROUP BY c.species_id, d.dataset_key, d.title
+)
+SELECT c.common_name, count(*) AS records,
+       count(DISTINCT (c.latitude, c.longitude)) AS places,
+       count(DISTINCT c.dataset_key) AS datasets,
+       count(DISTINCT c.dataset_key) FILTER (WHERE c.license = 'CC BY 4.0') AS datasets_to_credit,
+       p.title AS largest_dataset, p.records AS largest_dataset_records
+FROM chosen AS c JOIN per_dataset AS p ON p.species_id = c.species_id AND p.place = 1
+GROUP BY c.species_id, c.common_name, p.title, p.records
+ORDER BY c.common_name;
+```
+
+```text
+-- result: p4-map-check · 3 rows · sha256 dcc5ae7e0f9c
+common_name | records | places | datasets | datasets_to_credit | largest_dataset | largest_dataset_records
+Jaguar | 2000 | 1995 | 25 | 22 | Jaguar Movement Database: a GPS-based movement dataset of the apex predator in Neotropics | 1948
+Maned Wolf | 1128 | 697 | 22 | 17 | ICMBio \| Dados de ocorrência de espécies do Sistema de Autorização e Informações de Biodiversidade (SISBio) do ICMBio | 710
+Tasmanian Devil | 2000 | 1014 | 9 | 7 | Tasmanian Natural Values Atlas | 1413
+```
+
+And the jaguar's records by country:
+
+```sql
+-- q: p4-jaguar-check
+-- status: ran
+-- engine: postgis
+-- after: d6-star-dim-species, d6-star-dim-country, d6-star-dim-dataset, d6-star-dim-year, d6-star-fact-records
+SELECT c.name, count(*) AS records
+FROM fact_records AS f
+JOIN dim_species AS s ON s.species_id = f.species_id
+JOIN dim_country AS c ON c.country_code = f.country_code
+WHERE s.common_name = 'Jaguar'
+GROUP BY c.country_code, c.name
+ORDER BY records DESC, c.country_code;
+```
+
+```text
+-- result: p4-jaguar-check · 10 rows · sha256 3d447bd7f56e
+name | records
+Brazil | 1370
+Paraguay | 302
+Argentina | 125
+Costa Rica | 94
+Mexico | 86
+Ecuador | 9
+French Guiana | 7
+Colombia | 4
+United States of America | 2
+Venezuela | 1
+```
+
+4. The title. Select the map, and in the Format pane, General → Title → Text, select the fx button, Format style Field value, field `Map title`. The title now follows the slicer: "Jaguar: 2,000 open GBIF records (where people recorded it, not its range)"; choose Maned Wolf and it reads 1,128 (`p4-map-check`). Clear the slicer and it reads "Selected species: 40,395 …": a title must hold for every state of the page, the empty one too.
+5. Credits. A card visual with `Datasets to credit`, and a text box beneath the map with the sample's citations from `star/manifest.json`. For the devil, the card shows 7; for the jaguar, 22 of its 25 datasets (`p4-map-check`). The exercise builds the table that names them.
 6. Countries. A second Azure Maps visual, or a copy of the first: `dim_country[name]` in Location, with its data category set to Country, and `Records` in Size. With no species chosen, Namibia shows 176 records under its name; its code `NA` could be read as a missing value.
 7. Publish. Home → Publish, sign in and choose a workspace. In the Service, open the workspace, the semantic model's Settings → Data source credentials → Edit credentials: Anonymous, privacy level Public. Then Refresh → Scheduled refresh: on, and add a time. A Pro license allows eight refreshes a day. Each refresh fetches the eight files again, so the report shows critwire's current star without anyone opening Power BI Desktop.
 
@@ -10787,7 +11797,10 @@ Tasmanian Museum and Art Gallery provider for OZCAM | Tasmanian Museum and Art G
 Museums Victoria provider for OZCAM | Museums Victoria | 10.15468/lp1ctu | 5 | 5
 Australian Museum provider for OZCAM | Australian Museum | 10.15468/e7susi | 3 | 3
 South Australian Museum Adelaide provider for OZCAM | South Australian Museum | 10.15468/wz4rrh | 3 | 3
-… 4 more rows
+Northern Territory Museum and Art Gallery provider for OZCAM | Museum and Art Gallery of the Northern Territory | 10.15468/giro3a | 1 | 1
+Queensland Museum provider for OZCAM | Queensland Museum | 10.15468/lotsye | 1 | 1
+MVZ Mammal Collection (Arctos) | Museum of Vertebrate Zoology | 10.15468/uwudf9 | 3 | 0
+MSB Mammal Collection (Arctos) | Museum of Southwestern Biology | 10.15468/oirgxw | 2 | 0
 ```
 
 **Check:** nine rows, the 9 datasets of `p4-check`. The first seven hold CC BY 4.0 records and must be credited: the Tasmanian Natural Values Atlas (1,413 records) and the Tasmanian Museum and Art Gallery (569) supply 1,982 of the 2,000, and five other Australian museums 13. The last two, the MVZ and MSB mammal collections in Arctos, hold 5 CC0 records and ask for no credit; credit them anyway, as e4 does, since it costs one line. In the report, this is a table visual with the same five fields under the species slicer; the derived dataset's DOI credits all nine at once.
@@ -10876,10 +11889,10 @@ FROM c1_feed;
 ```text
 -- result: c1-feed · 1 row · sha256 4eb751b94b5d
 cells | records | weight_sum | hot_spots | datasets_to_credit | bytes | fullest
-307 | 1972 | 0.999954 | 37 | 7 | 35178 | {"id": 917, "lat": -42.8981, "lon": 147.8865, "weight": 0.12…
+307 | 1972 | 0.999954 | 37 | 7 | 35178 | {"id": 917, "lat": -42.8981, "lon": 147.8865, "weight": 0.129817, "records": 256, "recording_hot_spot": true}
 ```
 
-`c1-feed-file` returns the file itself: `doc::text` writes the document as one line of JSON, and that one text cell is, byte for byte, the worked feed critwire publishes, `/learn/labs/c1-feed.json` (`pnpm learn:check --update` writes it from this block, §7.3). Its result shows the cell's first 60 characters; its sha256 covers the whole file.
+`c1-feed-file` returns the file itself: `doc::text` writes the document as one line of JSON, and that one text cell is, byte for byte, the worked feed critwire publishes, `/learn/labs/c1-feed.json` (`pnpm learn:check --update` writes it from this block, §7.3). Its result shows the cell's first 240 characters; its sha256 covers the whole file.
 
 ```sql
 -- q: c1-feed-file
@@ -10892,7 +11905,7 @@ SELECT doc::text AS feed FROM c1_feed;
 ```text
 -- result: c1-feed-file · 1 row · sha256 330d13fc6135
 feed
-{"cell": "5 km hexagon, EPSG:3577", "cells": [{"id": 6, "lat…
+{"cell": "5 km hexagon, EPSG:3577", "cells": [{"id": 6, "lat": -41.2050, "lon": 144.7129, "weight": 0.002028, "records": 4, "recording_hot_spot": false}, {"id": 8, "lat": -41.0465, "lon": 144.6928, "weight": 0.010142, "records": 20, "record…
 ```
 
 **The feed's fields:** a game reads these, so each says what it is.

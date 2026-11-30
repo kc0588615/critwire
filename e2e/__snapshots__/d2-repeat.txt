@@ -5,4 +5,14 @@ Bovidae | 4
 Manidae | 4
 Canidae | 3
 Elephantidae | 3
-… 11 more rows
+Felidae | 3
+Bradypodidae | 2
+Cryptobranchidae | 2
+Dendrobatidae | 2
+Hominidae | 2
+Mustelidae | 2
+Rhinocerotidae | 2
+Tachyglossidae | 2
+Tapiridae | 2
+Trionychidae | 2
+Ursidae | 2

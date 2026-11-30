@@ -5,4 +5,5 @@ Africa | 10791 | 29 | 28
 North America | 9688 | 39 | 36
 Oceania | 5147 | 8 | 9
 Asia | 2985 | 21 | 20
-… 2 more rows
+Europe | 469 | 19 | 11
+Seven seas (open ocean) | 7 | 2 | 2

@@ -57,6 +57,8 @@ Each kind has its own bias. Specimens follow old expeditions and collectors' int
 <h2>Check</h2>
 <p>The answer: one count over all records per species, and one count per species and year that ranks the years with <code>row_number()</code> over the grouped rows.</p>
 <p>Four species have half or more of their records in one year: the golden poison frog (251 of 299 in 2017, 83.9 %), Grévy's zebra (257 of 321 in 2008, 80.1 %), the tiger (1,202 of 2,000 in 2021, 60.1 %) and Livingstone's flying fox (61 of 109 in 2016, 56 %). Each peak is one project: the frog's year is one population survey in Colombia, the zebra's one aerial census in Kenya, and 1,198 of the tiger's are photographs of tigers posted on Facebook in India, gathered into one dataset. The cheetah's busiest year, 2007, is 919 fixes from one tracking study. A chart of records by year shows when projects ran, not when animals were common. Without <code>WHERE year IS NOT NULL</code>, the records with no year form a group of their own, and for 11 species it outnumbers every real year (the spiny softshell turtle's 362 against 87 in 1976), so the "busiest year" comes out empty.</p>
+<p>The tiger's 2021 records by dataset, the 1,198 among them:</p>
+{{block:s1-tiger-2021}}
 
 <h2>Dialects</h2>
 <ul>

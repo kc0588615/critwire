@@ -4,5 +4,50 @@ species_id | title | records | species_records | share_pct
 32 | NMNH Extant Specimen Records (USNM, US) | 1 | 1 | 100
 45 | INSDC Sequences | 109 | 109 | 100
 46 | Dakatcha Woodland Biodiversity Assessment | 1583 | 1613 | 98.1
-51 | Jaguar Movement Database: a GPS-based movement dataset of th… | 1948 | 2000 | 97.4
-… 66 more rows
+51 | Jaguar Movement Database: a GPS-based movement dataset of the apex predator in Neotropics | 1948 | 2000 | 97.4
+69 | Estación Experimental de Zonas Áridas (CSIC), Almería: EEZA-Ungulados | 390 | 403 | 96.8
+76 | Aunar esfuerzos y recursos técnicos, económicos y humanos con el fin de adelantar acciones de investigación para estimar las poblaciones y monitorear en el tiempo la rana venenosa Phyllobates terribilis (Valle del Cauca) | 287 | 299 | 96
+61 | Lemur_occurrences_TAF_MLP_20190917 | 1805 | 1894 | 95.3
+62 | Chinese Institute of Biology - Chinese Academy of Sciences | 53 | 61 | 86.9
+68 | Ground Census Data for Lake Nakuru and Nairobi National Parks | 19 | 22 | 86.4
+44 | Sharing vertebrate occurrence data from camera traps in Asia | 9 | 11 | 81.8
+39 | Kenya Wildlife Service, Laikipia Samburu Aerial Census, 2008 | 257 | 321 | 80.1
+25 | Bengal Tiger (Panthera tigris) Sighting based on Photographs from Facebook in India | 1585 | 2000 | 79.3
+37 | NSW BioNet Atlas | 1537 | 2000 | 76.9
+40 | MSB Mammal Collection (Arctos) | 81 | 111 | 73
+28 | MSB Mammal Collection (Arctos) | 1457 | 2000 | 72.9
+48 | Tasmanian Natural Values Atlas | 1413 | 2000 | 70.7
+23 | Lemur_occurrences_TAF_MLP_20190917 | 38 | 54 | 70.4
+11 | NMNH Extant Specimen Records (USNM, US) | 41 | 59 | 69.5
+17 | University of Canberra - Wildlife Genetics Database | 687 | 1022 | 67.2
+58 | EWT: Carnivore Conservation Programme Cheetah Tracking Data | 1343 | 2000 | 67.2
+70 | Ecología poblacional y conservación de Tapirus bairdii en la Sierra Mixe, Oaxaca | 570 | 853 | 66.8
+56 | Macaulay Library Audio and Video Collection | 1316 | 2000 | 65.8
+29 | NHMO Mammal collection | 11 | 17 | 64.7
+42 | MVZ Mammal Collection (Arctos) | 11 | 17 | 64.7
+72 | ICMBio \| Dados de ocorrência de espécies do Sistema de Autorização e Informações de Biodiversidade (SISBio) do ICMBio | 710 | 1128 | 62.9
+67 | NMNH Extant Specimen Records (USNM, US) | 5 | 8 | 62.5
+16 | India Biodiversity Portal publication grade dataset | 6 | 10 | 60
+20 | Census of the species of Benin. Data mobilized in the framework of JRS Benin project and funded by JRS Biodiversity Foundation | 34 | 60 | 56.7
+13 | University of Michigan Museum of Zoology, Division of Reptiles & Amphibians | 9 | 16 | 56.3
+34 | Field Museum of Natural History (Zoology) Mammal Collection | 11 | 22 | 50
+38 | Order Artiodactyla | 1 | 2 | 50
+74 | Anfibiofauna endémica frente al cambio climático: análisis de sensibilidad e incertidumbre | 113 | 229 | 49.3
+49 | ZFMK Mammalia collection | 14 | 31 | 45.2
+59 | Sharing vertebrate occurrence data from camera traps in Asia | 21 | 47 | 44.7
+22 | NABU\|naturgucker | 4 | 9 | 44.4
+63 | Mammal Collection (MHNG-MAMO) of Muséum d'histoire naturelle de Genève | 4 | 9 | 44.4
+65 | MSB Mammal Collection (Arctos) | 89 | 204 | 43.6
+31 | WildNet - Queensland Wildlife Data | 46 | 107 | 43
+71 | Fauna silvestre registrada en la Reserva Natural de la Sociedad Civil El Cedro | 858 | 2000 | 42.9
+24 | Sharing vertebrate occurrence data from camera traps in Asia | 91 | 214 | 42.5
+66 | Borror Lab of Bioacoustics (BLB), Ohio State University | 179 | 422 | 42.4
+52 | Global Roadkill Data: a dataset on terrestrial vertebrate mortality caused by collision with vehicles (Systematic Records) | 831 | 2000 | 41.6
+26 | MSB Mammal Collection (Arctos) | 51 | 128 | 39.8
+1 | University of Michigan Museum of Zoology, Division of Reptiles & Amphibians | 188 | 482 | 39
+4 | Royal Ontario Museum - Herpetology Collection | 12 | 32 | 37.5
+7 | Vertebrate Zoology Division - Herpetology, Yale Peabody Museum | 37 | 99 | 37.4
+60 | Field Museum of Natural History (Zoology) Mammal Collection | 9 | 25 | 36
+75 | University of Michigan Museum of Zoology, Division of Reptiles & Amphibians | 196 | 552 | 35.5
+36 | ICMBio \| Dados de ocorrência de espécies do Sistema de Autorização e Informações de Biodiversidade (SISBio) do ICMBio | 173 | 489 | 35.4
+… 21 more rows

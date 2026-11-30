@@ -4,5 +4,8 @@ Nested Loop (actual rows=9 loops=1)
   ->  Seq Scan on species s (actual rows=1 loops=1)
         Filter: (slug = 'temmincks-pangolin'::text)
         Rows Removed by Filter: 75
-  ->  Bitmap Heap Scan on occurrences o (actual rows=9 loops…
-… 4 more rows
+  ->  Bitmap Heap Scan on occurrences o (actual rows=9 loops=1)
+        Recheck Cond: (s.id = species_id)
+        Heap Blocks: exact=6
+        ->  Bitmap Index Scan on occurrences_species_id_idx (actual rows=9 loops=1)
+              Index Cond: (species_id = s.id)

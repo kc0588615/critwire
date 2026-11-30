@@ -4,8 +4,9 @@
 //   s4-moran-sql's: a row per grid on both sides, n equal, each statistic within 5e-7 and the same 6-decimal string;
 // - gistar: s5-gistar's row equals s5-gistar-pysal's data line;
 // - lisa: s5-lisa-sql's cells per quadrant equal s5-lisa's cells column;
-// - zonal: each zone s6-zones shows has s6-geopandas' records and km² within 1.
-// A pair is checked when both of its blocks rendered a result in the run, else skipped. Tests: agree.test.ts (AG1–AG8).
+// - zonal: s6-zones and s6-geopandas hold the same zones, each once, with equal records and km² within 1.
+// A gate reads every row: a table cut at `… N more rows` fails. A pair is checked when both of its blocks rendered a
+// result in the run, else skipped. Tests: agree.test.ts (AG1–AG9).
 
 export interface GateResult {
   gate: string;
@@ -19,7 +20,10 @@ const SEP = " | ";
 
 type Row = Record<string, string>;
 
-/** The rows of the first table in `text` whose header holds every one of `columns` (until a line of another width). */
+const MORE_ROWS = /^… \d+ more rows?$/;
+
+/** The rows of the first table in `text` whose header holds every one of `columns` (until a line of another width);
+ * throws if the table was cut (a more-rows line), since a gate must read every row. */
 function table(id: string, text: string, columns: readonly string[]): Row[] {
   const lines = text.split("\n");
   const at = lines.findIndex((l) => {
@@ -30,6 +34,7 @@ function table(id: string, text: string, columns: readonly string[]): Row[] {
   const head = lines[at]!.split(SEP);
   const rows: Row[] = [];
   for (const line of lines.slice(at + 1)) {
+    if (MORE_ROWS.test(line)) throw new Error(`${id}: table cut at "${line}": a gate reads every row`);
     const cells = line.split(SEP);
     if (cells.length !== head.length) break;
     rows.push(Object.fromEntries(head.map((h, i) => [h, cells[i]!])));
@@ -110,15 +115,11 @@ function lisa(r: ReadonlyMap<string, string>): string[] {
 
 function zonal(r: ReadonlyMap<string, string>): string[] {
   const failures: string[] = [];
+  const sql = byKey("s6-zones", table("s6-zones", r.get("s6-zones")!, ["eco_id", "km2", "records"]), "eco_id");
   const geo = byKey("s6-geopandas", table("s6-geopandas", r.get("s6-geopandas")!, ["eco_id", "km2", "records"]), "eco_id");
-  for (const z of table("s6-zones", r.get("s6-zones")!, ["eco_id", "km2", "records"])) {
-    const g = geo.get(z.eco_id!);
-    if (!g) {
-      failures.push(`eco_id ${z.eco_id}: no s6-geopandas row`);
-      continue;
-    }
-    if (num("s6-zones", z.records!, "records") !== num("s6-geopandas", g.records!, "records")) failures.push(`eco_id ${z.eco_id}: records ${z.records} vs ${g.records}`);
-    if (Math.abs(num("s6-zones", z.km2!, "km2") - num("s6-geopandas", g.km2!, "km2")) > 1) failures.push(`eco_id ${z.eco_id}: km2 ${z.km2} vs ${g.km2}: differ by more than 1`);
+  for (const [id, z, g] of joinKeys(sql, geo, "eco_id", "s6-zones", "s6-geopandas", failures)) {
+    if (num("s6-zones", z.records!, "records") !== num("s6-geopandas", g.records!, "records")) failures.push(`eco_id ${id}: records ${z.records} vs ${g.records}`);
+    if (Math.abs(num("s6-zones", z.km2!, "km2") - num("s6-geopandas", g.km2!, "km2")) > 1) failures.push(`eco_id ${id}: km2 ${z.km2} vs ${g.km2}: differ by more than 1`);
   }
   return failures;
 }

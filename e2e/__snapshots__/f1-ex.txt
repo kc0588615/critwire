@@ -5,4 +5,4 @@ id | common_name | gbif_id | ncbi_id | inaturalist_id | wikidata_id
 19 | Floreana Giant Tortoise | NULL | 66189 | 57386 | Q486672
 27 | Western Long-beaked Echidna | NULL | 33543 | 75237 | Q635949
 35 | Red Panda | 5219446 | 9649 | NULL | Q41960
-… 1 more row
+40 | Sumatran Orangutan | 5707420 | 9601 | NULL | Q543424

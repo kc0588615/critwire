@@ -5,4 +5,18 @@ id | country_code
 51 | BR
 51 | BZ
 51 | CO
-… 15 more rows
+51 | CR
+51 | EC
+51 | GF
+51 | GT
+51 | GY
+51 | HN
+51 | MX
+51 | NI
+51 | PA
+51 | PE
+51 | PY
+51 | SR
+51 | US
+51 | UY
+51 | VE

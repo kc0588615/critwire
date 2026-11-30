@@ -1,8 +1,35 @@
 -- result: e4-credits · 33 rows · sha256 80800d03f9ae
 title | publisher | doi | license | records
-Jaguar Movement Database: a GPS-based movement dataset of th… | Instituto Chico Mendes de Conservação da Biodiversidade - IC… | 10.71819/lr0yrg | CC BY 4.0 | 1948
+Jaguar Movement Database: a GPS-based movement dataset of the apex predator in Neotropics | Instituto Chico Mendes de Conservação da Biodiversidade - ICMBIO | 10.71819/lr0yrg | CC BY 4.0 | 1948
 Tasmanian Natural Values Atlas | Department of Natural Resources and Environment Tasmania | 10.15468/rtnb4m | CC BY 4.0 | 1413
 Tasmanian Museum and Art Gallery provider for OZCAM | Tasmanian Museum and Art Gallery | 10.15468/ijp8p9 | CC BY 4.0 | 569
-Feline and other mammals monitoring 2025 in Tres Mesas wind … | ENGIE | 10.15468/ze7rdr | CC BY 4.0 | 8
-ICMBio \| Dados de ocorrência de espécies do Sistema de Autor… | Instituto Chico Mendes de Conservação da Biodiversidade - IC… | 10.71819/wrldzz | CC BY 4.0 | 8
-… 28 more rows
+Feline and other mammals monitoring 2025 in Tres Mesas wind farm - ENGIE Mexico | ENGIE | 10.15468/ze7rdr | CC BY 4.0 | 8
+ICMBio \| Dados de ocorrência de espécies do Sistema de Autorização e Informações de Biodiversidade (SISBio) do ICMBio | Instituto Chico Mendes de Conservação da Biodiversidade - ICMBIO | 10.71819/wrldzz | CC BY 4.0 | 8
+Museums Victoria provider for OZCAM | Museums Victoria | 10.15468/lp1ctu | CC BY 4.0 | 5
+Actualización de la base de datos del Atlas Mastozoológico de México | Comisión nacional para el conocimiento y uso de la biodiversidad | 10.15468/e8dbiq | CC BY 4.0 | 4
+Monitoreo de Felinos Silvestres asociados a Sistemas Agropecuarios en las Cuencas del Caño Zarzal y Caño La Vizcaína, Barrancabermeja, Santander | Fundación Cuidar la Tierra | 10.15472/nmwagx | CC BY 4.0 | 4
+Registro de avistamientos de fauna durante recorridos de control y vigilancia en el Parque Nacional Yasuní | Ministerio de Ambiente y Energía de Ecuador - MAE | 10.60545/ivnnle | CC BY 4.0 | 4
+Australian Museum provider for OZCAM | Australian Museum | 10.15468/e7susi | CC BY 4.0 | 3
+Données opportunistes faune du Groupe d'Étude et de Protection des Oiseaux en Guyane. - Données d'observations de carnivores de Guyane. Extraction de Faune Guyane en 12/2019 | UAR PatriNat (OFB-MNHN-CNRS-IRD), Paris | 10.15468/hu4e6q | CC BY 4.0 | 3
+MSB Mammal Collection (Arctos) | Museum of Southwestern Biology | 10.15468/oirgxw | CC0 1.0 | 3
+MVZ Mammal Collection (Arctos) | Museum of Vertebrate Zoology | 10.15468/uwudf9 | CC0 1.0 | 3
+South Australian Museum Adelaide provider for OZCAM | South Australian Museum | 10.15468/wz4rrh | CC BY 4.0 | 3
+Avistajes de espcies de valor especial en áreas protegidas del noreste de Argentina | Administración de Parques Nacionales, Argentina | 10.15468/kqvnlg | CC BY 4.0 | 2
+Estimation de la densité par piège photographique de la grande faune guyanaise | UAR PatriNat (OFB-MNHN-CNRS-IRD), Paris | 10.15468/ywj84a | CC BY 4.0 | 2
+Cámaras Trampa Paisaje Jaguar | Ministerio de Ambiente y Energía de Ecuador - MAE | 10.60545/qfnjnr | CC BY 4.0 | 2
+Fortalecimiento de las colecciones de ECOSUR. Primera fase (Mamíferos San cristóbal) | Comisión nacional para el conocimiento y uso de la biodiversidad | 10.15468/18w4ag | CC BY 4.0 | 1
+KUBI Mammalogy Collection | University of Kansas Biodiversity Institute | 10.15468/a3woj7 | CC BY 4.0 | 1
+Northern Territory Museum and Art Gallery provider for OZCAM | Museum and Art Gallery of the Northern Territory | 10.15468/giro3a | CC BY 4.0 | 1
+Monitoreo de señales y huellas de fauna mediante senderos en el Refugio de Vida Silvestre Pambilar | Ministerio de Ambiente y Energía de Ecuador - MAE | 10.15468/hw9678 | CC BY 4.0 | 1
+Inventario de aves y mamíferos en humedales de Laguna de Términos y Pantanos de Centla en Tabasco y Campeche | Comisión nacional para el conocimiento y uso de la biodiversidad | 10.15468/k9w4dr | CC BY 4.0 | 1
+Actualización y enriquecimiento de las bases de datos del proyecto de evaluación y análisis geográfico de la diversidad faunística de Chiapas | Comisión nacional para el conocimiento y uso de la biodiversidad | 10.15468/kndvje | CC BY 4.0 | 1
+Censo nacional del jaguar y sus presas (1a etapa) (Ejido 20 de noviembre calakmul) | Comisión nacional para el conocimiento y uso de la biodiversidad | 10.15468/lhgip7 | CC BY 4.0 | 1
+Queensland Museum provider for OZCAM | Queensland Museum | 10.15468/lotsye | CC BY 4.0 | 1
+Field Museum of Natural History (Zoology) Mammal Collection | Field Museum | 10.15468/n4zgxw | CC0 1.0 | 1
+Données naturalistes de Frédéric LEBLANC | UAR PatriNat (OFB-MNHN-CNRS-IRD), Paris | 10.15468/rb4qit | CC BY 4.0 | 1
+Registro de avistamientos de fauna durante recorridos de control y vigilancia en el Refugio de vida Silvestre Pambilar | Ministerio de Ambiente y Energía de Ecuador - MAE | 10.15468/rbvr7a | CC BY 4.0 | 1
+VERTEBRADOS DE VALOR ESPECIAL EN ÁREAS PROTEGIDAS DE LA ARGENTINA | Administración de Parques Nacionales, Argentina | 10.15468/s5t7po | CC BY 4.0 | 1
+Angelo State Natural History Collections (ASNHC) Mammal specimens (Arctos) | Angelo State Natural History Collections (ASNHC) | 10.15468/vbfxbd | CC0 1.0 | 1
+Sistematización de las colecciones científicas del Instituto de Historia Natural y Ecología, (IHNE) Chiapas | Comisión nacional para el conocimiento y uso de la biodiversidad | 10.15468/z3ver6 | CC BY 4.0 | 1
+Écologie et comportement des grands félins | UAR PatriNat (OFB-MNHN-CNRS-IRD), Paris | 10.15468/zbhkuf | CC BY 4.0 | 1
+Registro de Cámaras Trampa del Refugio de Vida Silvestre Pambilar | Ministerio de Ambiente y Energía de Ecuador - MAE | 10.60545/ixyczp | CC BY 4.0 | 1

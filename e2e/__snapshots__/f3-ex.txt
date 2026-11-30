@@ -5,4 +5,9 @@ CV | Cape Verde
 DJ | Djibouti
 ER | Eritrea
 GW | Guinea-Bissau
-… 6 more rows
+LS | Lesotho
+YT | Mayotte
+MA | Morocco
+SN | Senegal
+ST | São Tomé and Príncipe
+EH | Western Sahara

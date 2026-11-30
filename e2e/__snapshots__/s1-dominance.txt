@@ -5,4 +5,36 @@ Golden-rumped Sengi | 1613 | 11 | 1583 | 98.1
 Jaguar | 2000 | 25 | 1948 | 97.4
 Dama Gazelle | 403 | 9 | 390 | 96.8
 Golden Poison Frog | 299 | 5 | 287 | 96
-… 33 more rows
+Indri | 1894 | 10 | 1805 | 95.3
+Grévy's Zebra | 321 | 18 | 257 | 80.1
+Tiger | 2000 | 38 | 1585 | 79.3
+Greater Bilby | 2000 | 10 | 1537 | 76.9
+Sumatran Orangutan | 111 | 7 | 81 | 73
+Asian Elephant | 2000 | 22 | 1457 | 72.9
+Tasmanian Devil | 2000 | 9 | 1413 | 70.7
+Cheetah | 2000 | 32 | 1343 | 67.2
+Pig-nosed Turtle | 1022 | 17 | 687 | 67.2
+Baird's Tapir | 853 | 38 | 570 | 66.8
+Chimpanzee | 2000 | 36 | 1316 | 65.8
+Maned Wolf | 1128 | 22 | 710 | 62.9
+Axolotl | 229 | 15 | 113 | 49.3
+African Wild Dog | 204 | 24 | 89 | 43.6
+Northern Hairy-nosed Wombat | 107 | 5 | 46 | 43
+Andean Bear | 2000 | 43 | 858 | 42.9
+Sunda Pangolin | 214 | 19 | 91 | 42.5
+Black Rhinoceros | 422 | 21 | 179 | 42.4
+Giant Anteater | 2000 | 67 | 831 | 41.6
+Black-footed Ferret | 128 | 21 | 51 | 39.8
+Blanding's Turtle | 482 | 22 | 188 | 39
+Hellbender | 552 | 20 | 196 | 35.5
+Giant Armadillo | 489 | 37 | 173 | 35.4
+Giant Otter | 611 | 32 | 209 | 34.2
+Darwin Frog | 125 | 14 | 41 | 32.8
+Brown-throated Sloth | 709 | 50 | 216 | 30.5
+Coastal Tailed Frog | 2000 | 31 | 580 | 29
+African Savanna Elephant | 2000 | 48 | 483 | 24.2
+Red-eyed Tree Frog | 938 | 29 | 224 | 23.9
+Lowland Tapir | 2000 | 48 | 425 | 21.3
+Suriname Toad | 308 | 38 | 53 | 17.2
+Spiny Softshell Turtle | 2000 | 53 | 329 | 16.5
+Aardvark | 158 | 32 | 24 | 15.2

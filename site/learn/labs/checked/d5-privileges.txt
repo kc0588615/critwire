@@ -5,4 +5,11 @@ this database | CREATE | false
 this database | TEMPORARY | false
 schema learn_curriculum | CREATE | false
 schema learn_curriculum | USAGE | true
-… 8 more rows
+schema public | CREATE | false
+schema public | USAGE | true
+table species | DELETE | false
+table species | INSERT | false
+table species | SELECT | true
+table species | TRUNCATE | false
+table species | UPDATE | false
+function ST_Area(geometry) | EXECUTE | true

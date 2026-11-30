@@ -5,4 +5,36 @@ Grévy's Zebra | 321 | 2008 | 257 | 80.1
 Tiger | 2000 | 2021 | 1202 | 60.1
 Livingstone's Flying Fox | 109 | 2016 | 61 | 56
 Golden-rumped Sengi | 1613 | 2021 | 763 | 47.3
-… 33 more rows
+Cheetah | 2000 | 2007 | 919 | 46
+Andean Bear | 2000 | 2017 | 789 | 39.5
+Indri | 1894 | 2017 | 649 | 34.3
+Chimpanzee | 2000 | 1972 | 646 | 32.3
+Baird's Tapir | 853 | 2015 | 239 | 28
+Jaguar | 2000 | 2015 | 542 | 27.1
+African Savanna Elephant | 2000 | 2015 | 475 | 23.8
+Lowland Tapir | 2000 | 2009 | 474 | 23.7
+Greater Bilby | 2000 | 2021 | 428 | 21.4
+Sumatran Orangutan | 111 | 2019 | 23 | 20.7
+Black Rhinoceros | 422 | 1990 | 74 | 17.5
+Coastal Tailed Frog | 2000 | 1984 | 326 | 16.3
+Giant Otter | 611 | 2019 | 98 | 16
+Pig-nosed Turtle | 1022 | 2008 | 160 | 15.7
+Tasmanian Devil | 2000 | 2004 | 285 | 14.3
+Aardvark | 158 | 2017 | 22 | 13.9
+African Wild Dog | 204 | 2018 | 28 | 13.7
+Darwin Frog | 125 | 1983 | 17 | 13.6
+Axolotl | 229 | 1971 | 31 | 13.5
+Giant Anteater | 2000 | 2017 | 264 | 13.2
+Maned Wolf | 1128 | 2018 | 149 | 13.2
+Giant Armadillo | 489 | 2019 | 62 | 12.7
+Red-eyed Tree Frog | 938 | 1964 | 112 | 11.9
+Asian Elephant | 2000 | 2006 | 211 | 10.6
+Hellbender | 552 | 1960 | 58 | 10.5
+Black-footed Ferret | 128 | 1982 | 12 | 9.4
+Northern Hairy-nosed Wombat | 107 | 1983 | 10 | 9.3
+Blanding's Turtle | 482 | 1979 | 43 | 8.9
+Brown-throated Sloth | 709 | 2011 | 62 | 8.7
+Suriname Toad | 308 | 1962 | 24 | 7.8
+Dama Gazelle | 403 | 1981 | 23 | 5.7
+Spiny Softshell Turtle | 2000 | 1976 | 87 | 4.4
+Sunda Pangolin | 214 | 2014 | 9 | 4.2

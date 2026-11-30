@@ -17,9 +17,15 @@
 
 /* The table: a 2px ink rule under the head, tabular numerals, number columns (results.ts's `num`) right-aligned. */
 .table-wrap { overflow-x: auto; margin: 0 0 1rem; }
-.result table { border-collapse: collapse; font-size: .9rem; font-variant-numeric: tabular-nums; }
+/* A long result scrolls in its own box, down and across; the page never scrolls sideways. 36rem is about 28 recorded
+   lines or 17 table rows; 70svh keeps both edges of the box on a phone screen, and is the limit at 200% text. */
+pre.recorded, .result .table-wrap { max-block-size: min(36rem, 70svh); overflow: auto; }
+/* Print shows every line. */
+@media print { pre.recorded, .result .table-wrap { max-block-size: none; overflow: visible; } }
+/* Separate borders, so the sticky head keeps its rule as the rows scroll under it (cells have bottom borders only). */
+.result table { border-collapse: separate; border-spacing: 0; font-size: .9rem; font-variant-numeric: tabular-nums; }
 .result th, .result td { text-align: left; vertical-align: top; padding: .35rem .75rem .35rem 0; border-bottom: 1px solid var(--rule); white-space: nowrap; }
-.result thead th { border-bottom: 2px solid var(--ink); font-weight: 700; }
+.result thead th { border-bottom: 2px solid var(--ink); font-weight: 700; position: sticky; inset-block-start: 0; z-index: 1; background: var(--sheet); }
 .result :is(th, td).num { padding-inline: 1rem .75rem; text-align: right; }
 .result tbody tr:last-child > * { border-bottom: 0; }
 

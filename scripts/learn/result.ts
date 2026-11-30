@@ -10,8 +10,11 @@ export interface Result {
   rows: unknown[][];
 }
 
-const MAX_CELL = 60;
-const SHOWN_ROWS = 5;
+/** A recorded result shows its cells up to this many code points (plans/2026-11-30-critwire-learn-full-results.md §1). */
+export const MAX_CELL = 240;
+/** A recorded result shows up to this many rows, then how many more. */
+export const SHOWN_ROWS = 50;
+const sha12 = (s: string) => createHash("sha256").update(s).digest("hex").slice(0, 12);
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const escapeCell = (s: string) => s.replaceAll("|", "\\|").replaceAll("\n", "\\n");
 const cut = (s: string) => {
@@ -20,12 +23,11 @@ const cut = (s: string) => {
 };
 const rowLine = (row: unknown[], shorten: boolean) => row.map((v) => escapeCell(shorten ? cut(cellText(v)) : cellText(v))).join(" | ");
 
-// `-- result: <id> · <n> rows · sha256 <12 hex>`, the column names, the first 5 rows (cells cut at 60 characters) and
-// how many more. The hash covers the column names and every row, uncut. No final newline.
+// `-- result: <id> · <n> rows · sha256 <12 hex>`, the column names, the first 50 rows (cells cut at 240 characters)
+// and how many more. The hash covers the column names and every row, uncut. No final newline.
 export function renderResult(id: string, r: Result): string {
   const header = r.columns.map(escapeCell).join(" | ");
-  const full = [header, ...r.rows.map((row) => rowLine(row, false))].join("\n");
-  const sha = createHash("sha256").update(full).digest("hex").slice(0, 12);
+  const sha = sha12([header, ...r.rows.map((row) => rowLine(row, false))].join("\n"));
   const more = r.rows.length - SHOWN_ROWS;
   return [
     `-- result: ${id} · ${plural(r.rows.length, "row")} · sha256 ${sha}`,
@@ -35,10 +37,21 @@ export function renderResult(id: string, r: Result): string {
   ].join("\n");
 }
 
+const TABLE_HEADER = /^-- result: \S+ · (\d+) rows? · sha256 ([0-9a-f]{12})$/;
+
+/** True when a table result's text is the whole result: its header's row count and hash match the lines shown, so no
+ * row or cell was cut (or edited). Throws on any other text (a Python or error result): the caller picks tables. */
+export function shownWhole(text: string): boolean {
+  const [first, ...rest] = text.split("\n");
+  const m = TABLE_HEADER.exec(first!);
+  if (!m) throw new Error(`shownWhole: ${JSON.stringify(first)} isn't a table result's header`);
+  return rest.length === Number(m[1]) + 1 && sha12(rest.join("\n")) === m[2];
+}
+
 // A Python block's result (L4 plan §2; PY10): `-- result: <id> · python · sha256 <12 hex of stdout>`, then stdout less
 // one final newline. The hash covers stdout as printed, so "a" and "a\n" differ.
 export function renderPython(id: string, stdout: string): string {
-  const sha = createHash("sha256").update(stdout).digest("hex").slice(0, 12);
+  const sha = sha12(stdout);
   return [`-- result: ${id} · python · sha256 ${sha}`, ...(stdout ? [stdout.replace(/\n$/, "")] : [])].join("\n");
 }
 

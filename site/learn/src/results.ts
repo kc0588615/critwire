@@ -45,7 +45,11 @@ function table(result: Result): HTMLElement {
   const num = (i: number) => (result.numeric?.[i] ? "num" : "");
   const head = el("tr", {}, ...result.columns.map((c, i) => el("th", { scope: "col", className: num(i), textContent: c })));
   const body = result.rows.slice(0, DRAWN).map((r) => el("tr", {}, ...r.map((v, i) => el("td", { className: num(i), textContent: cellText(v) }))));
-  return el("div", { className: "table-wrap", tabIndex: 0 }, el("table", {}, el("thead", {}, head), el("tbody", {}, ...body)));
+  // A named group: the box takes focus and scrolls (results.css), and a screen reader says what it holds.
+  const wrap = el("div", { className: "table-wrap", tabIndex: 0 }, el("table", {}, el("thead", {}, head), el("tbody", {}, ...body)));
+  wrap.setAttribute("role", "group");
+  wrap.setAttribute("aria-label", "Result table");
+  return wrap;
 }
 
 /** Cards and Table tabs over their two panels, Cards first; the region's id names the panels. No aria-controls (tabs

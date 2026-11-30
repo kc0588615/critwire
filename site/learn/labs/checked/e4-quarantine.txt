@@ -5,4 +5,4 @@ gbif_id | check_name | value
 9000000004 | coordinate uncertainty negative, NaN or infinite | Infinity
 9000000005 | coordinates exactly 0, 0 | 0.0, 0.0
 9000000006 | coordinate uncertainty negative, NaN or infinite | -Infinity
-… 1 more row
+9000000006 | year after the download (2026) | 2031

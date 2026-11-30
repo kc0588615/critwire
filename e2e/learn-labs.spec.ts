@@ -15,7 +15,9 @@
 // `# `), each linked from its block; an .ipynb is served as assembled, its code cells the .py's cells in order (an
 // untested block a Markdown cell, never code); a download naming s4_cells or s4_neighbours runs s4-cells right after
 // pg-session or py-connect; the versions line names Python and requirements.txt on a page with a Python block; every
-// download link on a page returns 200.
+// download link on a page returns 200. H14 (plans/2026-11-30-critwire-learn-full-results.md §9): each recorded
+// result the lesson text reads shows every row and cell; every table result in checked/ and e2e/__snapshots__/ is
+// shown whole, except LONG's, each cut where the plan says.
 import { expect, test } from "@playwright/test";
 import { readdir, readFile } from "node:fs/promises";
 import { listingBlocks } from "../scripts/build/learn/listing-blocks.ts";
@@ -27,6 +29,7 @@ import { SETUP_PAGE, type CoursePage } from "../scripts/learn/course.ts";
 import { readCourse } from "../scripts/learn/course-files.ts";
 import { FEED, feedAttributionErrors } from "../scripts/learn/feed.ts";
 import { readStamp } from "../scripts/learn/freshness.ts";
+import { SHOWN_ROWS, shownWhole } from "../scripts/learn/result.ts";
 import { checkInput, type StarManifest } from "../scripts/learn/star-check.ts";
 import { distPath, feedSchemaErrors, learnContext, openDuckDB, ORIGIN, repoPath, servedFeedAttribution, sha256 } from "./helpers.ts";
 
@@ -109,6 +112,82 @@ test("a PostGIS or Python block shows checked/<id>.txt (or its untested reason);
   }
   expect(offOrigin).toEqual([]);
   await context.close();
+});
+
+// H14's places (plan §9): the recorded result its text reads, and its full row count. Line counts come from SHOWN_ROWS.
+const H14_WHOLE: Record<string, number> = {
+  "d3-stats": 6, "d5-privileges": 13, "g1-area": 9, "g2-invalid": 11, "g4-ecoregions": 7, "g7-country": 35, "g7-ex": 13,
+  "s1-devil": 12, "s3-contiguity": 11, "s3-islands": 10, "s3-ex": 6, "s6-zones": 7, "s6-habitat": 34, "s6-ex": 14,
+  "e4-checks": 10, "e4-quarantine": 6, "e4-credits": 33, "p2-check": 7, "p2-ex-check": 8, "p3-ex-check": 8, "p4-ex-check": 9,
+  "c1-feed": 1,
+};
+const rowCount = (text: string) => Number(/^-- result: \S+ · (\d+) rows? · sha256 [0-9a-f]{12}$/.exec(text.split("\n")[0]!)?.[1] ?? NaN);
+
+test("H14: each recorded result its lesson reads is shown whole on its page; p3-check shows its first rows", async ({ browser }) => {
+  const { pages, url } = await course();
+  const want = new Set([...Object.keys(H14_WHOLE), "d3-brin", "p3-check"]);
+  const { context, offOrigin } = await learnContext(browser);
+  const page = await context.newPage();
+  const seen: string[] = [];
+  for (const p of pages) {
+    const ids = p.blocks.filter((b) => want.has(b.id)).map((b) => b.id);
+    if (!ids.length) continue;
+    await page.goto(url(p));
+    for (const id of ids) {
+      seen.push(id);
+      const text = trimEnd((await page.locator(`#q-${id} pre.recorded`).textContent()) ?? "");
+      const lines = text.split("\n");
+      if (id === "p3-check") {
+        expect(lines, id).toHaveLength(SHOWN_ROWS + 3);
+        // Ranked by the ratio (plan §5): the rows Lab step 3 and the Result read are rows 1, 3, 7, 10 and 13.
+        expect(lines[0], id).toBe("-- result: p3-check · 215 rows · sha256 ad104051ecf7");
+        expect(lines[2], id).toBe("MR | 2 | 0.10 | 20000.000");
+        expect([lines[4], lines[8], lines[11], lines[14]].map((l) => l!.split(" | ")[0]), id).toEqual(["BJ", "KE", "ZA", "CR"]);
+        expect(lines.at(-1), id).toBe(`… ${215 - SHOWN_ROWS} more rows`);
+        continue;
+      }
+      expect(shownWhole(text), `${id} shown whole`).toBe(true);
+      const n = id === "d3-brin" ? rowCount(text) : H14_WHOLE[id]!;
+      expect(rowCount(text), id).toBe(n);
+      expect(lines, id).toHaveLength(n + 2);
+      if (id === "d3-brin") expect(lines.find((l) => l.includes("Bitmap Index Scan")), id).toMatch(/[^…]$/);
+      if (id === "c1-feed") {
+        expect(text, id).toContain('"records": 256');
+        expect(text, id).toContain('"recording_hot_spot": true');
+      }
+    }
+  }
+  expect(seen.sort()).toEqual([...want].sort());
+  expect(offOrigin).toEqual([]);
+  await context.close();
+});
+
+// The results still cut (plan §4–§5): by rows, the first SHOWN_ROWS and a more line; c1-feed-file by its one cell.
+const LONG_BY_ROWS = ["p3-check", "f3-listed-no-records", "f4-top-dataset"];
+const LONG_BY_CELL = "c1-feed-file";
+
+test("every table result in checked/ and e2e/__snapshots__/ is shown whole, except the long ones, cut as planned", async () => {
+  const dirs = [CHECKED_DIR, "e2e/__snapshots__"];
+  const problems: string[] = [];
+  const long: string[] = [];
+  for (const dir of dirs) {
+    for (const name of (await readdir(repoPath(dir))).filter((n) => n.endsWith(".txt")).sort()) {
+      const text = trimEnd(await readFile(repoPath(`${dir}/${name}`), "utf8"));
+      if (!/^-- result: \S+ · \d+ rows? · sha256 [0-9a-f]{12}$/.test(text.split("\n")[0]!)) continue;
+      const id = name.replace(/\.txt$/, "");
+      const lines = text.split("\n");
+      if (LONG_BY_ROWS.includes(id)) {
+        long.push(id);
+        if (lines.length !== SHOWN_ROWS + 3) problems.push(`${dir}/${name}: ${lines.length} lines, expected ${SHOWN_ROWS + 3}`);
+        if (lines.at(-1) !== `… ${rowCount(text) - SHOWN_ROWS} more rows`) problems.push(`${dir}/${name}: last line ${JSON.stringify(lines.at(-1))}`);
+      } else if (id === LONG_BY_CELL) {
+        long.push(id);
+        if (lines.length !== 3) problems.push(`${dir}/${name}: ${lines.length} lines, expected 3`);
+      } else if (!shownWhole(text)) problems.push(`${dir}/${name}: not shown whole (a new long result: decide what it shows)`);
+    }
+  }
+  expect(problems).toEqual([]);
+  expect(long.sort()).toEqual([...LONG_BY_ROWS, LONG_BY_CELL].sort());
 });
 
 test("every download link on a Learn page returns 200", async ({ page, request }) => {

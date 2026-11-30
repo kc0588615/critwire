@@ -307,7 +307,8 @@ test("every browser block of the course pages equals its snapshot, and cards fol
       const block = page.locator(`#q-${b.id}`);
       await expect(block.locator("textarea")).toHaveValue(b.code.replace(/\n+$/, ""));
       await runBlock(block);
-      expect(await rendered(page, b.id), b.id).toMatchSnapshot(`${b.id}.txt`);
+      // Soft, here and at each snapshot below: one run writes every differing block's -actual.txt, not just the first.
+      expect.soft(await rendered(page, b.id), b.id).toMatchSnapshot(`${b.id}.txt`);
       const r = await hookResult(page, b.id);
       const cards = /^-- show: cards$/m.test(b.code) && r && "rows" in r ? r.rows.length : 0;
       await expect(block.locator("article.card"), b.id).toHaveCount(cards);
@@ -489,7 +490,7 @@ test("every exercise and skip check rejects a fixed wrong answer and accepts its
       await runBlock(block);
       await expect(verdict, b.id).toHaveText("Correct.");
       await expect(verdict).toHaveAttribute("data-ok", "true");
-      expect(await rendered(page, b.id), b.id).toMatchSnapshot(`${b.id}.txt`);
+      expect.soft(await rendered(page, b.id), b.id).toMatchSnapshot(`${b.id}.txt`);
       if (s.kind === "skip") {
         await expect(markDone).toHaveAttribute("aria-pressed", "true");
         expect(await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("critwire.learn.done.v1") ?? "{}")))).toContain(p.page.id);
@@ -707,7 +708,7 @@ test("a COMMIT typed in a lesson editor is refused before anything runs, and the
   await expect(engineState(page)).not.toHaveAttribute("data-changed", "true");
   await block.locator("textarea").fill(lesson.code);
   await runBlock(block);
-  expect(await rendered(page, lesson.id)).toMatchSnapshot(`${lesson.id}.txt`);
+  expect.soft(await rendered(page, lesson.id)).toMatchSnapshot(`${lesson.id}.txt`);
   expect(offOrigin).toEqual([]);
   await context.close();
 });

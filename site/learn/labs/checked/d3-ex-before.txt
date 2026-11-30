@@ -4,5 +4,6 @@ Limit (actual rows=20 loops=1)
   ->  Sort (actual rows=20 loops=1)
         Sort Key: year DESC, id DESC
         Sort Method: top-N heapsort  Memory: 26kB
-        ->  Seq Scan on occurrences (actual rows=1390 loops=…
-… 2 more rows
+        ->  Seq Scan on occurrences (actual rows=1390 loops=1)
+              Filter: ((year >= 2000) AND (year <= 2009) AND (species_id = 48))
+              Rows Removed by Filter: 39005

@@ -146,6 +146,7 @@ const DIAGRAMS = [
   { name: "e5-refresh", url: "/learn/etl/schedule/" },
   { name: "c1-pipeline", url: "/learn/capstone/game-feed/" },
   { name: "c1-feed", url: "/learn/capstone/game-feed/" },
+  { name: "f3-cardinality", url: "/learn/foundations/join/" },
 ];
 const svgTitle = (svg: string) => /<svg\b[^>]*>\s*<title\b[^>]*>([^<]+)<\/title>/.exec(svg)?.[1]?.trim();
 

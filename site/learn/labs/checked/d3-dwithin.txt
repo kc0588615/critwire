@@ -4,5 +4,9 @@ Nested Loop (actual rows=186 loops=1)
   ->  Seq Scan on admin1_shapes a (actual rows=1 loops=1)
         Filter: (name = 'Tasmania'::text)
         Rows Removed by Filter: 293
-  ->  Bitmap Heap Scan on occurrences o (actual rows=186 loo…
-… 5 more rows
+  ->  Bitmap Heap Scan on occurrences o (actual rows=186 loops=1)
+        Filter: st_dwithin(geom, st_pointonsurface(a.geom), '0.5'::double precision)
+        Rows Removed by Filter: 118
+        Heap Blocks: exact=39
+        ->  Bitmap Index Scan on occurrences_geom_idx (actual rows=304 loops=1)
+              Index Cond: (geom && st_expand(st_pointonsurface(a.geom), '0.5'::double precision))

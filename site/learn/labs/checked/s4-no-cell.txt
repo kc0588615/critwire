@@ -1,0 +1,7 @@
+-- result: s4-no-cell · 5 rows · sha256 e951488baed4
+country_code | admin1 | part_km2 | records | lon | lat
+AU | Tasmania | 101 | 12 | 148.06 | -42.64
+AU | NULL | NULL | 10 | 146.21 | -40.59
+AU | Victoria | 227697 | 3 | 146.41 | -37.16
+US | New Mexico | 315137 | 2 | -106.66 | 35.08
+AU | Northern Territory | 1341400 | 1 | 134.36 | -25.61

@@ -5,4 +5,5 @@ eco_id | name | km2 | records | jaguar | per_1000_km2 | record_ratio | jaguar_ra
 458 | Costa Rican seasonal moist forests | 8400 | 107 | 0 | 12.7 | 1.26 | 0.00
 506 | Talamancan montane forests | 8311 | 13 | 0 | 1.6 | 0.15 | 0.00
 527 | Central American dry forests | 6062 | 62 | 61 | 10.2 | 1.01 | 7.29
-… 2 more rows
+617 | Southern Mesoamerican Pacific mangroves | 637 | 7 | 7 | 11.0 | 1.09 | 7.41
+613 | Mesoamerican Gulf-Caribbean mangroves | 198 | 4 | 0 | 20.2 | 2.00 | 0.00

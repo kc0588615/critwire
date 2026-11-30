@@ -5,4 +5,32 @@ habitat_code | name | est_area_km2 | records | record_ratio
 106 | Forest – Subtropical/tropical moist lowland | 7108.44 | 128 | 1.49
 201 | Savanna - Dry | 3528.48 | 35 | 0.82
 105 | Forest – Subtropical/tropical dry | 2236.93 | 42 | 1.55
-… 29 more rows
+1403 | Plantations | 2107.19 | 2 | 0.08
+306 | Shrubland – Subtropical/tropical moist | 1932.61 | 7 | 0.30
+307 | Shrubland – Subtropical/tropical high altitude | 1922.46 | 44 | 1.89
+1405 | Urban Areas | 635.29 | 10 | 1.30
+900 | Marine Neritic | 513.68 | 59 | 9.50
+108 | Forest – Subtropical/tropical swamp | 438.16 | 1 | 0.19
+1402 | Pastureland | 384.76 | 0 | 0.00
+107 | Forest – Subtropical/tropical mangrove vegetation above high tide level | 302.48 | 0 | 0.00
+500 | Wetlands (inland) | 238.52 | 0 | 0.00
+909 | Seagrass (Submerged) | 186.81 | 0 | 0.00
+507 | Wetlands (inland) – Permanent freshwater marshes/pools (under 8 ha) | 107.11 | 4 | 3.09
+503 | Wetlands (inland) – Shrub dominated wetlands | 80.44 | 0 | 0.00
+505 | Wetlands (inland) – Permanent freshwater lakes (over 8 ha) | 79.61 | 13 | 13.51
+1200 | Marine Intertidal | 72.18 | 0 | 0.00
+908 | Marine Neritic – Coral Reef | 28.94 | 7 | 20.01
+100 | Forest | 27.63 | 0 | 0.00
+305 | Shrubland – Subtropical/tropical dry | 15.91 | 0 | 0.00
+803 | Desert – Cold | 13.74 | 0 | 0.00
+515 | Wetlands (inland) – Seasonal/intermittent saline, brackish or alkaline lakes and flats | 10.28 | 0 | 0.00
+501 | Wetlands (inland) – Permanent rivers/streams/creeks (includes waterfalls) | 8.55 | 0 | 0.00
+407 | Grassland – Subtropical/tropical high altitude | 4.48 | 0 | 0.00
+502 | Wetlands (inland) – Seasonal/intermittent/irregular rivers/streams/creeks | 4.38 | 0 | 0.00
+511 | Wetlands (inland) – Alpine wetlands (inc. temporary waters from snowmelt) | 2.44 | 0 | 0.00
+1206 | Tidepools | 1.54 | 0 | 0.00
+1207 | Mangrove Submerged Roots | 1.20 | 0 | 0.00
+506 | Wetlands (inland) – Seasonal/intermittent freshwater lakes (over 8 ha) | 1.03 | 0 | 0.00
+406 | Grassland – Subtropical/tropical seasonally wet/flooded | 0.39 | 0 | 0.00
+300 | Shrubland | 0.35 | 0 | 0.00
+405 | Grassland – Subtropical/tropical dry | 0.05 | 0 | 0.00

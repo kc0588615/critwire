@@ -5,4 +5,12 @@ id | common_name | records
 72 | Maned Wolf | 870
 53 | Lowland Tapir | 504
 54 | Brown-throated Sloth | 283
-… 9 more rows
+73 | Giant Otter | 217
+36 | Giant Armadillo | 185
+10 | Suriname Toad | 99
+25 | Tiger | 12
+56 | Chimpanzee | 9
+65 | African Wild Dog | 4
+76 | Golden Poison Frog | 2
+4 | Big-headed Turtle | 1
+50 | Addax | 1

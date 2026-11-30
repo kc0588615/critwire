@@ -18,6 +18,9 @@ const F4 = "/learn/foundations/window/";
 const DATA = "/learn/data/";
 const MAP = "/learn/";
 const PLAYGROUND = "/learn/playground/";
+const P3 = "/learn/power-bi/dax/";
+// A live result 100 rows long and wider than 640 px: its box scrolls both ways.
+const TALL_WIDE = "SELECT n, repeat('x', 300) AS wide FROM range(100) AS t (n) ORDER BY n";
 
 // A Learn page at `path` in a fresh learnContext; `close` asserts no page error and no off-origin request.
 // `init`, if given, runs in the page before its scripts (addInitScript).
@@ -666,7 +669,8 @@ const FITS = [
 ];
 
 // What doesn't fit at this size: the page's sideways scroll, a control under `min` px or off screen sideways, a band link
-// or index chip out of reach, and code, tables or diagrams wider than their box that don't scroll inside it.
+// or index chip out of reach, code, tables or diagrams wider than their box that don't scroll inside it, and a result
+// box (recorded or live) taller than 70% of the screen or longer than its box without scrolling down in it.
 async function fitProblems(page: Page, min: number): Promise<string[]> {
   return page.evaluate(({ controls, min }) => {
     const out: string[] = [];
@@ -686,6 +690,12 @@ async function fitProblems(page: Page, min: number): Promise<string[]> {
       if (r.width === 0) continue;
       if (r.right > innerWidth + .5) out.push(`box past the screen ${describe(e)}: right ${r.right.toFixed(1)}`);
       if (e.scrollWidth > e.clientWidth && !["auto", "scroll"].includes(getComputedStyle(e).overflowX)) out.push(`overflows without scrolling ${describe(e)}`);
+    }
+    for (const e of document.querySelectorAll("main pre.recorded, main .result .table-wrap")) {
+      const r = e.getBoundingClientRect();
+      if (r.width === 0) continue;
+      if (e.scrollHeight > e.clientHeight && !["auto", "scroll"].includes(getComputedStyle(e).overflowY)) out.push(`overflows down without scrolling ${describe(e)}`);
+      if (r.height > .7 * innerHeight + 1) out.push(`result box taller than 70% ${describe(e)}: ${r.height.toFixed(1)} > ${(.7 * innerHeight).toFixed(1)}`);
     }
     return out;
   }, { controls: CONTROLS, min });
@@ -726,10 +736,14 @@ test.describe("Head strips", () => {
 });
 
 test.describe("Phone", () => {
-  for (const path of [MAP, F3, G7, PLAYGROUND, SETUP, DATA]) {
-    test(`${path}: no sideways scroll at 320, 375, 375 with text 200% and 1280 at 200%; targets ≥ 24 px; code, tables and diagrams scroll in their box`, async ({ browser }) => {
+  for (const path of [MAP, F3, G7, PLAYGROUND, SETUP, DATA, P3]) {
+    test(`${path}: no sideways scroll at 320, 375, 375 with text 200% and 1280 at 200%; targets ≥ 24 px; code, tables and diagrams scroll in their box; results scroll down in theirs`, async ({ browser }) => {
       const { page, close } = await openLearn(browser, path, { viewport: { width: 1280, height: 900 } });
       if (await page.locator("main textarea").count()) await waitReady(page);
+      // A long live result at every size, so the check can't pass on no box.
+      if (path === PLAYGROUND) await runPlayground(page, TALL_WIDE);
+      if (path === F3) await runBlock(page.locator("#q-f3-listed-no-records"));
+      if (path === PLAYGROUND || path === F3) await expect(page.locator("main .result .table-wrap").first()).toBeVisible();
       for (const fit of FITS) {
         await page.setViewportSize({ width: fit.width, height: 800 });
         await page.evaluate((text) => (document.documentElement.style.fontSize = text === 1 ? "" : `${text * 100}%`), fit.text);
@@ -758,6 +772,22 @@ test.describe("Phone", () => {
       await close();
     });
   }
+});
+
+// Print shows every line of a result: no box cuts it.
+test.describe("Print", () => {
+  test("a long live result and a long recorded one print whole: no height cap, nothing hidden", async ({ browser }) => {
+    const { page, close } = await openLearn(browser, PLAYGROUND, { viewport: { width: 1280, height: 900 } });
+    await waitReady(page);
+    await runPlayground(page, TALL_WIDE);
+    await page.emulateMedia({ media: "print" });
+    const whole = (box: Locator) => box.evaluate((e) => ({ cap: getComputedStyle(e).maxBlockSize, hidden: e.scrollHeight > e.clientHeight + 1 }));
+    expect(await whole(page.locator("main .result .table-wrap").first()), "playground").toEqual({ cap: "none", hidden: false });
+    await page.goto(P3);
+    await page.emulateMedia({ media: "print" });
+    expect(await whole(page.locator("#q-p3-check pre.recorded")), "p3-check").toEqual({ cap: "none", hidden: false });
+    await close();
+  });
 });
 
 test.describe("Reduced motion", () => {

@@ -13,4 +13,4 @@ FROM (SELECT f.country_code, sum(f.est_area_km2) AS forest_km2
       GROUP BY f.country_code) AS h
 LEFT JOIN (SELECT country_code, count(*) AS records FROM fact_records GROUP BY country_code) AS r
   ON r.country_code = h.country_code
-ORDER BY h.country_code;
+ORDER BY coalesce(r.records, 0) / NULLIF(h.forest_km2, 0) DESC NULLS LAST, h.country_code;
