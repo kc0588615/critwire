@@ -2,7 +2,7 @@
 mission: critwire-learn-finish
 project: critwire
 branch: agent/critwire-learn-finish
-status: active
+status: done
 started: 2026-11-29 06:36 UTC
 ---
 
@@ -1249,5 +1249,100 @@ Lead: MUST-FIX 1 checked and accepted: `course.css:23`'s `.tools` is new on this
 - 2026-11-29 23:22 UTC · Gemini code review: origin/main c3c7b2b; exit 0, APPROVE, no MUST-FIX, 4 SHOULD-CONSIDER (rail link target on wide coarse pointers, playground Copy, crumb-from-fragment test, AGENTS.md `LEARN_SCREENS_APPROVED`) → Summary; plan-only, no checks needed. Raw output `$S/gemini/out.md`.
 - 2026-11-29 23:35 UTC · Fable code review: origin/main c3c7b2b; architecture-reviewer, APPROVE_WITH_CHANGES, 1 MUST-FIX (unscoped map `.tools` margin in every block head strip; confirmed) → S36, 5 SHOULD-CONSIDER → Summary; plan-only, no checks needed.
 - 2026-11-30 00:07 UTC · S36: map's `.tools`/`.tools li` scoped to `.intro` (course.css), dead `.tools li` dropped (frame.css); learn-ui Head strips case (f3 strip 59.4 vs 39.4 px) seen failing first. typecheck ok; test 862/862; plain build ok; hash diff empty; learn-ui/walk/screens 108/108 (`$S/runs/s36`); guard: 44 shots moved (11 pages × 4), re-recorded, map's unmoved, guard-after 15/15; handoff: no done items. No guide consulted (selector scope). Logs `$S/s36/`.
+- 2026-11-30 00:51 UTC · Final Verification and Summary: origin/main c3c7b2b. V1 typecheck ok. V2 test 862/862. V3 plain build ok. V4 port --check all 34 pages / 552 files equal 004. V5 whole learn:check ok, checked.json unchanged, tree clean. V6 hash diff empty. V7 e2e 231/231 (0 skipped/flaky/unexpected, learn-timing incl.; learn-ui lists 42). V8 guard 15/15 (pixel comparer vs `$S/approved`, no shot moved). V9 60 screens + 4 playground shots. V10 budget 30/30 ok. V11 release dry run 9/9. V12: 16 tour files; 0 done handoff items; content changes C 17, D 27, E 35, F 21, G 36, P 31, S 26 (193); guides 48 + 3. Summary written; handoff H15 (later) added; status done. Artifact `$F/e2e/`, logs `$F/V*.log`.
 
 ## Summary
+
+Learn's redesign is finished on `agent/critwire-learn-finish` (HEAD before this unit `fae6e68`, base `origin/main` `c3c7b2b`). Final Verification V1–V12 all passed on 2026-11-30 (Log). The artifact is `/srv/critter-ai/agent-state/orca/critwire-learn-redesign/final/e2e/` (Playwright report, `results.json`, traces, 60 shots). To reproduce: `pnpm build && E2E_ARTIFACTS=<dir> pnpm e2e`.
+
+**What changed, per group**
+- **Shared layer** (Orca S1–S5, here S6–S8 and S32–S36):
+  - the home's tokens and font, with a drift guard (`tokenErrors`), and seven stylesheets;
+  - chrome with `/learn/data/`, the crumbs, and a lesson index that follows the reader;
+  - block head strips with Copy and Schema, dialogs, and pages that work without JS;
+  - result slips with right-aligned numbers;
+  - the map and track pages as specimen tags, prev/next cards, and lab steps with moss rings;
+  - 11 diagrams recoloured to the site's family, with a token guard;
+  - phone, 200% text, reduced motion and forced colors;
+  - learn-screens (60 shots) with a pixel comparer;
+  - review fixes: a click on the current crumb keeps edits (S32), Check never takes text for a number (S33), the `/learn/data/` numbers align right (S35), head strips are 39.4 px (S36).
+- **Foundations** (f1–f4): 21 prose items, plus F-13: Check compares numbers by value.
+- **Database architecture** (d1–d6): 27 items, plus D-7: d1-ex's probes name their columns.
+- **GIS in SQL** (g1–g7): 36 items, plus G-24: g5-ex's plan check names the index.
+- **Spatial statistics** (s1–s6): 26 items. No block or SQL–PySAL pair moved.
+- **ETL** (e1–e5): 35 items. No block moved.
+- **Power BI** (p1–p4): 31 items. No block moved.
+- **Capstone** (c1): 17 items, including the `c1-pipeline` diagram wording and S34's Lab steps, which now run as written.
+
+**Review verdicts**
+- **Architecture:**
+  - Orca plan: Fable APPROVE_WITH_CHANGES, Astra APPROVE_WITH_CHANGES.
+  - This plan: Fable APPROVE_WITH_CHANGES, Astra APPROVE_WITH_CHANGES.
+- **Code:**
+  - Astra: APPROVE_WITH_CHANGES, 6 MUST-FIX, done as S32–S35.
+  - Gemini: APPROVE, no MUST-FIX.
+  - Fable: APPROVE_WITH_CHANGES, 1 MUST-FIX, done as S36.
+
+**Numbers, before (`$B`, Orca Baseline) and after (`$F`)**
+
+| | Before | After |
+|---|---|---|
+| Unit tests | 824 | 862 (0 failures) |
+| E2E tests | 185 | 231 (0 skipped, 0 flaky) |
+| learn:port | 34 pages / 552 files equal 004 | same |
+| Hash diff (`dist/learn/data/`, `dist/index.html`) | n/a | empty |
+
+LCP median in ms (1280 / 375):
+- map: 96/76 → 104/88
+- f3: 96/96 → 120/112
+- playground: 76/72 → 84/80
+
+CLS max went from 0.033 to 0.030.
+
+Bytes before the first run, per page:
+- map: 73,735 → 112,698 B
+- f3: 9,364,144 → 9,403,691 B
+- playground: 9,333,726 → 9,372,323 B
+
+That's +38,963 / +39,547 / +38,597 B, against a cap of +120,000. The engine and the extension are byte-equal. Budget: 30/30 ok.
+
+**Content changes per track** (both plans; the Orca plan logged none): Foundations 21, Database architecture 27, GIS in SQL 36, Spatial statistics 26, ETL 35, Power BI 31, Capstone 17. That's 193 in all.
+
+**Tours**
+- [2 · Shared](https://github.com/kc0588615/critwire/blob/agent/critwire-learn-finish/plans/tours/learn/2-shared.md)
+- [3 · Foundations](https://github.com/kc0588615/critwire/blob/agent/critwire-learn-finish/plans/tours/learn/3-foundations.md)
+- [4 · Database architecture](https://github.com/kc0588615/critwire/blob/agent/critwire-learn-finish/plans/tours/learn/4-database-architecture.md)
+- [5 · GIS in SQL](https://github.com/kc0588615/critwire/blob/agent/critwire-learn-finish/plans/tours/learn/5-gis-in-sql.md)
+- [6 · Spatial statistics](https://github.com/kc0588615/critwire/blob/agent/critwire-learn-finish/plans/tours/learn/6-spatial-statistics.md)
+- [7 · ETL](https://github.com/kc0588615/critwire/blob/agent/critwire-learn-finish/plans/tours/learn/7-etl.md)
+- [8 · Power BI](https://github.com/kc0588615/critwire/blob/agent/critwire-learn-finish/plans/tours/learn/8-power-bi.md)
+- [9 · Capstone](https://github.com/kc0588615/critwire/blob/agent/critwire-learn-finish/plans/tours/learn/9-capstone.md)
+
+Each tour's answers are in `<n>-<group>-answers.md`, next to it.
+
+**Handover from Orca**
+- **Carried over cleanly:** S1–S5 and the approved design came across as handed over. Baseline matched, with an empty hash diff and 213/213 E2E, and S6 onward needed no redesign.
+- **Didn't carry over:** gates became checkpoints with no stop. S8 replaced the sha256 guard with a pixel comparer, because of antialiasing on playground-375-light. The worktree also needed its own `.venv-learn`.
+
+**Shots moved after checkpoint 9** (C11; all intended and re-recorded; guard 15/15 after each):
+- c1 ×4 (S34: longer Lab steps);
+- data ×4 (S35: numbers right-aligned);
+- S36's 44 shots, every shot of setup, data, f3, d3, g3, g7, s4, s5, e2, p3 and c1: head strips lose 20 px, so the pages are shorter. The map, track, schema-lab and playground shots didn't move.
+
+**SHOULD-CONSIDER, from the reviews** (not done)
+- Astra: `toc.ts:93`: recheck `:target-current` on resize.
+- Gemini:
+  1. Rail links at ≥ 64rem: use `max(2rem, var(--target))`, so they stay 44 px on coarse pointers.
+  2. The playground editor has no Copy button.
+  3. The History test could also click the current crumb from a `#fragment` URL.
+  4. AGENTS.md could document `LEARN_SCREENS_APPROVED` on the `pnpm e2e` line.
+- Fable:
+  1. The ✓/✗ verdict marks aren't drawn, so for red-green colour-blind readers only the words differ.
+  2. A swap across a deploy keeps the old CSS and JS: compare the bundle URLs.
+  3. The crumb separator `content: "/" / ""` needs a plain fallback.
+  4. Module crumbs should use `LEARN_CRUMB`.
+  5. The playground rail's "(a view)" wraps onto the rule.
+
+**Handoff:**
+- H15 (new, `later`): share `copy.ts`, `toc.ts` and the tokens with the home page; `docs.css:2`'s comment is stale.
+- Still open: H13 (WSL diagram profile) and H14 (ideas from the clarity reads).
