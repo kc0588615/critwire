@@ -142,7 +142,7 @@ Out:
 - [x] Baseline: install, migrate, run typecheck, lint, unit and E2E tests; record the results under Baseline
 - [x] Architecture: `architect` writes findings and the target design
 - [x] Fable review: `architecture-reviewer`
-- [ ] Astra review: `astra-review` (write "Skipped: <reason>" if it's unavailable)
+- [x] Astra review: `astra-review` (write "Skipped: <reason>" if it's unavailable)
 - [ ] Gemini review: `gemini-review` (write "Skipped: <reason>" if it's unavailable)
 - [ ] Revision: `architect` resolves MUST-FIX items (check off as "none needed" if there are none)
 - [ ] Steps: `planner` writes Steps and Verification
@@ -602,6 +602,22 @@ SHOULD-CONSIDER:
 
 ## Architecture review (Astra)
 
+VERDICT: APPROVE_WITH_CHANGES
+
+MUST-FIX:
+
+1. Require identical `eco_id` sets in `s6-zones` and `s6-geopandas`. Rejecting a truncation marker still lets the agreement check pass if SQL omits a zone that Python returns. Check uniqueness on both sides and retain the existing area tolerance.
+2. Count datasets by `dataset_key` in `s1-tiger-2021` and in `p4-map-check`’s largest-dataset calculation. Both sketches group by title. `d2-shared-titles` demonstrates that distinct datasets can share a title, so those queries cannot reliably establish a single dataset’s contribution.
+3. Split the `p3-check` acceptance criteria across the two commits. The format commit must preserve alphabetical order and its hash. Assert 53 lines there: header, columns, 50 rows and the omission marker. Assert Mauritania first only when the ranking change lands.
+4. Give `c1-feed-file` its own migration check. Its single row has no omitted-row marker. Verify the 240-character prefix against the full checked feed and preserve the full-result hash.
+5. Run the whole `learn:check --update` before requiring `learn:port --check all` to pass for new PostGIS blocks. The proposed `--module` run prints results without creating `checked/<id>.txt`, so the port check fails on the missing files.
+
+SHOULD-CONSIDER:
+
+1. Remove the result-box height cap when printing so later rows remain available on paper.
+2. Tell p3 readers that the on-page comparison covers 50 of 215 rows and that `p3.sql` returns the rest.
+3. Recheck branch freshness before merge. This review used `agent/critwire-learn-full-results` at `3cbbde9`. The read-only checkout blocked `git fetch`.
+
 ## Architecture review (Gemini)
 
 ## Revision notes
@@ -622,5 +638,6 @@ SHOULD-CONSIDER:
 - 2026-11-30 06:12 UTC: Baseline: typecheck, test 862, test:db 140, build, port --check, learn:check, e2e 231 all pass; hashes saved.
 - 2026-11-30 06:59 UTC: Architecture: caps 50 rows / 240 chars; zonal gate passes all 7 zones; p3-check re-sorted (only hash move); 9 group-2 blocks, f3-cardinality diagram, f4-calendar. Plan-only change.
 - 2026-11-30 07:20 UTC: Fable review: APPROVE WITH CHANGES; 1 MUST-FIX (p3-check pinned lines 53 not 52), 2 missed (live.spec snapshot site, print rule), 5 SHOULD-CONSIDER. Plan-only change.
+- 2026-11-30 07:45 UTC: Astra review: APPROVE_WITH_CHANGES; 5 MUST-FIX (s6 eco_id set equality, count datasets by key not title, p3-check criteria split per commit, c1-feed-file own check, whole learn:check --update before port --check), 3 SHOULD-CONSIDER. Closed handoff H14 (this mission's brief). Plan-only change.
 
 ## Summary
