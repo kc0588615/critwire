@@ -123,9 +123,9 @@ test("DG13 a recoloured source beside its old SVG is refused (the SVG), and the 
 test("DG14 the committed diagrams pass, all four files of each, read from disk", () => {
   const dir = new URL("../../../site/learn/diagrams/", import.meta.url);
   const all = new Map(readdirSync(dir).map((f) => [f, readFileSync(new URL(f, dir), "utf8")] as const));
-  assert.equal(all.size, 44);
+  assert.equal(all.size, 48);
   const names = new Set([...all.keys()].map((f) => f.replace(/(-dark)?\.(html|svg)$/, "")));
   const { diagrams, errors: e } = checkDiagrams(all, names);
   assert.deepEqual(e, []);
-  assert.equal(diagrams.size, 11);
+  assert.equal(diagrams.size, 12);
 });
