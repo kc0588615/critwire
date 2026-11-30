@@ -993,6 +993,20 @@ No MUST-FIX, so no steps added; the three SHOULD-CONSIDER items go to the Summar
 
 ## Code review (Fable)
 
+VERDICT: APPROVE
+MUST-FIX: none
+
+Checked (origin/main `1339194` .. `2324aeb`): every number the new prose states matches its recorded result (10 new blocks, re-ranked p3-check rows 1, 3, 7, 10, 13); f4's "start at 1995" true in `critwire_dev`; p3-check the only moved header hash; `shownWhole` over `checked/`, snapshots and 004 fences leaves only the 4 planned cut results; port --check all 572 equal; every block/result commit touched 004; no new native/introduced/range wording; typecheck ok, touched unit tests 43/43; p3-check box at 375 px capped 560 px, scrolls both ways, focus ring, named; f3-cardinality matches `schema.mmd`.
+
+SHOULD-CONSIDER:
+- [results.css:24](site/learn/src/css/results.css#L24), [learn-ui.spec.ts:779](e2e/learn-ui.spec.ts#L779): print lifts the height cap but keeps `white-space: pre` + `overflow: visible`, so wide results (c1-feed 1,241 px in a 721 px box; c1-feed-file 1,986) run off the paper; Print test measures height only. Add `white-space: pre-wrap; overflow-wrap: anywhere` for `pre.recorded` in print and assert `scrollWidth <= clientWidth`.
+- [results.ts:51](site/learn/src/results.ts#L51): every live result box is named "Result table"; recorded boxes are named by block id. Name it from the block.
+- [learn-labs.spec.ts:124](e2e/learn-labs.spec.ts#L124), [:176](e2e/learn-labs.spec.ts#L176), [agree.ts:23](scripts/learn/agree.ts#L23) (DRY): header regex and "… N more rows" format written three times; export one parser from `result.ts`.
+- [p3.html:26](site/learn/modules/p3.html#L26) + 004: "The jaguar's countries" reads as range; "The countries with jaguar records" is safer.
+- [learn-walk.spec.ts:122](e2e/learn-walk.spec.ts#L122), [:147](e2e/learn-walk.spec.ts#L147): two PageDown tests repeat focus/scroll/settle; one helper.
+
+No MUST-FIX, so no steps added; the five SHOULD-CONSIDER items go to the Summary for the owner.
+
 
 ## Release
 
@@ -1041,5 +1055,6 @@ No MUST-FIX, so no steps added; the three SHOULD-CONSIDER items go to the Summar
 - 2026-11-30 12:29 UTC: Code review (Astra, origin/main `1339194`): APPROVE_WITH_CHANGES; MUST-FIX 1 (p4-map-check by species_id) → S10, 3 (004 lab-sizes fence cut) → S11, 2 (test trimEnd) rejected (Decisions); 1 SHOULD-CONSIDER for Summary. Plan-only change.
 - 2026-11-30 12:47 UTC: S11 (origin/main `1339194`): 004 §4.3 `lab-sizes` fence shows all 8 rows (`species_countries`, `species_sources`, `taxa` restored; hash `792e5293a528` recomputed, equal). All 230 table fences in 004 checked with `shownWhole`: only f3-listed-no-records (89), f4-top-dataset (71), p3-check (215) and c1-feed-file (one 35 KB cell) stay cut, as designed. port --check all 572 equal; plain build clean. Plan + 004 text only.
 - 2026-11-30 12:52 UTC: Code review (Gemini, origin/main `1339194`): APPROVE, no MUST-FIX; 3 SHOULD-CONSIDER for Summary (p4-map-check species_id tiebreaker, H14 test plural/`!shownWhole` for LONG_BY_CELL, s6 wording). Plan-only change.
+- 2026-11-30 13:01 UTC: Code review (Fable, origin/main `1339194`): APPROVE, no MUST-FIX; 5 SHOULD-CONSIDER for Summary (print wraps wide results, live box names, DRY header parser, p3 jaguar wording, PageDown helper). Plan-only change.
 
 ## Summary
