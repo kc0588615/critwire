@@ -487,14 +487,14 @@ test("XR1 a cross-page `-- after:` runs exactly the listed blocks, in order, ins
 });
 
 test("OR1 Outcome.result holds the uncut result; the recorded text is cut and hashes the whole", async () => {
-  const b = block("or-uncut", "SELECT g AS n, repeat('x', 100) AS long FROM generate_series(1, 7) g ORDER BY g");
+  const b = block("or-uncut", "SELECT g AS n, repeat('x', 300) AS long FROM generate_series(1, 52) g ORDER BY g");
   const o = await run(b);
   assert.deepEqual(o.failures, []);
   assert.deepEqual(o.result?.columns, ["n", "long"]);
-  assert.equal(o.result?.rows.length, 7);
-  assert.equal(o.result?.rows[6]?.[1], "x".repeat(100));
+  assert.equal(o.result?.rows.length, 52);
+  assert.equal(o.result?.rows[51]?.[1], "x".repeat(300));
   assert.equal(o.rendered, renderResult(b.id, o.result!));
-  assert.match(o.rendered!, /^-- result: or-uncut · 7 rows · sha256 [0-9a-f]{12}\n/);
+  assert.match(o.rendered!, /^-- result: or-uncut · 52 rows · sha256 [0-9a-f]{12}\n/);
   assert.match(o.rendered!, /\n… 2 more rows$/);
-  assert.ok(o.rendered!.includes(`x`.repeat(60) + "…"), "cells cut at 60");
+  assert.ok(o.rendered!.includes(`x`.repeat(240) + "…"), "cells cut at 240");
 });

@@ -5,4 +5,4 @@ band_neighbours | cells | records | shortest_km | longest_km
 3 | 36 | 16 | 15.00 | 17.32
 4 | 66 | 243 | 15.00 | 15.00
 5 | 45 | 133 | 15.00 | 15.00
-… 1 more row
+6 | 939 | 1523 | 8.66 | 8.66

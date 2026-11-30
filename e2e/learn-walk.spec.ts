@@ -144,6 +144,27 @@ test("a long live result scrolls down in its box by PageDown, not the page, and 
   await context.close();
 });
 
+test("a long recorded result scrolls down in its box by PageDown, not the page (p3-check)", async ({ browser }) => {
+  test.setTimeout(PAGE_MS);
+  const { context, offOrigin } = await learnContext(browser);
+  const page = await context.newPage();
+  await page.goto("/learn/power-bi/dax/");
+  await page.setViewportSize({ width: 375, height: VIEW_HEIGHT });
+  // p3 has no browser block, so no engine to wait for.
+  const box = page.locator("#q-p3-check pre.recorded");
+  await expect(box).toHaveAttribute("tabindex", "0");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await box.focus();
+  const pageY = await page.evaluate(() => scrollY);
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => box.evaluate((e) => e.scrollTop), "PageDown scrolls the box").toBeGreaterThan(0);
+  let top = -1;
+  await expect.poll(async () => top === (top = await box.evaluate((e) => e.scrollTop)), { intervals: [200] }).toBe(true);
+  expect(await page.evaluate(() => scrollY), "the page stays put").toBe(pageY);
+  expect(offOrigin).toEqual([]);
+  await context.close();
+});
+
 test("QA_FIXES on dist: each fixed page has its fix and lacks the old text; its numbers are in the recorded result", async ({ request }) => {
   const errors = await qaFixErrors(request);
   for (const { q, from } of QA_FIXES) {

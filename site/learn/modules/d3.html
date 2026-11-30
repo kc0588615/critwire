@@ -57,7 +57,7 @@
 {{block:d3-dwithin}}</li>
 <li><p>The same question written with <code>ST_Distance</code>. Same rows, but there is no box to give the index, so every record's distance is computed:</p>
 {{block:d3-distance}}</li>
-<li><p>A BRIN index on <code>year</code>, as the table is stored. A BRIN index returns page ranges, not rows, so its Bitmap Index Scan's <code>actual rows</code> (that line is cut short above) is a stand-in, ten per page, and <code>Heap Blocks</code> says <code>lossy</code>: the pages are known but not which of their rows match, so every row on them is rechecked (<code>Rows Removed by Index Recheck: 26264</code>). The table's 40,395 rows fill seven ranges of 128 pages, and four of them hold some record from the 1850s, so 512 pages are read and rechecked row by row. <code>year</code>'s correlation of 0.62 is enough to skip three ranges, not more:</p>
+<li><p>A BRIN index on <code>year</code>, as the table is stored. A BRIN index returns page ranges, not rows, so its Bitmap Index Scan's <code>actual rows</code> is a stand-in, ten per page, and <code>Heap Blocks</code> says <code>lossy</code>: the pages are known but not which of their rows match, so every row on them is rechecked (<code>Rows Removed by Index Recheck: 26264</code>). The table's 40,395 rows fill seven ranges of 128 pages, and four of them hold some record from the 1850s, so 512 pages are read and rechecked row by row. <code>year</code>'s correlation of 0.62 is enough to skip three ranges, not more:</p>
 {{block:d3-brin}}</li>
 <li><p>The same index on a copy stored in year order (<code>occurrences_by_year</code>; <code>CLUSTER</code> reorders a table in place, but it locks the table while it does). Now the 1850s sit in the first range only:</p>
 {{block:d3-brin-sorted}}</li>

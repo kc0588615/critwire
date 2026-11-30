@@ -5,4 +5,18 @@ habitat_code | name | cells | map_km2 | est_km2 | pct
 106 | Forest – Subtropical/tropical moist lowland | 102946 | 1029.46 | 1006.14 | 14.8
 306 | Shrubland – Subtropical/tropical moist | 36961 | 369.61 | 361.29 | 5.3
 1405 | Urban Areas | 33473 | 334.73 | 327.59 | 4.8
-… 15 more rows
+1403 | Plantations | 33385 | 333.85 | 326.53 | 4.8
+307 | Shrubland – Subtropical/tropical high altitude | 29887 | 298.87 | 292.46 | 4.3
+108 | Forest – Subtropical/tropical swamp | 10318 | 103.18 | 100.83 | 1.5
+1402 | Pastureland | 6361 | 63.61 | 62.22 | 0.9
+900 | Marine Neritic | 6329 | 63.29 | 61.88 | 0.9
+500 | Wetlands (inland) | 1113 | 11.13 | 10.89 | 0.2
+507 | Wetlands (inland) – Permanent freshwater marshes/pools (under 8 ha) | 653 | 6.53 | 6.38 | 0.1
+201 | Savanna - Dry | 563 | 5.63 | 5.51 | 0.1
+803 | Desert – Cold | 294 | 2.94 | 2.88 | 0.0
+503 | Wetlands (inland) – Shrub dominated wetlands | 256 | 2.56 | 2.50 | 0.0
+1200 | Marine Intertidal | 168 | 1.68 | 1.64 | 0.0
+407 | Grassland – Subtropical/tropical high altitude | 85 | 0.85 | 0.83 | 0.0
+511 | Wetlands (inland) – Alpine wetlands (inc. temporary waters from snowmelt) | 49 | 0.49 | 0.48 | 0.0
+105 | Forest – Subtropical/tropical dry | 15 | 0.15 | 0.15 | 0.0
+1206 | Tidepools | 13 | 0.13 | 0.13 | 0.0

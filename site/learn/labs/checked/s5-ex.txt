@@ -5,4 +5,6 @@ Tasmanian Museum and Art Gallery provider for OZCAM | 237 | 21.4 | 555 | 28.1
 Northern Territory Museum and Art Gallery provider for OZCAM | 1 | 0.1 | 1 | 0.1
 Museums Victoria provider for OZCAM | 0 | 0.0 | 5 | 0.3
 MVZ Mammal Collection (Arctos) | 0 | 0.0 | 3 | 0.2
-… 3 more rows
+South Australian Museum Adelaide provider for OZCAM | 0 | 0.0 | 3 | 0.2
+Australian Museum provider for OZCAM | 0 | 0.0 | 2 | 0.1
+Queensland Museum provider for OZCAM | 0 | 0.0 | 1 | 0.1

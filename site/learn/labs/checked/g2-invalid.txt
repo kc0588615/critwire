@@ -5,4 +5,9 @@ ecoregions | 112 | Nested shells | 1846 | 1845 | MULTIPOLYGON | 0.0
 ecoregions | 114 | Nested shells | 13 | 12 | MULTIPOLYGON | -0.4
 ecoregions | 309 | Ring Self-intersection | 27 | 27 | MULTIPOLYGON | 0.0
 ecoregions | 320 | Nested shells | 2968 | 2966 | MULTIPOLYGON | 0.0
-… 6 more rows
+ecoregions | 466 | Ring Self-intersection | 8 | 8 | MULTIPOLYGON | 0.0
+ecoregions | 469 | Ring Self-intersection | 239 | 239 | MULTIPOLYGON | 0.0
+ecoregions | 481 | Ring Self-intersection | 41 | 41 | MULTIPOLYGON | 0.0
+ecoregions | 483 | Ring Self-intersection | 1 | 1 | MULTIPOLYGON | 0.0
+ecoregions | 505 | Ring Self-intersection | 5 | 5 | MULTIPOLYGON | 0.0
+ecoregions | 811 | Ring Self-intersection | 481 | 477 | MULTIPOLYGON | -0.2

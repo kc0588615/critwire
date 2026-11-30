@@ -1,5 +1,5 @@
 -- result: g5-cast-plan · 3 rows · sha256 05bf25e03416
 QUERY PLAN
 Seq Scan on occurrences o (actual rows=55 loops=1)
-  Filter: st_dwithin((geom)::geography, '0101000020E6100000C…
+  Filter: st_dwithin((geom)::geography, '0101000020E6100000C3F5285C8F6A6240713D0AD7A37045C0'::geography, '20000'::double precision, true)
   Rows Removed by Filter: 40340

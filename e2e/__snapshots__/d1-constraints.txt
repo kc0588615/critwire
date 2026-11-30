@@ -5,4 +5,8 @@ species_id_pkey | PRIMARY KEY
 species_col_id_key | UNIQUE
 species_gbif_id_key | UNIQUE
 species_inaturalist_id_key | UNIQUE
-… 5 more rows
+species_iucn_id_key | UNIQUE
+species_ncbi_id_key | UNIQUE
+species_scientific_name_key | UNIQUE
+species_slug_key | UNIQUE
+species_wikidata_id_key | UNIQUE

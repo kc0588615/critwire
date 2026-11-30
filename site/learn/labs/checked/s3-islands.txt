@@ -5,4 +5,8 @@ MG | Madagascar | 2012
 KM | Comoros | 109
 LK | Sri Lanka | 26
 PH | Philippines | 12
-… 5 more rows
+SG | Singapore | 11
+JP | Japan | 2
+TT | Trinidad and Tobago | 2
+MU | Mauritius | 1
+NU | Niue | 1

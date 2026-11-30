@@ -5,4 +5,12 @@ BO | Bolivia | 7 | 33
 BR | Brazil | 14 | 5033
 CL | Chile | 1 | 58
 CO | Colombia | 10 | 2289
-… 9 more rows
+EC | Ecuador | 9 | 1098
+FK | Falkland Islands | 0 | 0
+GF | French Guiana | 6 | 970
+GY | Guyana | 5 | 46
+PY | Paraguay | 7 | 361
+PE | Peru | 8 | 189
+SR | Suriname | 4 | 52
+UY | Uruguay | 1 | 1
+VE | Venezuela | 8 | 51

@@ -5,4 +5,6 @@ Antarctica | NULL | 12356486.85
 Asia | 2985 | 31108178.20
 Europe | 469 | 23004583.24
 North America | 9688 | 24217714.23
-… 3 more rows
+Oceania | 5147 | 8497467.80
+Seven seas (open ocean) | 7 | 16072.02
+South America | 11308 | 17675712.41

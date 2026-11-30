@@ -1,8 +1,12 @@
 -- result: e4-checks · 10 rows · sha256 2ac7773edbfd
 check_name | action | records
 no coordinate uncertainty | flag | 24002
-repeats a record: same species, dataset, place, year and mon… | flag | 15643
+repeats a record: same species, dataset, place, year and month | flag | 15643
 coordinate uncertainty over 100 km | flag | 297
 year before 1700 | flag | 10
 GBIF country code with no countries row | reject | 0
-… 5 more rows
+coordinates exactly 0, 0 | reject | 0
+coordinates out of range | reject | 0
+dataset with no title or publisher | reject | 0
+license not CC0 1.0 or CC BY 4.0 | reject | 0
+year after the download (2026) | reject | 0

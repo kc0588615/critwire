@@ -5,4 +5,6 @@ ids.gbif | GBIF Backbone Taxonomy | CC BY 4.0 | 2026-10-21
 ids.inaturalist | Wikidata | CC0 1.0 | 2026-10-20
 ids.iucn | critwire base | CC BY 4.0 | NULL
 ids.ncbi | Wikidata | CC0 1.0 | 2026-10-20
-… 3 more rows
+ids.wikidata | Wikidata | CC0 1.0 | 2026-10-20
+range.countriesWithOpenRecords | GBIF.org occurrence search | CC BY 4.0 | 2026-10-21
+taxonomy | Catalogue of Life | CC BY 4.0 | 2026-10-20

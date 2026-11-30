@@ -5,4 +5,48 @@ African Savanna Elephant | Mammal Diversity Database | 34 | 24 | 10
 Giant Pangolin | Mammal Diversity Database | 17 | 7 | 10
 Cheetah | Mammal Diversity Database | 21 | 13 | 8
 African Wild Dog | Mammal Diversity Database | 19 | 11 | 8
-… 45 more rows
+Temminck's Pangolin | Mammal Diversity Database | 19 | 12 | 7
+Giant Anteater | Mammal Diversity Database | 15 | 11 | 4
+Black Rhinoceros | Mammal Diversity Database | 12 | 8 | 4
+Dama Gazelle | Mammal Diversity Database | 5 | 2 | 3
+Chimpanzee | Mammal Diversity Database | 20 | 18 | 2
+Brown-throated Sloth | Mammal Diversity Database | 12 | 10 | 2
+Giant Armadillo | Mammal Diversity Database | 11 | 10 | 1
+Baird's Tapir | Mammal Diversity Database | 8 | 7 | 1
+Sunda Pangolin | Mammal Diversity Database | 7 | 6 | 1
+Addax | Mammal Diversity Database | 3 | 2 | 1
+Eastern Long-beaked Echidna | Mammal Diversity Database | 2 | 1 | 1
+Hirola | Mammal Diversity Database | 2 | 1 | 1
+Western Long-beaked Echidna | Mammal Diversity Database | 1 | 0 | 1
+Ili Pika | Mammal Diversity Database | 1 | 0 | 1
+Jaguar | Mammal Diversity Database | 19 | 19 | 0
+Asian Elephant | Mammal Diversity Database | 13 | 13 | 0
+Tiger | Mammal Diversity Database | 11 | 11 | 0
+Lowland Tapir | Mammal Diversity Database | 11 | 11 | 0
+Giant Otter | Mammal Diversity Database | 10 | 10 | 0
+African Forest Elephant | Mammal Diversity Database | 6 | 6 | 0
+Maned Wolf | Mammal Diversity Database | 6 | 6 | 0
+Andean Bear | Mammal Diversity Database | 5 | 5 | 0
+Red Panda | Mammal Diversity Database | 4 | 4 | 0
+Indian Pangolin | Mammal Diversity Database | 4 | 4 | 0
+Saola | Mammal Diversity Database | 2 | 2 | 0
+Grévy's Zebra | Mammal Diversity Database | 2 | 2 | 0
+Hispaniolan Solenodon | Mammal Diversity Database | 2 | 2 | 0
+Aye-aye | Mammal Diversity Database | 1 | 1 | 0
+Black-footed Ferret | Mammal Diversity Database | 1 | 1 | 0
+Okapi | Mammal Diversity Database | 1 | 1 | 0
+Pygmy Three-toed Sloth | Mammal Diversity Database | 1 | 1 | 0
+Northern Hairy-nosed Wombat | Mammal Diversity Database | 1 | 1 | 0
+De Winton's Golden Mole | Mammal Diversity Database | 1 | 1 | 0
+Ethiopian Wolf | Mammal Diversity Database | 1 | 1 | 0
+Golden Snub-nosed Monkey | Mammal Diversity Database | 1 | 1 | 0
+Greater Bilby | Mammal Diversity Database | 1 | 1 | 0
+Sumatran Orangutan | Mammal Diversity Database | 1 | 1 | 0
+Vancouver Island Marmot | Mammal Diversity Database | 1 | 1 | 0
+Goodfellow's Tree-kangaroo | Mammal Diversity Database | 1 | 1 | 0
+Javan Rhinoceros | Mammal Diversity Database | 1 | 1 | 0
+Livingstone's Flying Fox | Mammal Diversity Database | 1 | 1 | 0
+Golden-rumped Sengi | Mammal Diversity Database | 1 | 1 | 0
+Tasmanian Devil | Mammal Diversity Database | 1 | 1 | 0
+Giant Panda | Mammal Diversity Database | 1 | 1 | 0
+Indri | Mammal Diversity Database | 1 | 1 | 0

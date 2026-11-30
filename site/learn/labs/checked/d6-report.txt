@@ -5,4 +5,16 @@ Amphibia | Asia | 16
 Amphibia | Europe | 2
 Amphibia | North America | 343
 Amphibia | South America | 411
-… 13 more rows
+Mammalia | Africa | 8421
+Mammalia | Asia | 2372
+Mammalia | Europe | 102
+Mammalia | North America | 2680
+Mammalia | Oceania | 3857
+Mammalia | South America | 10065
+Reptilia | Africa | 57
+Reptilia | Asia | 8
+Reptilia | Europe | 4
+Reptilia | North America | 228
+Reptilia | Oceania | 586
+Reptilia | Seven seas (open ocean) | 2
+Reptilia | South America | 4

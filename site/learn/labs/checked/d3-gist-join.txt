@@ -1,8 +1,11 @@
 -- result: d3-gist-join · 9 rows · sha256 831e30c01c92
 QUERY PLAN
 Nested Loop (actual rows=184 loops=1)
-  ->  Index Scan using country_shapes_pkey on country_shapes…
+  ->  Index Scan using country_shapes_pkey on country_shapes cs (actual rows=1 loops=1)
         Index Cond: (country_code = 'NP'::text)
-  ->  Bitmap Heap Scan on occurrences o (actual rows=184 loo…
+  ->  Bitmap Heap Scan on occurrences o (actual rows=184 loops=1)
         Filter: st_covers(cs.geom, geom)
-… 4 more rows
+        Rows Removed by Filter: 22
+        Heap Blocks: exact=24
+        ->  Bitmap Index Scan on occurrences_geom_idx (actual rows=206 loops=1)
+              Index Cond: (geom @ cs.geom)

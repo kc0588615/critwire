@@ -5,4 +5,48 @@ id | common_name | scientific_name
 41 | African Forest Elephant | Loxodonta cyclotis
 64 | African Savanna Elephant | Loxodonta africana
 65 | African Wild Dog | Lycaon pictus
-… 45 more rows
+71 | Andean Bear | Tremarctos ornatus
+28 | Asian Elephant | Elephas maximus
+23 | Aye-aye | Daubentonia madagascariensis
+70 | Baird's Tapir | Tapirus bairdii
+66 | Black Rhinoceros | Diceros bicornis
+26 | Black-footed Ferret | Mustela nigripes
+54 | Brown-throated Sloth | Bradypus variegatus
+58 | Cheetah | Acinonyx jubatus
+56 | Chimpanzee | Pan troglodytes
+69 | Dama Gazelle | Nanger dama
+32 | De Winton's Golden Mole | Cryptochloris wintoni
+67 | Eastern Long-beaked Echidna | Zaglossus bartoni
+33 | Ethiopian Wolf | Canis simensis
+52 | Giant Anteater | Myrmecophaga tridactyla
+36 | Giant Armadillo | Priodontes maximus
+73 | Giant Otter | Pteronura brasiliensis
+60 | Giant Panda | Ailuropoda melanoleuca
+55 | Giant Pangolin | Smutsia gigantea
+34 | Golden Snub-nosed Monkey | Rhinopithecus roxellana
+46 | Golden-rumped Sengi | Rhynchocyon chrysopygus
+43 | Goodfellow's Tree-kangaroo | Dendrolagus goodfellowi
+37 | Greater Bilby | Macrotis lagotis
+39 | Grévy's Zebra | Equus grevyi
+68 | Hirola | Beatragus hunteri
+49 | Hispaniolan Solenodon | Solenodon paradoxus
+47 | Ili Pika | Ochotona iliensis
+59 | Indian Pangolin | Manis crassicaudata
+61 | Indri | Indri indri
+51 | Jaguar | Panthera onca
+44 | Javan Rhinoceros | Rhinoceros sondaicus
+45 | Livingstone's Flying Fox | Pteropus livingstonii
+53 | Lowland Tapir | Tapirus terrestris
+72 | Maned Wolf | Chrysocyon brachyurus
+31 | Northern Hairy-nosed Wombat | Lasiorhinus krefftii
+29 | Okapi | Okapia johnstoni
+30 | Pygmy Three-toed Sloth | Bradypus pygmaeus
+35 | Red Panda | Ailurus fulgens
+38 | Saola | Pseudoryx nghetinhensis
+40 | Sumatran Orangutan | Pongo abelii
+24 | Sunda Pangolin | Manis javanica
+48 | Tasmanian Devil | Sarcophilus harrisii
+63 | Temminck's Pangolin | Smutsia temminckii
+25 | Tiger | Panthera tigris
+42 | Vancouver Island Marmot | Marmota vancouverensis
+27 | Western Long-beaked Echidna | Zaglossus bruijnii

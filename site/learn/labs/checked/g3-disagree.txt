@@ -5,4 +5,8 @@ BJ | BF | 28
 GF | BR | 18
 EC | PE | 15
 GF | SR | 12
-… 5 more rows
+PE | BO | 6
+AR | PY | 4
+CO | BR | 4
+TZ | KE | 4
+BJ | NE | 3

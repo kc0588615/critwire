@@ -5,4 +5,6 @@ Hash Join (actual rows=9 loops=1)
   ->  Seq Scan on occurrences o (actual rows=40395 loops=1)
   ->  Hash (actual rows=1 loops=1)
         Buckets: 1024  Batches: 1  Memory Usage: 9kB
-… 3 more rows
+        ->  Seq Scan on species s (actual rows=1 loops=1)
+              Filter: (slug = 'temmincks-pangolin'::text)
+              Rows Removed by Filter: 75

@@ -3,6 +3,12 @@ habitat_code | name | records
 109 | Forest – Subtropical/tropical moist montane | 87
 106 | Forest – Subtropical/tropical moist lowland | 30
 307 | Shrubland – Subtropical/tropical high altitude | 23
-507 | Wetlands (inland) – Permanent freshwater marshes/pools (unde… | 21
+507 | Wetlands (inland) – Permanent freshwater marshes/pools (under 8 ha) | 21
 1401 | Arable Land | 13
-… 7 more rows
+108 | Forest – Subtropical/tropical swamp | 12
+1405 | Urban Areas | 6
+306 | Shrubland – Subtropical/tropical moist | 3
+1403 | Plantations | 3
+900 | Marine Neritic | 2
+503 | Wetlands (inland) – Shrub dominated wetlands | 1
+1200 | Marine Intertidal | 1

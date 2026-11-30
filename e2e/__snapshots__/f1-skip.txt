@@ -5,4 +5,8 @@ id | common_name | photo_license
 19 | Floreana Giant Tortoise | NULL
 37 | Greater Bilby | Public domain
 47 | Ili Pika | NULL
-… 5 more rows
+51 | Jaguar | Public domain
+44 | Javan Rhinoceros | Public domain
+45 | Livingstone's Flying Fox | Public domain
+15 | Pancake Tortoise | Public domain
+2 | Spiny Softshell Turtle | Public domain

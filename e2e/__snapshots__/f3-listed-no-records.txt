@@ -5,4 +5,49 @@ Aardvark | Cameroon | native-or-pre-1500 | Mammal Diversity Database
 Aardvark | Central African Republic | native-or-pre-1500 | Mammal Diversity Database
 Aardvark | Chad | native-or-pre-1500 | Mammal Diversity Database
 Aardvark | Djibouti | native-or-pre-1500 | Mammal Diversity Database
-… 84 more rows
+Aardvark | Equatorial Guinea | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Eritrea | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Eswatini | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Gabon | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Guinea | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Guinea-Bissau | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Lesotho | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Liberia | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Malawi | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Mauritania | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Mozambique | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Nigeria | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Republic of the Congo | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Rwanda | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Senegal | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | Somalia | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | South Sudan | native-or-pre-1500 | Mammal Diversity Database
+Aardvark | The Gambia | native-or-pre-1500 | Mammal Diversity Database
+Addax | Mauritania | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Burkina Faso | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Eritrea | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Ethiopia | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Guinea | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Guinea-Bissau | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Mali | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Senegal | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Sierra Leone | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Somalia | native-or-pre-1500 | Mammal Diversity Database
+African Savanna Elephant | Togo | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Angola | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Burkina Faso | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Chad | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Malawi | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Niger | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Senegal | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | South Sudan | native-or-pre-1500 | Mammal Diversity Database
+African Wild Dog | Sudan | native-or-pre-1500 | Mammal Diversity Database
+Baird's Tapir | Honduras | native-or-pre-1500 | Mammal Diversity Database
+Black Rhinoceros | Botswana | native-or-pre-1500 | Mammal Diversity Database
+Black Rhinoceros | Eswatini | native-or-pre-1500 | Mammal Diversity Database
+Black Rhinoceros | Mozambique | native-or-pre-1500 | Mammal Diversity Database
+Black Rhinoceros | Zambia | native-or-pre-1500 | Mammal Diversity Database
+Brown-throated Sloth | Argentina | native-or-pre-1500 | Mammal Diversity Database
+Brown-throated Sloth | Paraguay | native-or-pre-1500 | Mammal Diversity Database
+Cheetah | Burkina Faso | native-or-pre-1500 | Mammal Diversity Database
+… 39 more rows

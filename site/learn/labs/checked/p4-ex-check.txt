@@ -5,4 +5,7 @@ Tasmanian Museum and Art Gallery provider for OZCAM | Tasmanian Museum and Art G
 Museums Victoria provider for OZCAM | Museums Victoria | 10.15468/lp1ctu | 5 | 5
 Australian Museum provider for OZCAM | Australian Museum | 10.15468/e7susi | 3 | 3
 South Australian Museum Adelaide provider for OZCAM | South Australian Museum | 10.15468/wz4rrh | 3 | 3
-… 4 more rows
+Northern Territory Museum and Art Gallery provider for OZCAM | Museum and Art Gallery of the Northern Territory | 10.15468/giro3a | 1 | 1
+Queensland Museum provider for OZCAM | Queensland Museum | 10.15468/lotsye | 1 | 1
+MVZ Mammal Collection (Arctos) | Museum of Vertebrate Zoology | 10.15468/uwudf9 | 3 | 0
+MSB Mammal Collection (Arctos) | Museum of Southwestern Biology | 10.15468/oirgxw | 2 | 0

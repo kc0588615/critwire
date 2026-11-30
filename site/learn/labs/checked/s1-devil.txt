@@ -5,4 +5,10 @@ Tasmanian Museum and Art Gallery provider for OZCAM | MATERIAL_SAMPLE | 558 | 27
 Tasmanian Natural Values Atlas | OCCURRENCE | 46 | 2.3 | 2005 | 2010
 Tasmanian Museum and Art Gallery provider for OZCAM | PRESERVED_SPECIMEN | 10 | 0.5 | NULL | NULL
 Museums Victoria provider for OZCAM | PRESERVED_SPECIMEN | 5 | 0.3 | NULL | NULL
-… 7 more rows
+Australian Museum provider for OZCAM | PRESERVED_SPECIMEN | 3 | 0.2 | NULL | NULL
+MVZ Mammal Collection (Arctos) | PRESERVED_SPECIMEN | 3 | 0.2 | 1954 | 1955
+South Australian Museum Adelaide provider for OZCAM | PRESERVED_SPECIMEN | 3 | 0.2 | 1907 | 1909
+MSB Mammal Collection (Arctos) | PRESERVED_SPECIMEN | 2 | 0.1 | 2015 | 2017
+Northern Territory Museum and Art Gallery provider for OZCAM | PRESERVED_SPECIMEN | 1 | 0.1 | 1930 | 1930
+Queensland Museum provider for OZCAM | PRESERVED_SPECIMEN | 1 | 0.1 | NULL | NULL
+Tasmanian Museum and Art Gallery provider for OZCAM | HUMAN_OBSERVATION | 1 | 0.1 | NULL | NULL

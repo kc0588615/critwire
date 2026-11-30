@@ -5,4 +5,14 @@ biomes | 14
 countries | 250
 country_habitats | 5578
 country_shapes | 247
-… 11 more rows
+datasets | 400
+ecoregions | 847
+habitat_classes | 75
+habitat_clips | 290
+occurrence_habitats | 40395
+occurrences | 40395
+sources | 5
+species | 76
+species_countries | 472
+species_sources | 591
+taxa | 143

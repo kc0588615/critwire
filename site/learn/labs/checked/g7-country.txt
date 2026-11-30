@@ -5,4 +5,33 @@ NULL | NULL | 51297.88 | 51199.23 | -0.2 | 99.99
 109 | Forest – Subtropical/tropical moist montane | 13115.84 | 13095.13 | -0.2 | 25.57
 106 | Forest – Subtropical/tropical moist lowland | 7127.03 | 7108.44 | -0.3 | 13.89
 201 | Savanna - Dry | 3533.35 | 3528.48 | -0.1 | 6.89
-… 30 more rows
+105 | Forest – Subtropical/tropical dry | 2242.40 | 2236.93 | -0.2 | 4.37
+1403 | Plantations | 2122.75 | 2107.19 | -0.7 | 4.14
+306 | Shrubland – Subtropical/tropical moist | 1941.93 | 1932.61 | -0.5 | 3.79
+307 | Shrubland – Subtropical/tropical high altitude | 1930.12 | 1922.46 | -0.4 | 3.76
+1405 | Urban Areas | 637.86 | 635.29 | -0.4 | 1.24
+900 | Marine Neritic | 507.14 | 513.68 | 1.3 | 0.99
+108 | Forest – Subtropical/tropical swamp | 440.10 | 438.16 | -0.4 | 0.86
+1402 | Pastureland | 387.41 | 384.76 | -0.7 | 0.76
+107 | Forest – Subtropical/tropical mangrove vegetation above high tide level | 302.26 | 302.48 | 0.1 | 0.59
+500 | Wetlands (inland) | 239.05 | 238.52 | -0.2 | 0.47
+909 | Seagrass (Submerged) | 183.82 | 186.81 | 1.6 | 0.36
+507 | Wetlands (inland) – Permanent freshwater marshes/pools (under 8 ha) | 107.09 | 107.11 | 0.0 | 0.21
+503 | Wetlands (inland) – Shrub dominated wetlands | 79.94 | 80.44 | 0.6 | 0.16
+505 | Wetlands (inland) – Permanent freshwater lakes (over 8 ha) | 79.67 | 79.61 | -0.1 | 0.16
+1200 | Marine Intertidal | 71.61 | 72.18 | 0.8 | 0.14
+100 | Forest | 27.69 | 27.63 | -0.2 | 0.05
+908 | Marine Neritic – Coral Reef | 27.20 | 28.94 | 6.4 | 0.05
+305 | Shrubland – Subtropical/tropical dry | 15.97 | 15.91 | -0.4 | 0.03
+803 | Desert – Cold | 13.80 | 13.74 | -0.4 | 0.03
+515 | Wetlands (inland) – Seasonal/intermittent saline, brackish or alkaline lakes and flats | 10.20 | 10.28 | 0.7 | 0.02
+501 | Wetlands (inland) – Permanent rivers/streams/creeks (includes waterfalls) | 8.98 | 8.55 | -4.8 | 0.02
+502 | Wetlands (inland) – Seasonal/intermittent/irregular rivers/streams/creeks | 4.56 | 4.38 | -3.9 | 0.01
+407 | Grassland – Subtropical/tropical high altitude | 4.51 | 4.48 | -0.6 | 0.01
+511 | Wetlands (inland) – Alpine wetlands (inc. temporary waters from snowmelt) | 2.45 | 2.44 | -0.5 | 0.00
+1206 | Tidepools | 1.53 | 1.54 | 0.8 | 0.00
+1207 | Mangrove Submerged Roots | 1.18 | 1.20 | 2.0 | 0.00
+506 | Wetlands (inland) – Seasonal/intermittent freshwater lakes (over 8 ha) | 1.06 | 1.03 | -2.4 | 0.00
+406 | Grassland – Subtropical/tropical seasonally wet/flooded | 0.40 | 0.39 | -3.0 | 0.00
+300 | Shrubland | 0.35 | 0.35 | -0.8 | 0.00
+405 | Grassland – Subtropical/tropical dry | 0.05 | 0.05 | 2.3 | 0.00

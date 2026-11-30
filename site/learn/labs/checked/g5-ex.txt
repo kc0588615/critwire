@@ -1,5 +1,5 @@
 -- result: g5-ex · 3 rows · sha256 ce122751eb76
 QUERY PLAN
 Limit (actual rows=20 loops=1)
-  ->  Index Scan using occurrences_geography_idx on occurren…
-        Order By: ((geom)::geography <-> '0101000020E6100000…
+  ->  Index Scan using occurrences_geography_idx on occurrences o (actual rows=20 loops=1)
+        Order By: ((geom)::geography <-> '0101000020E6100000C3F5285C8F6A6240713D0AD7A37045C0'::geography)
