@@ -17,7 +17,7 @@ nav.crumbs a[aria-current="page"]:hover { text-decoration: underline; }
 .badges li.hours { padding-inline: .2rem; background: none; border: 0; color: var(--lichen); }
 .skill { margin-bottom: .4rem; }
 .questions { padding-left: 1.25rem; }
-.tools li, .questions li { margin-bottom: .3rem; }
+.questions li { margin-bottom: .3rem; }
 /* Previous and Next: two lichen-edged cards (≥ 3:1 on paper), each the direction, then the title and its tag. */
 nav.prev-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .9rem; margin: 2rem 0 1rem; }
 nav.prev-next a { display: grid; gap: .1rem; padding: .8rem 1rem; color: var(--ink); text-decoration: none; background: var(--paper); border: 1px solid var(--lichen); border-radius: var(--card-radius); }

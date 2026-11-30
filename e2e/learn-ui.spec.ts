@@ -691,6 +691,40 @@ async function fitProblems(page: Page, min: number): Promise<string[]> {
   }, { controls: CONTROLS, min });
 }
 
+test.describe("Head strips", () => {
+  // blocks.css: a strip is at least --target + .9rem + 1px; one on a single line is exactly that, its label and its
+  // tools (Copy, Schema) on one centre line. The map's own ul.tools (course.css) keeps its grid of ruled notes (S36).
+  test("an unwrapped strip on f3 is --target + .9rem + 1px tall, label and tools on one centre line; the map's tools stay a grid", async ({ browser }) => {
+    const { page, close } = await openLearn(browser, F3, { viewport: { width: 1280, height: 900 } });
+    await waitReady(page);
+    const strips = await page.evaluate(() => {
+      const probe = document.body.appendChild(document.createElement("div"));
+      probe.style.blockSize = "calc(var(--target) + .9rem + 1px)";
+      const want = probe.getBoundingClientRect().height;
+      probe.remove();
+      return [...document.querySelectorAll<HTMLElement>("main .block-head")].filter((h) => h.getClientRects().length && h.querySelector(":scope > .tools")).map((h) => {
+        const kids = [...h.children].map((k) => k.getBoundingClientRect());
+        const label = kids[0], tools = h.querySelector(":scope > .tools")!.getBoundingClientRect();
+        const centre = (r: DOMRect) => r.top + r.height / 2;
+        return { want, height: h.getBoundingClientRect().height, unwrapped: kids.every((k) => k.top < label.bottom), drift: Math.abs(centre(label) - centre(tools)) };
+      });
+    });
+    const flat = strips.filter((s) => s.unwrapped);
+    expect(flat.length, "unwrapped strips with tools on f3").toBeGreaterThan(3);
+    for (const s of flat) {
+      expect(Math.abs(s.height - s.want), `strip ${s.height}px, want ${s.want}px`).toBeLessThanOrEqual(1);
+      expect(s.drift, "label and tools centre lines").toBeLessThanOrEqual(1);
+    }
+    await page.goto(MAP);
+    const tools = await page.locator("main .intro ul.tools").evaluate((ul) => ({
+      display: getComputedStyle(ul).display,
+      rule: getComputedStyle(ul.querySelector("li")!).borderInlineStartWidth,
+    }));
+    expect(tools).toEqual({ display: "grid", rule: "3px" });
+    await close();
+  });
+});
+
 test.describe("Phone", () => {
   for (const path of [MAP, F3, G7, PLAYGROUND, SETUP, DATA]) {
     test(`${path}: no sideways scroll at 320, 375, 375 with text 200% and 1280 at 200%; targets ≥ 24 px; code, tables and diagrams scroll in their box`, async ({ browser }) => {
