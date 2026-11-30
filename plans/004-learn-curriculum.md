@@ -2276,7 +2276,40 @@ year | records | change | running_total
 2023 | 2 | -21 | 468
 ```
 
-   A year with no records would have no row, and `lag` would compare with the last year that has one, not the calendar year before. A calendar of years, left-joined (f3), fills such gaps.
+   A year with no records would have no row, and `lag` would compare with the last year that has one, not the calendar year before. A calendar of years, left-joined (f3), fills such gaps. Here `range(2010, 2024)` makes the calendar, one row per year from 2010 to 2023 (the end is left out), and the Devil's records join to it:
+
+```sql
+-- q: f4-calendar
+-- status: ran
+SELECT c.year, count(o.id) AS records,
+       count(o.id) - lag(count(o.id)) OVER (ORDER BY c.year) AS change,
+       sum(count(o.id)) OVER (ORDER BY c.year ROWS UNBOUNDED PRECEDING) AS running_total
+FROM range(2010, 2024) AS c (year)
+LEFT JOIN occurrences AS o ON o.year = c.year AND o.species_id = 48
+GROUP BY c.year
+ORDER BY c.year;
+```
+
+```text
+-- result: f4-calendar · 14 rows · sha256 fbd2f429964c
+year | records | change | running_total
+2010 | 182 | NULL | 182
+2011 | 80 | -102 | 262
+2012 | 48 | -32 | 310
+2013 | 16 | -32 | 326
+2014 | 29 | 13 | 355
+2015 | 18 | -11 | 373
+2016 | 20 | 2 | 393
+2017 | 25 | 5 | 418
+2018 | 4 | -21 | 422
+2019 | 4 | 0 | 426
+2020 | 1 | -3 | 427
+2021 | 16 | 15 | 443
+2022 | 23 | 7 | 466
+2023 | 2 | -21 | 468
+```
+
+   The rows equal the ones above, because the Devil has records in every year from 2010 to 2023. `count(o.id)`, not `count(*)`, is what makes an empty year count 0: the left join keeps a year with no records as one row whose `o` columns are all `NULL`, `count(*)` counts that row, and `count(o.id)` skips the `NULL`. Start the calendar earlier, at 1995, to see it fill gaps.
 
 **Result:** Most species' samples lean on one or two datasets, and for the Jaguar one GPS-collar dataset is almost everything. Ranks show the cap at work: 13 species share rank 1, so `rank` jumps to 14 and `dense_rank` to 2; which you want depends on whether "third place" means "two ahead of you" or "the third distinct value". 2021 is the sample's biggest recent year, and the Devil's records fall sharply after 2010.
 
