@@ -1179,6 +1179,14 @@ Lead: MUST-FIX 1 checked and accepted: `course.css:23`'s `.tools` is new on this
 
 ## Release
 
+- Rebase on `origin/main` `c3c7b2b`: no-op (branch already on it); HEAD `6b63e38`.
+- V1–V12 again into `$F/`: all pass (typecheck; 862 tests; plain build; 34 pages / 552 files equal 004; learn:check ok, `checked.json` unchanged; hash diff empty; e2e 231 passed; guard empty; budget 30/30 ok; release dry-run 9 passed; tours 16 files, no `Status: done` items).
+- PR: https://github.com/kc0588615/critwire/pull/24 (no CI on critwire). Merged `--merge`, branch kept: merge commit `1339194`.
+- Deploy's last line: `deploy critwire: live at https://critwire.com`. Log: `/srv/critter-ai/agent-state/missions/critwire-learn-finish/deploy.log`. Live copy at `1339194`.
+- Live smoke: `RELEASE_ORIGIN=https://critwire.com E2E_ARTIFACTS=$F/release-live pnpm exec playwright test -c playwright.release.config.ts`: 9 passed (`$F/release-live.log`). `/`, `/learn/`, `/learn/data/`, `/learn/foundations/`, `/v1/species.json`: 200. Live bundle names equal the local build's (`learn-7OKLY6HG.css`, `app-6ITBJQKL.js`).
+
+Result: done
+
 ## Decisions
 
 - 2026-11-29 · Lead (Steps): `$S/runs/handover` (Baseline's e2e) may be pruned by C13 at S7's run. Why: the brief's Disk note keeps only the last two e2e folders under `$S/runs/`; the never-delete rule covers the final Verification's artifact (`$F/e2e`), and `$B` stays the "before". Its result is in Baseline.
@@ -1250,6 +1258,7 @@ Lead: MUST-FIX 1 checked and accepted: `course.css:23`'s `.tools` is new on this
 - 2026-11-29 23:35 UTC · Fable code review: origin/main c3c7b2b; architecture-reviewer, APPROVE_WITH_CHANGES, 1 MUST-FIX (unscoped map `.tools` margin in every block head strip; confirmed) → S36, 5 SHOULD-CONSIDER → Summary; plan-only, no checks needed.
 - 2026-11-30 00:07 UTC · S36: map's `.tools`/`.tools li` scoped to `.intro` (course.css), dead `.tools li` dropped (frame.css); learn-ui Head strips case (f3 strip 59.4 vs 39.4 px) seen failing first. typecheck ok; test 862/862; plain build ok; hash diff empty; learn-ui/walk/screens 108/108 (`$S/runs/s36`); guard: 44 shots moved (11 pages × 4), re-recorded, map's unmoved, guard-after 15/15; handoff: no done items. No guide consulted (selector scope). Logs `$S/s36/`.
 - 2026-11-30 00:51 UTC · Final Verification and Summary: origin/main c3c7b2b. V1 typecheck ok. V2 test 862/862. V3 plain build ok. V4 port --check all 34 pages / 552 files equal 004. V5 whole learn:check ok, checked.json unchanged, tree clean. V6 hash diff empty. V7 e2e 231/231 (0 skipped/flaky/unexpected, learn-timing incl.; learn-ui lists 42). V8 guard 15/15 (pixel comparer vs `$S/approved`, no shot moved). V9 60 screens + 4 playground shots. V10 budget 30/30 ok. V11 release dry run 9/9. V12: 16 tour files; 0 done handoff items; content changes C 17, D 27, E 35, F 21, G 36, P 31, S 26 (193); guides 48 + 3. Summary written; handoff H15 (later) added; status done. Artifact `$F/e2e/`, logs `$F/V*.log`.
+- 2026-11-30 01:30 UTC · Release: rebase no-op; V1–V12 pass; PR #24 merged (`1339194`); `deploy critwire` live; live smoke 9 passed.
 
 ## Summary
 
@@ -1346,3 +1355,5 @@ Each tour's answers are in `<n>-<group>-answers.md`, next to it.
 **Handoff:**
 - H15 (new, `later`): share `copy.ts`, `toc.ts` and the tokens with the home page; `docs.css:2`'s comment is stale.
 - Still open: H13 (WSL diagram profile) and H14 (ideas from the clarity reads).
+
+**Release:** PR #24 merged (`1339194`) and deployed to https://critwire.com on 2026-11-30; live smoke 9 passed (`## Release`).
