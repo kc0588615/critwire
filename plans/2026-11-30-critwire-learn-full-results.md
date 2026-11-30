@@ -982,6 +982,14 @@ SHOULD-CONSIDER:
 
 ## Code review (Gemini)
 
+VERDICT: APPROVE
+MUST-FIX: none
+SHOULD-CONSIDER:
+1. [site/learn/sql/p4-map-check.sql:22](site/learn/sql/p4-map-check.sql#L22) (and its matching 004 fence): add `c.species_id` as a tiebreaker (`ORDER BY c.common_name, c.species_id`) to satisfy 004 §0's unique-key ordering rule and complete S10's keying by `species_id`.
+2. [e2e/learn-labs.spec.ts:182](e2e/learn-labs.spec.ts#L182): support singular `"… 1 more row"` (matching `renderResult`'s `plural`) for any future `LONG_BY_ROWS` entry with `SHOWN_ROWS + 1` rows, and assert `!shownWhole(text)` for `LONG_BY_CELL` (line 185) so an entry can't linger in the exception list if it stops being cut.
+3. [site/learn/modules/s6.html:23](site/learn/modules/s6.html#L23) (and its 004 copy): reword "every zone `s6-zones` shows" to "every zone in `s6-zones`" now that all 7 zones are shown and the zonal gate checks both sides symmetrically.
+
+No MUST-FIX, so no steps added; the three SHOULD-CONSIDER items go to the Summary for the owner.
 
 ## Code review (Fable)
 
@@ -1032,5 +1040,6 @@ SHOULD-CONSIDER:
 - 2026-11-30 12:46 UTC: S10 (origin/main `1339194`): p4-map-check ranks, joins and groups by `species_id` (block + 004; `f.*` already carries it, Decisions). --module p4 hash `dcc5ae7e0f9c` unchanged; learn:check --update ok (only checked.json changed); port --check all 572 equal; plain build clean; typecheck ok; e2e learn-labs 13/13; artifact `$M/e2e-s10` (e2e-s8 removed).
 - 2026-11-30 12:29 UTC: Code review (Astra, origin/main `1339194`): APPROVE_WITH_CHANGES; MUST-FIX 1 (p4-map-check by species_id) → S10, 3 (004 lab-sizes fence cut) → S11, 2 (test trimEnd) rejected (Decisions); 1 SHOULD-CONSIDER for Summary. Plan-only change.
 - 2026-11-30 12:47 UTC: S11 (origin/main `1339194`): 004 §4.3 `lab-sizes` fence shows all 8 rows (`species_countries`, `species_sources`, `taxa` restored; hash `792e5293a528` recomputed, equal). All 230 table fences in 004 checked with `shownWhole`: only f3-listed-no-records (89), f4-top-dataset (71), p3-check (215) and c1-feed-file (one 35 KB cell) stay cut, as designed. port --check all 572 equal; plain build clean. Plan + 004 text only.
+- 2026-11-30 12:52 UTC: Code review (Gemini, origin/main `1339194`): APPROVE, no MUST-FIX; 3 SHOULD-CONSIDER for Summary (p4-map-check species_id tiebreaker, H14 test plural/`!shownWhole` for LONG_BY_CELL, s6 wording). Plan-only change.
 
 ## Summary
