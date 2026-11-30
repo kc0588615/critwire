@@ -858,7 +858,7 @@ Written from `5c81c66` (origin/main `1339194`), against the final Architecture (
   4. **Guard after:** `rm -rf $M/e2e-s* && LEARN_SCREENS_APPROVED=$M/approved E2E_ARTIFACTS=$M/e2e-s8 pnpm exec playwright test e2e/learn-screens.spec.ts`: 15/15 pass.
   5. Decisions: the re-recorded shots by group, each with its cause. Plan-only commit.
 
-- [ ] S9 · H14 check, handoff and hash lists
+- [x] S9 · H14 check, handoff and hash lists
   1. `bash $M/headers.sh - $M/result-headers-after.txt && diff $M/result-headers-before.txt $M/result-headers-after.txt`: exactly §11's expected diff (p3-check `a26cfe30c3ed` → `ad104051ecf7`; the 10 new ids with their hashes), plus each `EXPLAIN` exception under Decisions.
   2. Count the results that now show more: the files under `site/learn/labs/checked` and `e2e/__snapshots__` that weren't `shownWhole` at `c4f35ed` and differ now (expect 91 = 56 + 35, p3-check included though its header moved); record the number for the Summary.
   3. Add `## H14 check` to this plan, after `## Failure modes`: one row per H14 place (§9's rows), with what the reader now sees, read from the final files (rows shown of total, or the block or diagram, and its hash), and what pins it (the H14 test, the invariant test, a QA row, schema.spec `DIAGRAMS`, a learn-browser snapshot).
@@ -933,6 +933,29 @@ Two parts are tested in isolation, so their failures are listed here first and w
 
 `OR1` (`runner.dbtest.ts`, `critwire_dev`) checks the same caps through the runner: `Outcome.result` holds all 52 rows and the 300-character cell; the recorded text ends `… 2 more rows` and shows `"x".repeat(240) + "…"`.
 
+## H14 check
+
+Read from the final files at S9 (`d451dd3`). "Whole" = header row count n, n + 2 lines, `shownWhole` (self-hash) true. "H14 test" = learn-labs `H14: each recorded result its lesson reads is shown whole on its page…` (`H14_WHOLE`, on the served page). "qa" = a `QA_FIXES` H14 row (`e2e/qa-fixes.ts:128-150`). 91 results now show more than before (56 `checked/` + 35 snapshots: cut at `c4f35ed`, changed now).
+
+| H14 | Place | Reader now sees | Pinned by |
+|---|---|---|---|
+| D-28 | d3 Lab step 9, `d3-stats` | 6 of 6 rows, whole (`0058f437405b`) | H14 test |
+| D-28 | d3 Lab step 16, `d3-brin` (EXPLAIN) | 6 whole plan lines (`8d3b91175bd6`); "(that line is cut short above)" gone | H14 test (row count from header); qa `not` |
+| D-28 | d5 Lab step 1, `d5-privileges` | 13 of 13 (`18b775de531d`) | H14 test |
+| G-38 | `g1-area`, `g2-invalid`, `g4-ecoregions` | 9, 11, 7 of the same (`0d3150fc692e`, `5b7784549a38`, `ed3884acd3d8`) | H14 test |
+| G-38 | `g7-country`, `g7-ex` | 35, 13 of the same (`8104db915c8f`, `53600dc8b50d`) | H14 test |
+| S-28 | `s1-devil`; `s3-contiguity`, `s3-islands`, `s3-ex` | 12; 11, 10, 6 of the same; s3's "five rows the result cuts" reworded | H14 test; qa (s3) |
+| S-28 | `s6-zones`, `s6-habitat`, `s6-ex` | 7, 34, 14 of the same (`72c259664d1d`, `3494dd1c6e04`, `fb2d0c58861d`); zonal gate reads all 7 zones, passes | H14 test; agree.test AG7, AG9 |
+| E-37 | `e4-checks`, `e4-quarantine`, `e4-credits` | 10, 6, 33 of the same (`2ac7773edbfd`, `786d6242a0ea`, `80800d03f9ae`): all 29 CC BY + 4 CC0 datasets shown | H14 test; qa (e4) |
+| P-32 | `p2-check`, `p2-ex-check`, `p3-ex-check`, `p4-ex-check` | 7, 8, 8, 9 of the same | H14 test |
+| P-32 | `p3-check` | 50 of 215, ranked by ratio (`ad104051ecf7`), 53 lines, last `… 165 more rows`; row 1 MR, Lab/Result rows MR, BJ, KE, ZA, CR (1, 3, 7, 10, 13) | H14 test; qa (p3) |
+| C-7 | c1 `c1-feed` `fullest` | the whole 109-character cell, with `"records": 256` and `"recording_hot_spot": true` (`4eb751b94b5d`) | H14 test |
+| C-7 (C-8) | c1 `c1-feed-file` sentence | "The result shows the cell's first 240 characters." | qa; build `feedStaleness` |
+| S-29 | s1 1,198; s2 4.2 km; s4 12 on Maria Island; s6 216 frogs | `s1-tiger-2021` (browser, `b2850710884a`), `s2-off-island` (`deac8346cd8e`), `s4-no-cell` (`e951488baed4`), `s6-arable` (`32c9bad5b83e`) | learn-browser snapshot / `checked/` result; qa `from` (4 rows) |
+| P-33 | p1 2,289, 6,545, 24,002, 176, 822,099.38, 33; p3 94 / 4.050, 1,370 / 0.320; p4 1,014, 1,948, 302, 1,128, 22 of 25 | `p1-check` (`f67f2007942a`), `p1-ex-check` (`61fd968ecd27`), `p3-jaguar-check` (`cd7c0567f5ec`), `p4-map-check` (`dcc5ae7e0f9c`), `p4-jaguar-check` (`3d447bd7f56e`); p1 now `PBI + PG`, `p1.sql` download | `checked/` result; qa `from` (7 rows) |
+| F-18 | f3 Concept | `f3-cardinality` diagram (light, dark) in place of the quoted Mermaid line | schema.spec `DIAGRAMS` (12); qa `not` |
+| F-23 | f4 Lab step 4 | `f4-calendar`: 2010–2023 left-joined to the devil's counts, 14 rows (`fbd2f429964c`) | learn-browser snapshot; qa |
+
 ## Code review (Astra)
 
 
@@ -963,6 +986,7 @@ Two parts are tested in isolation, so their failures are listed here first and w
 - 2026-11-30 (S7): f4-calendar's lead-in names `range(2010, 2024)` and its left-out end, so a reader new to DuckDB's `range` reads the calendar; its follow-up says why `count(*)` would count an empty year as 1 (the left join's all-`NULL` row). 004 matches the page. No `EXPLAIN` moved.
 - 2026-11-30 (S8): re-recorded 44 shots (all 4 of each): shared map (p1's PG badge), setup (pg-smoke's 16 rows, reworded line, date); foundations f3 (f3-cardinality diagram, wider results); database-architecture d3 (whole plans, d3-stats' sixth row, d3-ex-rows' 20); gis-in-sql g3, g7 (whole result tables); spatial-statistics s4 (s4-no-cell, Maria Island link, whole results), s5 (checked date only); etl e2 (checked date only); power-bi p3 (p3-check ranked by ratio, p3-jaguar-check, reworded steps); capstone c1 (c1-feed's 240-character cell, date). Reviewed by row-aligned crops (approved beside actual), light and dark, 1280 and 375: boxes capped and scrolling, nothing clipped. Track, schema-lab, data unchanged; playground-375-light differs by 10 pixels at 1 intensity level (antialiasing, passes the comparer): not re-recorded.
 - 2026-11-30 (S8): shots to approve came from a run without the comparer. In the compared run, a compare that timed out (5 s retakes on a tall moved page) spoiled the next capture of that test: g3's and s5's 375 light captured 1280 wide and their 375 dark failed the fit check (scrollWidth 1280); c1-1280-dark and e2-375-dark repeated the first screen down the page. Without the comparer all 15 pass (fit included); once approved, the compared guard passes 15/15, so no spec change.
+- 2026-11-30 (S9): final header diff = §11's exactly (p3-check moved, 10 new ids); `EXPLAIN` exceptions: none. 91 results show more (56 `checked/` + 35 snapshots), counted with `shownWhole` on `c4f35ed`'s files. H16 opened with §10's examples (p3, p4, s6, s1), as written on the pages.
 
 ## Log
 
@@ -981,5 +1005,6 @@ Two parts are tested in isolation, so their failures are listed here first and w
 - 2026-11-30 11:37 UTC: S6 (origin/main `1339194`): f3-cardinality diagram (light, dark; self_check --offline OK; tokens = DIAGRAM_TOKENS), f3 Concept + 004 reworded, `{{diagram:f3-cardinality}}`, 004 **Diagram:** line; schema.spec DIAGRAMS 12; H14 QA row. Red seen (diagram 404; QA_FIXES old text). build --draft + plain build clean; typecheck ok; port --check all 570 equal; header diff = S5's; e2e (schema, walk, ui, labs) 114/114; artifact `$M/e2e-s6`.
 - 2026-11-30 11:49 UTC: S7 (origin/main `1339194`): f4-calendar (browser) after Lab step 4's paragraph, lead-in + `count(o.id)` follow-up, 004 same; H14 F-23 QA row. Red seen (QA_FIXES: f4-calendar.txt missing). Seed `fbd2f429964c` = f4-running's rows; port f4 1 written, --check all 572 equal; plain build clean; header diff = S5's + f4-calendar (= §11's final set); typecheck ok; e2e (browser, walk, labs) 88/88; artifact `$M/e2e-s7`.
 - 2026-11-30 12:21 UTC: S8 (origin/main `1339194`): learn-screens re-recorded. Compared run: 11 failed on moved shots (expected pages) + 2 comparer-spoiled fit checks (g3, s5 375 dark); uncompared run 15/15 (fits); 44 moved shots reviewed and re-recorded (`$M/s8/rerecorded.txt`), sha256 lists check ok; guard (compared) 15/15; artifact `$M/e2e-s8`. Plan-only change.
+- 2026-11-30 12:40 UTC: S9 (origin/main `1339194`): header diff vs before = §11 exactly (p3-check `a26cfe30c3ed` → `ad104051ecf7` + 10 new; 0 EXPLAIN moves; `$M/result-headers-after.txt`, 278 lines); results showing more: 91 (cut by `shownWhole` at `c4f35ed`, changed now: 56 + 35; 50 non-table files skipped); `## H14 check` added (16 rows, read from final files); handoff H14 `**Done:**` lines + H16 opened. Plan-only change; no heavy check.
 
 ## Summary
