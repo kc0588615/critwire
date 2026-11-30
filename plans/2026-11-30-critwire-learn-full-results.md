@@ -865,6 +865,15 @@ Written from `5c81c66` (origin/main `1339194`), against the final Architecture (
   4. Handoff `/srv/critter-ai/handoff/critwire.md`: under closed H14, after its **Picked up:** line, `**Done:**` one line per idea (D-28, G-38, S-28, E-37, P-32, C-7, S-29, P-33, F-18, F-23): what was done, which blocks or diagram, the commit. Then a new open item `### H16 · Learn: numbers the text states that no block shows (ideas for later)` in the handoff format (`Status: waiting on you`; `From: critwire-learn-full-results · <date>`; `Blocks: nothing`), listing §10's examples; reply: keep or drop each. No value in the title.
   5. No heavy check; `git status` shows only the plan. Plan-only commit.
 
+- [ ] S10 · Astra code review fix 1: p4-map-check keys by `species_id`, not `common_name`
+  1. `site/learn/sql/p4-map-check.sql` and 004's `p4-map-check` fence (one commit, the 004 way): `chosen` carries `s.species_id`; `per_dataset` partitions and groups by `c.species_id` (keeps `c.common_name` for output); the final join `p.species_id = c.species_id`, `GROUP BY c.species_id, c.common_name, p.title, p.records`; `ORDER BY c.common_name` and the selected columns unchanged.
+  2. `pnpm build --draft && pnpm learn:check --module p4`: `p4-map-check` hash stays `dcc5ae7e0f9c` (the 3 names are unique among 76 species, so the rows can't move). A different hash is a bug to find.
+  3. Whole `pnpm learn:check --update` (logged): only `checked.json` changes (block source moved; result file identical); `pnpm learn:port --check all` → 572 equal; plain `pnpm build`; `pnpm typecheck`; e2e `learn-labs.spec.ts` into `$M/e2e-s10`.
+- [ ] S11 · Astra code review fix 3: 004 §4.3's `lab-sizes` fence shows all 8 rows
+  1. In `plans/004-learn-curriculum.md` §4.3, replace `… 3 more rows` with `species_countries | 472`, `species_sources | 591`, `taxa | 143` (the 8 rows hash to the header's `792e5293a528`: checked at the review, `printf … | sha256sum`). Plan-only text in 004; no block file, no result moves.
+  2. `grep -n 'more rows\?$' plans/004-learn-curriculum.md`: only `p3-check`, `f3-listed-no-records` and `f4-top-dataset` fences remain cut (plus §0's format description); fix any other standalone cut fence the same way (recompute its rows from the block, confirm the hash).
+  3. `pnpm learn:port --check all` → 572 equal; plain `pnpm build`.
+
 **Step risks:**
 - S2 is long; if the session must stop before its commit, the next session finds the work uncommitted: finish it from the first unfinished numbered item (re-run from item 4 if unsure), never commit part of it.
 - A whole `--update` (S2–S5) can rewrite an `EXPLAIN` text; QA rows quoting plan text (Q21 `d3-seq`) would then fail in learn-walk. That's a moved plan (Brief exception): reword the prose to the new plan line in the same step, under Decisions.
@@ -958,6 +967,18 @@ Read from the final files at S9 (`d451dd3`). "Whole" = header row count n, n + 2
 
 ## Code review (Astra)
 
+VERDICT: APPROVE_WITH_CHANGES
+
+MUST-FIX:
+
+1. [p4-map-check.sql:11](site/learn/sql/p4-map-check.sql#L11) ranks, joins and groups by `common_name`. Two species sharing a name would merge their counts and largest dataset. Use `species_id` throughout, as the plan requires.
+2. [learn-labs.spec.ts:175](e2e/learn-labs.spec.ts#L175) strips trailing newlines before checking the result hash. For `SELECT '' AS value`, that removes the only data row and falsely reports truncation. Preserve the exact recorded bytes in the check and the page renderer.
+3. [004-learn-curriculum.md:937](plans/004-learn-curriculum.md#L937) still cuts `lab-sizes` after five of eight rows. Restore `species_countries | 472`, `species_sources | 591` and `taxa | 143`. These reproduce the existing hash `792e5293a528`.
+
+SHOULD-CONSIDER:
+
+- Extend the completeness check to standalone result fences in 004. `learn:port --check all` passes despite the stale `lab-sizes` fence.
+
 
 ## Code review (Gemini)
 
@@ -987,6 +1008,7 @@ Read from the final files at S9 (`d451dd3`). "Whole" = header row count n, n + 2
 - 2026-11-30 (S8): re-recorded 44 shots (all 4 of each): shared map (p1's PG badge), setup (pg-smoke's 16 rows, reworded line, date); foundations f3 (f3-cardinality diagram, wider results); database-architecture d3 (whole plans, d3-stats' sixth row, d3-ex-rows' 20); gis-in-sql g3, g7 (whole result tables); spatial-statistics s4 (s4-no-cell, Maria Island link, whole results), s5 (checked date only); etl e2 (checked date only); power-bi p3 (p3-check ranked by ratio, p3-jaguar-check, reworded steps); capstone c1 (c1-feed's 240-character cell, date). Reviewed by row-aligned crops (approved beside actual), light and dark, 1280 and 375: boxes capped and scrolling, nothing clipped. Track, schema-lab, data unchanged; playground-375-light differs by 10 pixels at 1 intensity level (antialiasing, passes the comparer): not re-recorded.
 - 2026-11-30 (S8): shots to approve came from a run without the comparer. In the compared run, a compare that timed out (5 s retakes on a tall moved page) spoiled the next capture of that test: g3's and s5's 375 light captured 1280 wide and their 375 dark failed the fit check (scrollWidth 1280); c1-1280-dark and e2-375-dark repeated the first screen down the page. Without the comparer all 15 pass (fit included); once approved, the compared guard passes 15/15, so no spec change.
 - 2026-11-30 (S9): final header diff = §11's exactly (p3-check moved, 10 new ids); `EXPLAIN` exceptions: none. 91 results show more (56 `checked/` + 35 snapshots), counted with `shownWhole` on `c4f35ed`'s files. H16 opened with §10's examples (p3, p4, s6, s1), as written on the pages.
+- 2026-11-30 (Astra code review): MUST-FIX 1 (p4-map-check groups by `common_name`) accepted as S10: no current data breaks it (76 unique names), but a lab teaching joins should key by id; hash unchanged. The plan's own sketch (§7, rev Astra 2) had `common_name`, so this supersedes it. MUST-FIX 3 (004 §4.3 `lab-sizes` cut at 5 of 8) accepted as S11, its 3 rows checked against the hash. MUST-FIX 2 (learn-labs invariant test's `trimEnd` drops a final empty-string row) rejected: recorded files have no final newline (`record.ts` writes `renderResult`'s text as is), so `trimEnd` only bites a result whose last row is a single empty cell; then `shownWhole` fails, a loud false failure, never a false pass, and no result has such a row. SHOULD-CONSIDER (extend the completeness check to 004's standalone result fences) goes to the Summary.
 
 ## Log
 
@@ -1006,5 +1028,6 @@ Read from the final files at S9 (`d451dd3`). "Whole" = header row count n, n + 2
 - 2026-11-30 11:49 UTC: S7 (origin/main `1339194`): f4-calendar (browser) after Lab step 4's paragraph, lead-in + `count(o.id)` follow-up, 004 same; H14 F-23 QA row. Red seen (QA_FIXES: f4-calendar.txt missing). Seed `fbd2f429964c` = f4-running's rows; port f4 1 written, --check all 572 equal; plain build clean; header diff = S5's + f4-calendar (= §11's final set); typecheck ok; e2e (browser, walk, labs) 88/88; artifact `$M/e2e-s7`.
 - 2026-11-30 12:21 UTC: S8 (origin/main `1339194`): learn-screens re-recorded. Compared run: 11 failed on moved shots (expected pages) + 2 comparer-spoiled fit checks (g3, s5 375 dark); uncompared run 15/15 (fits); 44 moved shots reviewed and re-recorded (`$M/s8/rerecorded.txt`), sha256 lists check ok; guard (compared) 15/15; artifact `$M/e2e-s8`. Plan-only change.
 - 2026-11-30 12:23 UTC: S9 (origin/main `1339194`): header diff vs before = §11 exactly (p3-check `a26cfe30c3ed` → `ad104051ecf7` + 10 new; 0 EXPLAIN moves; `$M/result-headers-after.txt`, 278 lines); results showing more: 91 (cut by `shownWhole` at `c4f35ed`, changed now: 56 + 35; 50 non-table files skipped); `## H14 check` added (16 rows, read from final files); handoff H14 `**Done:**` lines + H16 opened. Plan-only change; no heavy check.
+- 2026-11-30 12:29 UTC: Code review (Astra, origin/main `1339194`): APPROVE_WITH_CHANGES; MUST-FIX 1 (p4-map-check by species_id) → S10, 3 (004 lab-sizes fence cut) → S11, 2 (test trimEnd) rejected (Decisions); 1 SHOULD-CONSIDER for Summary. Plan-only change.
 
 ## Summary
