@@ -7531,6 +7531,29 @@ Sunda Pangolin | 214 | 2014 | 9 | 4.2
 
 **Check:** Four species have half or more of their records in one year: the golden poison frog (251 of 299 in 2017, 83.9 %), Grévy's zebra (257 of 321 in 2008, 80.1 %), the tiger (1,202 of 2,000 in 2021, 60.1 %) and Livingstone's flying fox (61 of 109 in 2016, 56 %). Each peak is one project: the frog's year is one population survey in Colombia, the zebra's one aerial census in Kenya, and 1,198 of the tiger's are photographs of tigers posted on Facebook in India, gathered into one dataset. The cheetah's busiest year, 2007, is 919 fixes from one tracking study. A chart of records by year shows when projects ran, not when animals were common. Without `WHERE year IS NOT NULL`, the records with no year form a group of their own, and for 11 species it outnumbers every real year (the spiny softshell turtle's 362 against 87 in 1976), so the "busiest year" comes out empty.
 
+The tiger's 2021 records by dataset, the 1,198 among them:
+
+```sql
+-- q: s1-tiger-2021
+-- status: ran
+SELECT d.title, count(*) AS records
+FROM occurrences AS o
+JOIN species AS s ON s.id = o.species_id
+JOIN datasets AS d ON d.dataset_key = o.dataset_key
+WHERE s.common_name = 'Tiger' AND o.year = 2021
+GROUP BY d.dataset_key, d.title
+ORDER BY records DESC, d.title, d.dataset_key;
+```
+
+```text
+-- result: s1-tiger-2021 · 4 rows · sha256 b2850710884a
+title | records
+Bengal Tiger (Panthera tigris) Sighting based on Photographs from Facebook in India | 1198
+India Biodiversity Portal publication grade dataset | 2
+Global Roadkill Data: a dataset on terrestrial vertebrate mortality caused by collision with vehicles (Opportunistic Records) | 1
+Mammal occurrence records (2020-23) in the Valparai Plateau and Anamalai Tiger Reserve, Western Ghats, India | 1
+```
+
 **Dialects:**
 - **PostgreSQL:** `count(DISTINCT (a, b))` counts distinct pairs through a row value; `ILIKE` matches without regard to case; `round(x, 1)` takes a `numeric`, which `100.0 * count(*)` already is.
 - **DuckDB:** the same query runs: `ILIKE` exists, and `(a, b)` is an unnamed struct that `count(DISTINCT …)` accepts. It also has `arg_max(year, n)` for "the year with the most", which leaves ties to the engine; `row_number()` with a tie-break gives the same answer every run.
@@ -7626,6 +7649,36 @@ distinct locations | 913 | 0 | 2298.4 | 4194.3 | 0.548 | -26.1
 ```
 
 Counting every record, 1,109 of the 1,784 records on the main island sit on exactly the same spot as another record, so their nearest-neighbour distance is 0. The mean distance is 985.8 m where randomness gives 3,000.5 m: R = 0.329, z −54.3. Counting the 913 distinct locations once, R = 0.548 (z −26.1). Both are far below 1, so the records are clustered either way; the duplicates make it look twice as strong. The 1,784 are fewer than the quadrats' 1,972 because a hexagon that touches land reaches past the outline: 188 records lie in a cell but outside the island, at most 4.2 km from it. A z-score beyond ±1.96 means a mean distance this far from the expected, in either direction, would happen by chance less than 5 % of the time.
+
+The 188 records in a cell but off the main island, and the farthest of them from its outline:
+
+```sql
+-- q: s2-off-island
+-- status: ran
+-- engine: postgis
+WITH island AS (
+  SELECT (part).geom
+  FROM (SELECT ST_Dump(ST_Transform(geom, 3577)) AS part
+        FROM admin1_shapes WHERE country_code = 'AU' AND name = 'Tasmania') AS parts
+  ORDER BY ST_Area((part).geom) DESC
+  LIMIT 1
+), devils AS (
+  SELECT o.id, ST_Transform(o.geom, 3577) AS geom
+  FROM occurrences AS o JOIN species AS s ON s.id = o.species_id
+  WHERE s.scientific_name = 'Sarcophilus harrisii'
+)
+SELECT count(*) AS records,
+       round((max(ST_Distance(d.geom, island.geom)) / 1000)::numeric, 1) AS farthest_km
+FROM devils AS d, island
+WHERE NOT ST_Contains(island.geom, d.geom)
+  AND EXISTS (SELECT 1 FROM s4_cells AS c WHERE c.edge_m = 5000 AND ST_Contains(c.geom, d.geom));
+```
+
+```text
+-- result: s2-off-island · 1 row · sha256 deac8346cd8e
+records | farthest_km
+188 | 4.2
+```
 
 2. DBSCAN with `eps` 2 km and `minpoints` 20 (ArcGIS Pro's Density-based Clustering, DBSCAN method). `ST_ClusterDBSCAN` is a window function: it gives each point its cluster's number, or `NULL` for noise:
 
@@ -8036,7 +8089,7 @@ band_neighbours | cells | records | shortest_km | longest_km
 
 **Concept:** One number for "do similar values sit together?", and how to test it:
 - **Spatial autocorrelation** is the tendency of values at nearby places to be alike (positive) or unlike (negative). A **global** statistic gives one number for the whole study area; a local one (s5) says where.
-- **Cells, not points.** A record has no value to compare with its neighbours', and many records share one spot (s2). So the records are counted into equal-area hexagons over Tasmania's main island, at two sizes (edges of 5 and 10 km), and each cell's value is `y = ln(1 + n)`, where `n` is its number of records. The logarithm keeps the few cells with hundreds of records from outweighing everything else. Records outside every cell drop out: 28 of the devil's 2,000 at 5 km (12 on Maria Island, others off the coast, on the mainland, and 2 in New Mexico), 10 at 10 km.
+- **Cells, not points.** A record has no value to compare with its neighbours', and many records share one spot (s2). So the records are counted into equal-area hexagons over Tasmania's main island, at two sizes (edges of 5 and 10 km), and each cell's value is `y = ln(1 + n)`, where `n` is its number of records. The logarithm keeps the few cells with hundreds of records from outweighing everything else. Records outside every cell drop out: 28 of the devil's 2,000 at 5 km (12 on Maria Island, the 101 km² part of Tasmania at 148.06° E, as `s4-no-cell` shows, others off the coast, on the mainland, and 2 in New Mexico), 10 at 10 km.
 - **Weights** say which cells are neighbours: `w_ij` is cell j's weight for cell i, 0 when they aren't neighbours. Here two cells are neighbours when their centroids are within a **distance band** of twice the edge. In a hexagon grid with edge `e`, the centroids of touching cells are √3·e ≈ 1.73·e apart and the next ring's 3·e, so a band of 2·e gives each cell exactly the cells it touches, and since no pair lies near 2·e, a rounding difference between two programs can't move a pair across.
 - **Row standardization** divides each of cell i's weights by `k_i`, its number of neighbours, so each cell's weights sum to 1 and `Σ_j w_ij y_j` is the mean of its neighbours' values: its **spatial lag**.
 - **Moran's I** compares each cell's deviation from the mean, `z_i = y_i − ȳ`, with its neighbours': `I = (n / S0) · Σ_i Σ_j w_ij z_i z_j / Σ_i z_i²`, where `n` is the number of cells and `S0` the sum of all weights (equal to `n` with row-standardized weights). With no pattern, I is close to its **expectation** `E[I] = −1/(n−1)`; above it, similar values cluster; below, they alternate.
@@ -8105,6 +8158,39 @@ edge_m | cells | records_in_cells | records_in_no_cell | max_n
 ```
 
 The island gives 1,094 cells of 5 km and 296 of 10 km. 1,972 of the 2,000 records fall in a 5 km cell and 1,990 in a 10 km one; the fullest cell holds 256 records at 5 km and 475 at 10 km. `ST_HexagonGrid` returns the hexagons covering the island's bounding box, with their column and row (`i`, `j`), so `WHERE ST_Intersects` keeps the ones touching land. `ST_Contains` puts a record in the one cell that contains it.
+
+The 28 records in no 5 km cell, by the state or territory they fall in (none for a record at sea), with the size of the piece of land around them and their average position:
+
+```sql
+-- q: s4-no-cell
+-- status: ran
+-- engine: postgis
+WITH devils AS (
+  SELECT o.id, o.country_code, o.geom, ST_Transform(o.geom, 3577) AS g
+  FROM occurrences AS o JOIN species AS s ON s.id = o.species_id
+  WHERE s.scientific_name = 'Sarcophilus harrisii'
+), outside AS (
+  SELECT d.* FROM devils AS d
+  WHERE NOT EXISTS (SELECT 1 FROM s4_cells AS c WHERE c.edge_m = 5000 AND ST_Contains(c.geom, d.g))
+), parts AS (
+  SELECT a.country_code, a.name, (ST_Dump(a.geom)).geom AS geom FROM admin1_shapes AS a
+)
+SELECT o.country_code, p.name AS admin1, round((ST_Area(p.geom::geography) / 1e6)::numeric) AS part_km2,
+       count(*) AS records, round(avg(ST_X(o.geom))::numeric, 2) AS lon, round(avg(ST_Y(o.geom))::numeric, 2) AS lat
+FROM outside AS o LEFT JOIN parts AS p ON ST_Contains(p.geom, o.geom)
+GROUP BY o.country_code, p.name, p.geom
+ORDER BY records DESC, o.country_code, admin1, part_km2, lon, lat;
+```
+
+```text
+-- result: s4-no-cell · 5 rows · sha256 e951488baed4
+country_code | admin1 | part_km2 | records | lon | lat
+AU | Tasmania | 101 | 12 | 148.06 | -42.64
+AU | NULL | NULL | 10 | 146.21 | -40.59
+AU | Victoria | 227697 | 3 | 146.41 | -37.16
+US | New Mexico | 315137 | 2 | -106.66 | 35.08
+AU | Northern Territory | 1341400 | 1 | 134.36 | -25.61
+```
 
 Before building weights from a distance band, look at the distances. In a hexagon grid with edge `e`, centroids are √3·e apart (the touching cells), then 3·e (the next ring). A threshold of 2·e sits between the two, with no pair near it, so every cell gets exactly its touching cells and a rounding error can't move a pair across. The block also counts duplicate centroids and cells with no neighbour (an "island"), which would break the statistic.
 
@@ -8786,6 +8872,30 @@ habitat_code | name | est_area_km2 | records | record_ratio
 ```
 
 Arable land, 31 % of the estimated area, holds 236 of the 619 records (ratio 1.21); 216 of them are red-eyed tree frogs, recorded in 1 km cells that are mostly farmland: the cell's class, not the pond the frog sat in. Moist montane forest, a quarter of the area, holds 31 (0.20), and plantations 2 on 2,107 km² (0.08). The highest ratios belong to small classes at the coast: Marine Neritic, the sea over the continental shelf, has 59 records on 514 km² (9.50), and its coral reefs 7 on 29 km² (20.01). The 1:50m outline takes in some coastal water, and a 1 km cell that is mostly sea gets a marine class even when the record was made on the shore; 54 of the 59 lie inside the outline, up to 3.3 km from its edge, and 5 outside it. Such a ratio measures where the map's coastline, the outline and the records' coordinates disagree, not where frogs, sloths and jaguars live. The block also counts the 28 records outside the outline against areas inside it: the exercise fixes that.
+
+The 236 records on arable land, by species:
+
+```sql
+-- q: s6-arable
+-- status: ran
+-- engine: postgis
+SELECT s.common_name, count(*) AS records
+FROM occurrences AS o
+JOIN occurrence_habitats AS oh ON oh.occurrence_id = o.id
+JOIN habitat_classes AS hc ON hc.code = oh.habitat_code
+JOIN species AS s ON s.id = o.species_id
+WHERE o.country_code = 'CR' AND hc.name = 'Arable Land'
+GROUP BY s.id, s.common_name
+ORDER BY records DESC, s.common_name, s.id;
+```
+
+```text
+-- result: s6-arable · 3 rows · sha256 32c9bad5b83e
+common_name | records
+Red-eyed Tree Frog | 216
+Brown-throated Sloth | 15
+Jaguar | 5
+```
 
 **Result:** Costa Rica's 591 records inside the outline are spread unevenly over its ecoregions: the montane forests hold about a seventh of what their area predicts and the lowland forests a little more, and the chi-square test rejects records in proportion to area (77.4, 6 degrees of freedom, p 1.2 × 10⁻¹⁴). PostGIS and GeoPandas count the same records in every zone, with areas within 1 km². The jaguar's records sit almost only in the dry forests and the Pacific mangroves, 7.29 and 7.41 times its share. By habitat class, arable land holds 1.21 times its share of the records and the coastal marine classes 9.50 and 20.01. All of these are ratios of recording: they say where people recorded, and where one collar dataset's animals walked, not which forest a jaguar prefers.
 

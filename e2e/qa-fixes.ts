@@ -132,6 +132,11 @@ export const QA_FIXES: QaFix[] = [
   { q: "H14", url: "/learn/spatial-statistics/weights/", has: "Comoros (109), Sri Lanka (26) and the Philippines (12) follow, then Singapore (11), Japan (2), Trinidad and Tobago (2), Mauritius (1) and Niue (1);", not: "the five rows the result cuts", from: { file: "site/learn/labs/checked/s3-islands.txt", values: ["10 rows", "SG | Singapore | 11", "NU | Niue | 1"] } },
   { q: "H14", url: "/learn/power-bi/dax/", has: "Costa Rica, row 13, has 619 records and 23,208.77 km² of forest: 26.671 sample records per 1,000 km². A country with forest and no records gets 0 from <code>COALESCE</code>, and sorts last, past the rows shown.", not: "Trinidad and Tobago has 2 records", from: { file: "site/learn/labs/checked/p3-check.txt", values: ["MR | 2 | 0.10 | 20000.000", "CR | 619 | 23208.77 | 26.671"] } },
   { q: "H14", url: "/learn/capstone/game-feed/", has: "The result shows the cell's first 240 characters.", not: "first 60 characters" },
+  // H14 S-29 (§7): numbers the text states, now each computed by a block on its page.
+  { q: "H14", url: "/learn/spatial-statistics/bias/", has: "1,198 of the tiger's are photographs of tigers posted on Facebook in India, gathered into one dataset", from: { file: "e2e/__snapshots__/s1-tiger-2021.txt", values: ["4 rows", "Bengal Tiger (Panthera tigris) Sighting based on Photographs from Facebook in India | 1198"] } },
+  { q: "H14", url: "/learn/spatial-statistics/point-patterns/", has: "188 records lie in a cell but outside the island, at most 4.2 km from it", from: { file: "site/learn/labs/checked/s2-off-island.txt", values: ["188 | 4.2"] } },
+  { q: "H14", url: "/learn/spatial-statistics/moran/", has: "<a href=\"#q-s4-no-cell\">12 on Maria Island</a>, the 101 km² part of Tasmania at 148.06° E", from: { file: "site/learn/labs/checked/s4-no-cell.txt", values: ["AU | Tasmania | 101 | 12 | 148.06 | -42.64"] } },
+  { q: "H14", url: "/learn/spatial-statistics/zonal/", has: "216 of them are red-eyed tree frogs", from: { file: "site/learn/labs/checked/s6-arable.txt", values: ["Red-eyed Tree Frog | 216"] } },
 ];
 
 // What's wrong with each row on the origin `request` points at; [] when every fix shows.

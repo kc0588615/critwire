@@ -677,6 +677,10 @@
       "key": "030c5ced7e4e43cae19bba7106dd2cc57a664974cc8ac51ad45cddccec43e144",
       "result": "8bedbc687e3b9b6f67777f852d69e211b6c6e975e8e578dac4d3f677e4755906"
     },
+    "s2-off-island": {
+      "key": "20deadaa9e113bcbf4371bddf42f45677db6a9b79f26972dcae13a8216934a0d",
+      "result": "3055d6698f27c1a5e2041f6bdce5a56f466cb95ce295d1ebce773df95d5064f9"
+    },
     "s2-quadrats": {
       "key": "aea26830e3f1554542cb219a4a3ddd64ed7c2d64fbface760ddf7107b69006aa",
       "result": "b8dda50434f053976b8a8d774e7d47ca9fc6004d936894c2e0a56dd4cef87825"
@@ -729,6 +733,10 @@
       "key": "eca5d7a11b434db26bac2e3a58e1a8e05b097ad9c3e19a0301759bac3a46c0f2",
       "result": "9245e1315d5fc141fdbdb618b99ddd32082c2c5d4584dc8a9dc0bb9a8d090dec"
     },
+    "s4-no-cell": {
+      "key": "190d6f57a871971fc07078c630bc84977c34142c62de931de6debabb383114c4",
+      "result": "1ba2a9b2c1d688be5973a7928f350c10b50813b0b4da2f945da39edb9990d778"
+    },
     "s4-permutations": {
       "key": "bdcf40c216d0b8d5dae78ead3c4a8464a694e5d1d74bb9d0126f1f97196cba51",
       "result": "47ce43aba810ebec23db722fbbad4e6fa8f0c2af0b13fe4ee22d715d3aa119e3"
@@ -752,6 +760,10 @@
     "s5-lisa-sql": {
       "key": "dde4a6531683986ad89922db360b2392c1d0d8716b87ba5f2027a950703852b2",
       "result": "9baeda7b3cc78bacfa750e2969ace829e87182086f176f69f2876555af861d2d"
+    },
+    "s6-arable": {
+      "key": "d17f7a1b85f485979c8788c9baea2afbf70451605a302086215bfc7cced61d88",
+      "result": "ad569fa851d7dca32ee80f85bea6bfa7b916dc9191cc7a6bf131425591451b84"
     },
     "s6-ex": {
       "key": "81ae993d236f53d2518ffb873cc43211e245cff40daa9e5d087eac8d66d80ff4",
@@ -797,15 +809,15 @@
     "pg-checks.sql": "a0b868182ea0c66417c6f2fa2067be7e4118d74ea419bdec76d8784f2ebe6547",
     "s1.sql": "de91b476e283ee1a95bc89f555db0f740db16392802851e81f843e75f1a58607",
     "s2.py": "8aedcd8347143cadd1d7c138f65cfd6c9a8abb1d6ac371d2690b2d2a5653b166",
-    "s2.sql": "97505644b2d8e31af014b756131cf161d3e0a3b23990a463fe5beeb0cd7c13bf",
+    "s2.sql": "d013bcf16edf95418e65ff2a043617ebe8f436f81d73e47d5bbf7f0737b2cd5c",
     "s3.py": "06887c69f8f539f40661e27719a6d6302566d4a748bf7b743946f69e26705d38",
     "s3.sql": "699cdfef97aeee1b50b748a2ec602a28634dab37bd163f5879b3b1098ac70de5",
     "s4.py": "65b7fc37ddc3225f348883cb88fdb72d696ed64e4115aa096056c08d5be1b2a8",
-    "s4.sql": "7de91d37c694c87d133d75d88e17f732c2da99dfc7025c37a50cfc0231879dcc",
+    "s4.sql": "f9495f5c4fa5fbbc5ae052032640ab9947f39e887a883eb126bb082466381319",
     "s5.py": "215f8c1667f2278356e9f8e60715b40ff1f4c8479816d49ff5c3d6a933e6a82f",
     "s5.sql": "3b651e232cb05907e8c53d2d6727b5bedf5ad27cd7c200377d0322baad955d0a",
     "s6.py": "8c5f04ff94b6b151d67cdc5011c1dbc37c43951364f254e597e15c7b51827d1a",
-    "s6.sql": "191d52200e3190a69a9b4ce8d7cd98d408b586a04f5bb4255edaea8932def4d7",
+    "s6.sql": "fe0736f0643b6cbc7d7e0028c63a545fe8de0ece6a7cff151e62368c544d6e97",
     "setup.py": "b40bb61f840f9b42a029df58b8debd131fb2b8c3963d10938beefcb36d8af08b"
   },
   "labErd": "d0727ad9d45127b6ea4c7b07495565182a2a9a35caf25cfb04891152ad77ff8b"
