@@ -1010,6 +1010,14 @@ No MUST-FIX, so no steps added; the five SHOULD-CONSIDER items go to the Summary
 
 ## Release
 
+- Rebase on `origin/main` `1339194`: no-op (branch already on it); HEAD `8d6a0f5`.
+- V1–V11 again into `$M/release/` (`run.sh`, `run.log`, one `V*.log` each): all pass. e2e 237 passed (`$M/e2e-release`); release dry run 9 passed; typecheck ok; test 870/870; test:db 140/140; learn:check ok, `checked.json` unchanged, `checked/` clean; port --check 572 equal; listing refusals ok, tree clean; result headers = `result-headers-after.txt`; `/learn/data/` + home hashes = baseline; budget 30/30 ok on both bases. V12: records as in the Final Verification.
+- PR: https://github.com/kc0588615/critwire/pull/25 (no CI on critwire). Merged `--merge`, branch kept: merge commit `af8bf43`.
+- Deploy's last line: `deploy critwire: live at https://critwire.com`. Log: `$M/release/deploy.log`. Live copy at `af8bf43`.
+- Live smoke: `RELEASE_ORIGIN=https://critwire.com E2E_ARTIFACTS=$M/release/release-live pnpm exec playwright test -c playwright.release.config.ts`: 9 passed (`$M/release/release-live.log`; live snapshots and `e4-list-rows`). 200: `/`, `/learn/`, `/learn/data/`, `/learn/labs/p1.sql`, `/learn/diagrams/f3-cardinality.svg`, `/v1/species.json`; the six changed module pages (`foundations/join`, `foundations/window`, `power-bi/{dax,maps-report,power-query}`, `spatial-statistics/moran`) return 200 and are byte-identical to the local build.
+
+Result: done
+
 ## Decisions
 
 - 2026-11-30 (Steps): planner's notes on the architecture, resolved in Steps, architecture text left as reviewed: more learn-screens shots move than §3 lists (setup, g3, s5, e2, map; S8 lists all); 004 holds cut wording only at §0 and c1 (S2 edits only those); d3-brin (EXPLAIN) checked by `shownWhole` + header row count, not a fixed line count; sketch `p3-jaguar` renamed `p3-jaguar-check` (S5); AGENTS.md edit (Fable SC5, adopted §7) done in S5; draft build also warns stale labs after `result.ts`/`agree.ts` change (S2); H14 already closed, so S9 appends per-idea lines to it and opens H16 for later ideas.
@@ -1058,6 +1066,7 @@ No MUST-FIX, so no steps added; the five SHOULD-CONSIDER items go to the Summary
 - 2026-11-30 12:52 UTC: Code review (Gemini, origin/main `1339194`): APPROVE, no MUST-FIX; 3 SHOULD-CONSIDER for Summary (p4-map-check species_id tiebreaker, H14 test plural/`!shownWhole` for LONG_BY_CELL, s6 wording). Plan-only change.
 - 2026-11-30 13:01 UTC: Code review (Fable, origin/main `1339194`): APPROVE, no MUST-FIX; 5 SHOULD-CONSIDER for Summary (print wraps wide results, live box names, DRY header parser, p3 jaguar wording, PageDown helper). Plan-only change.
 - 2026-11-30 14:52 UTC: Final Verification (origin/main `1339194`): V1 e2e 237/237 (`$M/e2e-final`); V2 release dry run 9/9; V3 ok; V4 870/870 after the DG14 fix (`850bd35`); V5 140/140; V6 ok, unchanged; V7 572 equal; V8 33/0; V9 = §11; V10 no diff; V11 30/30 ok, both bases; V12 records ok. Summary written, status done.
+- 2026-11-30 15:59 UTC: Release: V1–V11 re-run on `8d6a0f5` all pass (`$M/release`); PR #25 merged `af8bf43`; `deploy critwire` live; live smoke 9 passed, changed pages 200 and equal to the build.
 
 ## Summary
 
@@ -1086,3 +1095,5 @@ No MUST-FIX, so no steps added; the five SHOULD-CONSIDER items go to the Summary
 - V2 release dry run: 9 passed. V3 typecheck: ok. V4 test: 870/870, after the DG14 fix (Decisions). V5 test:db: 140/140. V6 learn:check: ok, `checked.json` unchanged.
 - V7 port --check all: 572 files equal. V8 listing refusals: 33 cases, 0 failed, tree clean.
 - V9 headers: matches §11 exactly. V10: `/learn/data/` and the home page are byte-identical. V11 budget: 30/30 `ok` against both bases.
+
+**Release:** PR #25 merged (`af8bf43`), deployed, live smoke 9 passed; changed pages live and equal to the build.
