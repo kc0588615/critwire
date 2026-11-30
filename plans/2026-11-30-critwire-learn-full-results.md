@@ -145,7 +145,7 @@ Out:
 - [x] Astra review: `astra-review` (write "Skipped: <reason>" if it's unavailable)
 - [x] Gemini review: `gemini-review` (write "Skipped: <reason>" if it's unavailable)
 - [x] Revision: `architect` resolves MUST-FIX items (check off as "none needed" if there are none)
-- [ ] Steps: `planner` writes Steps and Verification
+- [x] Steps: `planner` writes Steps and Verification
 
 ## Baseline
 
@@ -720,14 +720,233 @@ SHOULD-CONSIDER:
 
 ## Steps
 
+Written from `5c81c66` (origin/main `1339194`), against the final Architecture (§1–§12, revised). Each step is one session: one commit (S2 is the format change's one commit), checks named, app working after it.
+
+**Conventions (every step):**
+- **Paths** (set in every Bash call; no shell state carries): `W=/srv/critter-ai/worktrees/critwire-learn-full-results` (run every repo command there), `M=/srv/critter-ai/agent-state/missions/critwire-learn-full-results`, `B=/srv/critter-ai/agent-state/orca/critwire-learn-redesign/baseline` (`metrics.mjs`, `metrics.json`).
+- **Start:** `git status` (clean, or finish/revert an interrupted step), `git fetch origin --prune`; Log line names origin/main's sha (if it moved past `1339194`, carry on: the release unit rebases).
+- **Logged check** = one Bash call, `mkdir -p $M/s<n> && cd $W && set -o pipefail && <cmd> 2>&1 | tee $M/s<n>/<check>.log`. The tool's bash has `pipefail` off, so without it a failed check exits 0 (finish plan C14). Passes on exit 0 plus its stated condition. Bash timeout 3,600,000 ms for a whole `learn:check`, whole e2e, `test:db`.
+- **Heavy jobs one at a time** (build, learn:check, test, test:db, e2e, metrics). `pnpm learn:check`, e2e and `metrics.mjs` need `pnpm build` first and :3100/:3101 free.
+- **E2E artifacts:** one folder per step, `$M/e2e-s<n>`; before writing it, `rm -rf $M/e2e-s*` (only the latest intermediate stays; `$M/e2e-final` is Verification's, never pruned). A step's specs run in one `pnpm exec playwright test <specs>` call into that folder.
+- **The 004 way** (Brief): 004, block files and results in one commit; `pnpm learn:port --check all` and plain `pnpm build` pass before it. Only `learn:check --update` writes `checked/`; only `learn:port` writes `e2e/__snapshots__/` (S2's adopt script only deletes); never `--update-snapshots`. A result that differs from the measured hash below is a bug to find, never a number to update.
+- **Header lists:** `bash $M/headers.sh <rev|-> <out>` (S1 writes it) prints `<path> <line 1>` per result file. Each step that moves results diffs `-` against `$M/result-headers-before.txt` and must show exactly the cumulative diff it states.
+- **004 lines move** (S2 adds ≈ 1,000): find passages by module heading (`#### <id> · <slug>`) and text, never by the line numbers above.
+- **Copy rules** for new prose: plain English for adults new to the topic; records, never range; native/introduced only where `learn-labs.spec.ts` allows (s1, d2, f3 and e4's made-up rows); no mission names; link only pages that exist.
+- **End:** tick, one Log line (UTC, what, each check's result with counts, artifact path), a Decisions line per call made, commit (why) and push.
+- **Pages** (QA rows' `url`): setup `/learn/setup/`; f3 `/learn/foundations/join/`; f4 `/learn/foundations/window/`; d3 `/learn/database-architecture/indexes/`; s1 `/learn/spatial-statistics/bias/`; s2 `…/point-patterns/`; s3 `…/weights/`; s4 `…/moran/`; s6 `…/zonal/`; e4 `/learn/etl/quality-provenance/`; p1 `/learn/power-bi/power-query/`; p3 `…/dax/`; p4 `…/maps-report/`; c1 `/learn/capstone/game-feed/`.
+
+- [ ] S1 · Display: long results scroll in their own named box (prep, tests first, CSS, markup)
+  - **Prep** (state folder only, before any code edit; HEAD's code = Baseline's):
+    1. `cp $M/e2e-baseline/results.json $M/baseline-e2e-results.json && rm -rf $M/e2e-baseline` (disk; the Baseline's numbers stay in the plan and `baseline-*.log`).
+    2. Write `$M/headers.sh` (`sed`, not `head`: no SIGPIPE under pipefail):
+
+           #!/usr/bin/env bash
+           # headers.sh <rev|-> <out>: "<path> <line 1>" for every checked/*.txt and e2e/__snapshots__/*.txt at <rev>, or the work tree (-).
+           set -euo pipefail
+           cd /srv/critter-ai/worktrees/critwire-learn-full-results
+           if [ "$1" = - ]; then ls -1 site/learn/labs/checked/*.txt e2e/__snapshots__/*.txt | LC_ALL=C sort | while read -r p; do printf '%s %s\n' "$p" "$(sed -n 1p "$p")"; done > "$2"
+           else git ls-tree -r --name-only "$1" -- site/learn/labs/checked e2e/__snapshots__ | grep '\.txt$' | LC_ALL=C sort | while read -r p; do printf '%s %s\n' "$p" "$(git show "$1:$p" | sed -n 1p)"; done > "$2"; fi
+
+       Run `bash $M/headers.sh c4f35ed $M/result-headers-before.txt`: 268 lines.
+    3. Plain `pnpm build` (logged), then `pnpm exec tsx $B/metrics.mjs $M/metrics-before.json` (always pass the out path: finish plan F5).
+    4. `cp -a /srv/critter-ai/agent-state/orca/critwire-learn-redesign/approved $M/approved`: this mission's screenshot reference (finish plan C4); the redesign's folder is never written. Decisions line.
+  - **Tests first** (§3), each seen failing:
+    - `scripts/build/learn/module-html.test.ts:103,113,114,210`: the four `<pre class="recorded">` pins become `<pre class="recorded" role="group" aria-label="Recorded result of x1-pg">` (`x1-py` at :210).
+    - `e2e/learn-ui.spec.ts`:
+      - `fitProblems`: for `main pre.recorded, main .result .table-wrap`, a box with `scrollHeight > clientHeight` whose `overflowY` isn't `auto|scroll` is a problem, and so is one taller than `0.7 * innerHeight + 1`.
+      - `Phone` (the `[MAP, F3, G7, PLAYGROUND, SETUP, DATA]` loop): add `const P3 = "/learn/power-bi/dax/"`. Before the `FITS` loop, PLAYGROUND runs `runPlayground(page, "SELECT n, repeat('x', 300) AS wide FROM range(100) AS t (n) ORDER BY n")` and F3 `runBlock(page.locator("#q-f3-listed-no-records"))`; both then `await expect(page.locator("main .result .table-wrap").first()).toBeVisible()`.
+      - New `Print` test: `page.emulateMedia({ media: "print" })`; PLAYGROUND after the same 100-row query (`.result .table-wrap`) and P3 (`#q-p3-check pre.recorded`): computed `max-block-size` is `none` and `scrollHeight <= clientHeight + 1`.
+    - `e2e/learn-walk.spec.ts`, beside d1's ArrowRight test, titled "… scrolls down in its box …": playground, `runPlayground(page, "SELECT n FROM range(100) AS t (n) ORDER BY n")`, focus `.result .table-wrap`, `PageDown`: the box's `scrollTop` > 0 (poll), `scrollY` unchanged, `thead th`'s top within 1 px of the box's top.
+    - Red: `pnpm exec tsx --test scripts/build/learn/module-html.test.ts` fails the 4 pins; plain build, then `E2E_ARTIFACTS=$M/e2e-s1 pnpm exec playwright test e2e/learn-ui.spec.ts e2e/learn-walk.spec.ts -g "Phone|Print|in its box"`: Phone PLAYGROUND and F3 fail ("taller than 70%", ≈ 3,000 / 2,700 px), the new learn-walk test fails; Print and the other Phone pages pass (Print is a guard). Log the red.
+  - **Code** (§3; guide `responsive-table`, modern-web-guidance, matches this recipe):
+    - `site/learn/src/css/results.css`: `pre.recorded, .result .table-wrap { max-block-size: min(36rem, 70svh); overflow: auto; }` with its comment, then `@media print { pre.recorded, .result .table-wrap { max-block-size: none; overflow: visible; } }`; `.result table` → `border-collapse: separate; border-spacing: 0`; `.result thead th` + `position: sticky; inset-block-start: 0; z-index: 1; background: var(--sheet)`. No new token or colour.
+    - `scripts/build/learn/module-html.ts` `labResult`: `<pre class="recorded" role="group" aria-label="Recorded result of ${b.id}">` (`focusableScrollers` still adds `tabindex="0"`).
+    - `site/learn/src/results.ts` `table()`: the wrap gets `role="group"` and `aria-label="Result table"` (setAttribute; `tabIndex` 0 kept).
+    - `scripts/build/learn/pages.ts:81` comment: "What can scroll".
+    - Planner's call: `expect.soft` at the 4 snapshot sites (`e2e/learn-browser.spec.ts:310,492,710`, `e2e/learn-screens.spec.ts:20`) lands here, so S2's collection run is ready (Risk "depends on expect.soft landing first"); no behaviour change while snapshots match. `e2e/release/live.spec.ts` stays hard. Decisions line.
+  - **Checks:** `pnpm typecheck`; `pnpm test` (862 pass); plain `pnpm build` (passes with no `learn:check`: no checker-closure file touched); `git diff --quiet c4f35ed -- site/learn/labs/checked e2e/__snapshots__` exits 0; one e2e call `rm -rf $M/e2e-s* && LEARN_SCREENS_APPROVED=$M/approved E2E_ARTIFACTS=$M/e2e-s1 pnpm exec playwright test e2e/learn-ui.spec.ts e2e/learn-walk.spec.ts e2e/learn-labs.spec.ts e2e/learn-browser.spec.ts e2e/learn-screens.spec.ts`: all pass. learn-screens compares with `$M/approved`: no recorded result moved, so no shot should; the live table's border model may shift f3's. A moved shot: open it beside its reference (Read both PNGs); border model only → re-record (S8's command) and name it under Decisions; anything else → fix here.
+
+- [ ] S2 · The format change: 50 rows, 240 characters, gate reads every row (one commit, §4)
+  - **Files:** `scripts/learn/{result,result.test,agree,agree.test}.ts`, `scripts/learn/runner.dbtest.ts` (OR1), `e2e/{learn-labs.spec,learn-walk.spec,qa-fixes}.ts`, `site/learn/pages/setup.html`, `site/learn/modules/{d3,e4,s3,c1}.html`, `plans/004-learn-curriculum.md` (§0 "Result blocks", c1's `c1-feed-file` sentence, every changed result fence), `site/learn/labs/checked/` (56 + `checked.json`), `e2e/__snapshots__/` (35). Longest step (≈ 2 h; ≈ 40 min of runs).
+  1. **Tests first** (Failure modes F1–F14, listed in each test file's header comment):
+     - `result.test.ts`: RR1 (50 rows shown), RQ20 (`… 1 more row` at 51, `… 2 more rows` at 52), RR2 (cut at 240; `é`×240 whole), new RR9 (exactly 50: no "more" line), new SW1–SW6 (`shownWhole`).
+     - `agree.test.ts` (AG7, AG9): `zones()` = the 7 rows in `$M/architect/gate.mts` (header `-- result: s6-zones · 7 rows · sha256 72c259664d1d`, no "more" line); `GEO_ROWS` = the 7 rows of `checked/s6-geopandas.txt`; AG7's pass case uses both whole; AG7 adds `/eco_id 613: no s6-zones row/`, `/s6-zones: eco_id 470 appears twice/`, `/s6-geopandas: eco_id 470 appears twice/`; AG9: zones + `… 2 more rows` fails `/s6-zones: table cut at "… 2 more rows"/`, `quadrant | cells` s5-lisa-sql + `… 1 more row` fails `/s5-lisa-sql: table cut at "… 1 more row"/`.
+     - `runner.dbtest.ts` OR1: `generate_series(1, 52)`, `repeat('x', 300)`, `/\n… 2 more rows$/`, `"x".repeat(240) + "…"`, message "cells cut at 240".
+     - `learn-labs.spec.ts`, importing `SHOWN_ROWS`, `shownWhole` from `../scripts/learn/result.ts`:
+       - "H14: …" test, on each served page's `#q-<id> pre.recorded` text: header `· <n> row(s) ·`, `n + 2` lines, `shownWhole`. n (typed, H14's): d3-stats 6, d5-privileges 13, g1-area 9, g2-invalid 11, g4-ecoregions 7, g7-country 35, g7-ex 13, s1-devil 12, s3-contiguity 11, s3-islands 10, s3-ex 6, s6-zones 7, s6-habitat 34, s6-ex 14, e4-checks 10, e4-quarantine 6, e4-credits 33, p2-check 7, p2-ex-check 8, p3-ex-check 8, p4-ex-check 9, c1-feed 1 (its text holds `"records": 256` and `"recording_hot_spot": true`). d3-brin (an `EXPLAIN`, text can move): `shownWhole`, n from its own header, its `Bitmap Index Scan` line doesn't end in `…`. p3-check (alphabetical here, Astra 3): `SHOWN_ROWS + 3` lines, header `-- result: p3-check · 215 rows · sha256 a26cfe30c3ed`, line 3 `AD | 0 | 179.18 | 0.000`, last `… 165 more rows`.
+       - "every table result is shown whole …" invariant test (§4): every `checked/*.txt` and `e2e/__snapshots__/*.txt` whose line 1 matches `^-- result: \S+ · \d+ rows? · sha256 [0-9a-f]{12}$` is `shownWhole`, except `LONG` = p3-check, f3-listed-no-records, f4-top-dataset (each `SHOWN_ROWS + 3` lines, last `… <n − 50> more rows`) and c1-feed-file (3 lines).
+     - `learn-walk.spec.ts`: the second "… scrolls down in its box …" test, `#q-p3-check pre.recorded` on p3 (no `thead`).
+     - `qa-fixes.ts`: Q9 `has: "the lab file checked the same 16 before it committed"`, values `["16 rows", "taxa | 143"]`, `not` kept; RL10's cut value → `"Black Rhinoceros | South Africa | introduced | present | Global Register of Introduced and Invasive Species - South Africa"`; one `q: "H14"` row per reworded sentence (step 3), `has` the new words, `not` the old: setup `"The page prints the first five"`, d3 `"(that line is cut short above)"`, e4 `"the row the result cuts"`, s3 `"the five rows the result cuts"` (from `site/learn/labs/checked/s3-islands.txt`, values `["10 rows", …the Singapore and Niue rows as the new file prints them]`), c1 `"first 60 characters"`.
+     - Red: `pnpm exec tsx --test scripts/learn/result.test.ts scripts/learn/agree.test.ts` fails (no `shownWhole`; new cases); `rm -rf $M/e2e-s* && E2E_ARTIFACTS=$M/e2e-s2 pnpm exec playwright test e2e/learn-labs.spec.ts e2e/learn-walk.spec.ts -g "H14|shown whole|in its box|QA_FIXES"` on S1's build fails (learn-labs can't import `shownWhole`; the p3 box doesn't scroll; QA rows lack the new words). Log.
+  2. **Code:** `result.ts`: `export const SHOWN_ROWS = 50; export const MAX_CELL = 240;`, the `:23` comment's numbers, `export function shownWhole(text: string): boolean` (§1). `agree.ts`: `table()` throws `<id>: table cut at "<line>": a gate reads every row` on `/^… \d+ more rows?$/`, tested before the width check; `zonal()` = `byKey` both sides + `joinKeys` (§2); header comment per §2.
+  3. **Prose** (§6), page and 004 together: `setup.html:61`, `d3.html:60` (drop the parenthesis), `e4.html:33`, `s3.html:30`, `c1.html:27` ("first 240 characters"); 004 §0 "Result blocks" (§1's wording) and 004's c1 `c1-feed-file` sentence ("first 240 characters"). 004's d3, e4, s3 and setup passages don't describe the cut (grep): leave them.
+  4. `pnpm typecheck && pnpm test`: pass.
+  5. `pnpm build --draft`: passes, warning (never refusing) about stale labs (result.ts and agree.ts are in the checker's closure, so every key moved), listing blocks, star blocks and the feed.
+  6. Whole `pnpm learn:check --update` (≈ 10 min): `learn:check: ok`; `git status --short site/learn/labs/checked` shows the 56 cut results, `checked.json`, and any `EXPLAIN` whose text moved; `git diff --quiet -- site/learn/labs/checked/c1-feed.json` exits 0. A gate failure writes nothing: fix only by the Decision rules (never the tolerance or the read).
+  7. `pnpm build --draft`: only listing-block warnings left.
+  8. **Collect:** `rm -rf $M/e2e-s* && E2E_ARTIFACTS=$M/e2e-s2-actuals pnpm exec playwright test e2e/learn-browser.spec.ts --retries=0`: fails on exactly the 35 cut snapshots; `find $M/e2e-s2-actuals/test-results -name '*-actual.txt' | wc -l` = 35.
+  9. **Adopt:** write `$M/adopt.mts` (state folder, never committed) and run `pnpm exec tsx $M/adopt.mts $M/e2e-s2-actuals 2>&1 | tee $M/format-adopt.log`. It checks everything first and writes only if all pass (exit 1, nothing written, otherwise). Old = `git show HEAD:<path>`:
+     - A1 `git diff --quiet c4f35ed HEAD -- site/learn/labs/checked e2e/__snapshots__` (S1 moved no result).
+     - A2 the changed `checked/*.txt` = {HEAD's not `shownWhole`} (56) ∪ {`EXPLAIN` blocks, `-- plan:` in their block, whose text moved}, each EXPLAIN one listed.
+     - A3 the `-actual` files = {HEAD's snapshots not `shownWhole`}: 35 paths, 35 distinct ids, nothing else.
+     - A4 line 1 unchanged, except an `EXPLAIN` block's (listed old → new).
+     - A5 every new file `shownWhole`, except the 4 `LONG`.
+     - A6 p3-check, f3-listed-no-records, f4-top-dataset: `SHOWN_ROWS + 3` lines; lines 3–7, each cell re-cut at 60 (split on ` | `, unescape `\|`/`\n`, first 60 code points + `…` if longer, re-escape), equal old lines 3–7; last line `… <n − 50> more rows`. p3-check: line 1 `-- result: p3-check · 215 rows · sha256 a26cfe30c3ed`, line 3 `AD | 0 | 179.18 | 0.000`, last `… 165 more rows`.
+     - A7 c1-feed-file (§4 step 6): 3 lines; line 1 `-- result: c1-feed-file · 1 row · sha256 330d13fc6135`; line 2 `feed`; `checked/c1-feed.json` byte-identical to HEAD's; line 3 = the feed's first 240 code points + `…`, and starts with old line 3 less its `…`; first 12 hex of sha256(`"feed\n"` + feed) = `330d13fc6135`; `feedStaleness(feed, new file)` (`scripts/learn/feed.ts:20`) = `[]`.
+     - Then: each new file's text replaces the body of the one 004 ```` ```text ```` fence whose first line starts `-- result: <id> · ` (0 or 2+ such fences: fail before writing); delete the 35 old snapshot files; log each id (file, rows, old → new line count).
+  10. `mkdir -p $M/format-actuals && find $M/e2e-s2-actuals/test-results -name '*-actual.txt' -exec cp {} $M/format-actuals/ \; && rm -rf $M/e2e-s2-actuals`.
+  11. `pnpm learn:port d1 d2 f1 f2 f3 f4 s1` (writes the 35 snapshots), `pnpm learn:port --check all` (`34 pages (…), 552 files equal 004`), plain `pnpm build`.
+  12. `bash $M/headers.sh - $M/result-headers-format.txt && diff $M/result-headers-before.txt $M/result-headers-format.txt`: empty, or only A4's `EXPLAIN` lines.
+  13. `pnpm typecheck`; `pnpm test`; `pnpm exec tsx --test --test-concurrency=1 scripts/learn/runner.dbtest.ts` (OR1; `critwire_dev`); whole `rm -rf $M/e2e-s* && E2E_ARTIFACTS=$M/e2e-s2 pnpm e2e` (≈ 19 min): 237 passed (231 + S1's 3 + S2's 3), 0 failed/flaky/skipped.
+  14. Decisions: the caps; each `EXPLAIN` exception (old → new header, or "none"); f3-listed-no-records and f4-top-dataset unchanged (the page draws every row; only their snapshots stop at 50); c1-feed-file stays cut at 240; the zonal gate now reads all 7 zones, same 7 `eco_id`s, no fix needed. Commit.
+
+- [ ] S3 · p3-check ranked by ratio (§5; its own commit)
+  - **Files:** `site/learn/sql/p3-check.sql`, `site/learn/sql/p3-measures.dax`, `site/learn/modules/p3.html` (Lab step 1, Result), 004 `#### p3 · dax` (both block fences, p3-check's result fence, Lab step 1, **Result:**), `checked/{p3-check.txt,checked.json}`, `e2e/learn-labs.spec.ts`, `e2e/qa-fixes.ts`.
+  1. **Pins first:** the H14 test's p3-check entry becomes: `SHOWN_ROWS + 3` lines, header `-- result: p3-check · 215 rows · sha256 ad104051ecf7`, line 3 `MR | 2 | 0.10 | 20000.000`, lines 5, 9, 12, 15 start `BJ |`, `KE |`, `ZA |`, `CR |`, last `… 165 more rows`. QA row `q: "H14"` on p3: `has` the new Costa Rica sentence, `not: "Trinidad and Tobago has 2 records"`, `from: { file: "site/learn/labs/checked/p3-check.txt", values: ["MR | 2 | 0.10 | 20000.000", "CR | 619 | 23208.77 | 26.671"] }`. Red: `rm -rf $M/e2e-s* && E2E_ARTIFACTS=$M/e2e-s3 pnpm exec playwright test e2e/learn-labs.spec.ts e2e/learn-walk.spec.ts -g "H14|QA_FIXES"` fails on S2's build.
+  2. **Edit:** SQL `ORDER BY coalesce(r.records, 0) / NULLIF(h.forest_km2, 0) DESC NULLS LAST, h.country_code` (= `$M/architect/blocks/p3-check-ratio.sql`); DAX `ORDER BY [Sample records per 1,000 km2 of forest] DESC, dim_country[country_code]`; both fences in 004. Prose (§5): Result's Trinidad and Tobago and Åland give way to Costa Rica (row 13: 619 records, 23,208.77 km², 26.671) and "a country with forest and no records gets 0 from `COALESCE`, and sorts last, past the rows shown"; Lab step 1 adds "the result here shows the first 50 of its 215 rows; `p3.sql` returns them all".
+  3. `pnpm build --draft`; whole `pnpm learn:check --update`: `ok`; `git status --short site/learn/labs/checked` = `p3-check.txt`, `checked.json` (+ any moved `EXPLAIN`, listed).
+  4. Copy `checked/p3-check.txt` verbatim into 004's p3-check result fence; `pnpm learn:port --check all`; plain `pnpm build`.
+  5. Header diff vs before: S2's, plus p3-check `a26cfe30c3ed` → `ad104051ecf7`.
+  6. **Checks:** typecheck; `pnpm test`; `rm -rf $M/e2e-s* && E2E_ARTIFACTS=$M/e2e-s3 pnpm exec playwright test e2e/learn-labs.spec.ts e2e/learn-walk.spec.ts e2e/learn-ui.spec.ts`: pass (H14 p3 pin, p3 keyboard, Phone P3, Print P3).
+  7. Decisions: p3-check's hash change (Brief's "very long results" exception) and the DAX change checked by reading only (Power BI is Windows-only; its SQL twin is the run answer). Commit.
+
+- [ ] S4 · S-29: s1-tiger-2021, s2-off-island, s4-no-cell, s6-arable (§7)
+  - **Files:** new `site/learn/sql/{s1-tiger-2021,s2-off-island,s4-no-cell,s6-arable}.sql`; `site/learn/modules/{s1,s2,s4,s6}.html`; 004 `#### s1`, `s2`, `s4`, `s6` (block + result fences, prose); `checked/{s2-off-island,s4-no-cell,s6-arable}.txt` + `checked.json`; `e2e/__snapshots__/s1-tiger-2021.txt` (by `learn:port`); `e2e/qa-fixes.ts`.
+  1. **Blocks** from `$M/architect/blocks/`: `s1-tiger-key-duck.sql` (browser: headers `-- q: s1-tiger-2021`, `-- status: ran`; ends `;`), `s2-off-final.sql` (drop its blank line), `s4-no-cell-final.sql`, `s6-arable-final.sql` (each `-- q:`, `-- status: ran`, `-- engine: postgis`, as written). **Slots and prose:** s1 Check, after its paragraph, `{{block:s1-tiger-2021}}`; s2 Lab step 1, after `{{block:s2-nni}}`; s4 Worked example, after `{{block:s4-cells}}`, and the Concept says "12 on Maria Island, the 101 km² part of Tasmania at 148.06° E" linking `#q-s4-no-cell`; s6 Lab step 2, after `{{block:s6-habitat}}`. Each block gets one lead-in sentence saying what it computes; the existing numbers stay as the text has them (they were checked true).
+  2. **QA rows first** (`q: "H14"`, `has` = the sentence quoting the number): s1 1,198 from `e2e/__snapshots__/s1-tiger-2021.txt` `["4 rows", "Bengal Tiger (Panthera tigris) Sighting based on Photographs from Facebook in India | 1198"]`; s2 4.2 km from `checked/s2-off-island.txt` `["188 | 4.2"]`; s4 from `checked/s4-no-cell.txt` `["AU | Tasmania | 101 | 12 | 148.06 | -42.64"]`; s6 216 from `checked/s6-arable.txt` `["Red-eyed Tree Frog | 216"]`. Red: `rm -rf $M/e2e-s* && E2E_ARTIFACTS=$M/e2e-s4 pnpm exec playwright test e2e/learn-walk.spec.ts -g QA_FIXES` fails (files missing).
+  3. Iterate `pnpm learn:check --module s2` (then s4, s6) to these headers (§11): `s2-off-island` `deac8346cd8e`, `s4-no-cell` `e951488baed4` (5 rows), `s6-arable` `32c9bad5b83e` (3 rows: 216, 15, 5).
+  4. `pnpm build --draft`; whole `pnpm learn:check --update`: `ok`, writes the 3 results and `checked.json`.
+  5. **Into 004:** each PostGIS block, then its `checked/<id>.txt`, verbatim, at its place in the page's 004 section. s1-tiger-2021: write `$M/seed-browser.mts <id>` (state folder; as `$M/architect/duck.mts`: the block after its `-- after:` blocks in `withBrowserTables(dist/)`, printing `renderResult(id, asResult(last))`), expect `-- result: s1-tiger-2021 · 4 rows · sha256 b2850710884a`; paste it into 004's result fence; `pnpm learn:port s1` writes the snapshot.
+  6. `pnpm learn:port --check all`; plain `pnpm build`.
+  7. Header diff vs before: S3's, plus 4 added lines with the hashes above.
+  8. **Checks:** typecheck; `pnpm test`; `rm -rf $M/e2e-s* && E2E_ARTIFACTS=$M/e2e-s4 pnpm exec playwright test e2e/learn-browser.spec.ts e2e/learn-labs.spec.ts e2e/learn-walk.spec.ts`: pass. If s1-tiger-2021 differs from its seeded snapshot, take its `-actual.txt` from that run into 004, delete the snapshot, `pnpm learn:port s1`, rerun learn-browser; log it. Commit.
+
+- [ ] S5 · P-33: p1-check, p1-ex-check, p3-jaguar-check, p4-map-check, p4-jaguar-check; p1 gains PostGIS (§7)
+  - **Files:** new `site/learn/sql/{p1-check,p1-ex-check,p3-jaguar-check,p4-map-check,p4-jaguar-check}.sql`; `site/learn/modules/{p1,p3,p4}.html`; `site/learn/curriculum.json` (p1 `tools` `["PBI", "PG"]`); 004 (`#### p1`, `p3`, `p4` fences and prose; the module table's p1 row `PBI` → `PBI + PG`; p1's `**Tool:** PBI` → `PBI + PG`; the Power BI track intro "with PostGIS twins (§3.2) from p2 on" → "with PostGIS twins (§3.2) from p2 on, and PostGIS checks of p1's load"); `AGENTS.md` ("`--module p2|p3|p4` replays d6's star blocks per twin" → "`--module p1|p2|p3|p4` replays d6's star blocks per check"); `checked/` 5 + `checked.json`; `e2e/qa-fixes.ts`.
+  1. **Blocks** from `$M/architect/blocks/`: `p1-check.sql`, `p1-ex-check-final.sql`, `p3-jaguar.sql` (its `-- q:` becomes `p3-jaguar-check`), `p4-map3.sql` (`p4-map-check`), `p4-jaguar-check.sql`, `-- after:` lines as written. **Slots:** p1 Result `{{block:p1-check}}`; p1 `<h2>Exercise</h2>` `{{exercise:p1-ex-check}}` right after `{{exercise:p1-ex}}` (as `p2.html:45`); p3 Lab step 4 `{{block:p3-jaguar-check}}`; p4's map step both p4 blocks, and its title and Credits steps link back (`#q-p4-map-check`). p1's lead adds one sentence, as p2–p4's: a PostGIS check beside the load computes its row counts and sums from the same star.
+  2. **QA rows first** (`q: "H14"`): p1 Result from `checked/p1-check.txt` `["40395 | 2289 | 0 | 6545 | 24002 | 176"]`; p1 Check from `checked/p1-ex-check.txt` `["75 | 5578 | 0 | 0 | 146579613.97 | 822099.38 | 33"]`; p3 from `checked/p3-jaguar-check.txt` `["BR | 1370 | 4281766.08 | 0.320", "CR | 94 | 23208.77 | 4.050"]`; p4 from `checked/p4-map-check.txt` (the Jaguar row: 2000, 1995, 25, 22, the Jaguar Movement Database, 1948; Maned Wolf 1128; Tasmanian Devil 1014, as the file prints them) and `checked/p4-jaguar-check.txt` `["Paraguay | 302"]`. Red: `rm -rf $M/e2e-s* && E2E_ARTIFACTS=$M/e2e-s5 pnpm exec playwright test e2e/learn-walk.spec.ts -g QA_FIXES` fails.
+  3. Iterate `pnpm learn:check --module p1` (p3, p4; slow: each check replays the star) to (§11): `p1-check` `f67f2007942a`, `p1-ex-check` `61fd968ecd27`, `p3-jaguar-check` `cd7c0567f5ec` (10 rows), `p4-map-check` `dcc5ae7e0f9c` (3 rows), `p4-jaguar-check` `3d447bd7f56e` (10 rows).
+  4. `pnpm build --draft`; whole `pnpm learn:check --update`: `ok`; writes the 5 results, `p1.sql`'s download key and `checked.json`; it runs `p1.sql` as a download. Log its wall time (Risks).
+  5. Each block and its result verbatim into 004; `pnpm learn:port --check all`; plain `pnpm build` (`dist/learn/labs/p1.sql` exists).
+  6. Header diff vs before: S4's, plus 5 added lines with the hashes above.
+  7. **Checks:** typecheck; `pnpm test`; `rm -rf $M/e2e-s* && E2E_ARTIFACTS=$M/e2e-s5 pnpm exec playwright test e2e/learn-labs.spec.ts e2e/learn-walk.spec.ts e2e/learn-map.spec.ts`: pass (p1.sql served as assembled and linked; the p1–p4 test; the map shows p1's PG badge from `curriculum.json`). Decisions: p1's tools; AGENTS.md line. Commit.
+
+- [ ] S6 · F-18: f3's cardinality diagram (§8)
+  - **Files:** `site/learn/diagrams/f3-cardinality{,-dark}.{html,svg}`, `site/learn/modules/f3.html` (Concept, `:8`), 004 `#### f3 · join` (**Concept:** and a **Diagram:** line, as g7's or s4's), `e2e/schema.spec.ts` (`DIAGRAMS`), `e2e/qa-fixes.ts`.
+  1. **Tests first:** `DIAGRAMS` gets `{ name: "f3-cardinality", url: "/learn/foundations/join/" }` (12 entries); a QA row on f3, `has` the new words, `not: "species ||--o{ occurrences"`. Red: `rm -rf $M/e2e-s* && E2E_ARTIFACTS=$M/e2e-s6 pnpm exec playwright test e2e/schema.spec.ts e2e/learn-walk.spec.ts -g "teaching diagram|QA_FIXES"` fails (404, old text).
+  2. **Draw** with the diagram-design skill, profile `critwire` (`.diagram-design`; first check `~/.diagram-design/profiles/critwire.md`'s Tokens equal `DIAGRAM_TOKENS`, `docs/recovery.md` §2), light and dark sources. Content (§8): tables species, occurrences, countries; keys `species.id` → `occurrences.species_id`, `countries.code` → `occurrences.country_code`; crow's feet as `site/learn/erd/schema.mmd:80,82`: `species ||--o{ occurrences`, `countries |o--o{ occurrences`. `<title>` says the point in words (it is the alt text). Export both with the skill's `scripts/export_svg.py --system-fonts`; `scripts/self_check.py --offline` OK on both.
+  3. **Prose:** `f3.html:8`'s two quoted Mermaid lines become words that read the drawing ("one species, zero or more records"; "a record has at most one country, possibly none"), then `{{diagram:f3-cardinality}}`; the Schema page link stays. 004's f3 Concept the same, plus `**Diagram:** \`f3-cardinality\`, …`.
+  4. **Checks:** `pnpm build --draft` and plain `pnpm build` (diagram tokens pass; no `learn:check`: no block changed); typecheck; `pnpm learn:port --check all`; `rm -rf $M/e2e-s* && E2E_ARTIFACTS=$M/e2e-s6 pnpm exec playwright test e2e/schema.spec.ts e2e/learn-walk.spec.ts e2e/learn-ui.spec.ts e2e/learn-labs.spec.ts`: pass (served SVGs and alt, dark source; axe on f3; Phone F3; copy rule). Header diff unchanged from S5's. Commit.
+
+- [ ] S7 · F-23: f4-calendar (§8)
+  - **Files:** `site/learn/sql/f4-calendar.sql`, `site/learn/modules/f4.html` (Lab step 4, `:31`), 004 `#### f4 · window` (Lab step 4: block + result fence, prose), `e2e/__snapshots__/f4-calendar.txt` (by `learn:port`), `e2e/qa-fixes.ts`.
+  1. **QA row first** on f4: `has` the new sentence on `count(o.id)`, `from: { file: "e2e/__snapshots__/f4-calendar.txt", values: ["14 rows · sha256 fbd2f429964c"] }`. Red: `rm -rf $M/e2e-s* && E2E_ARTIFACTS=$M/e2e-s7 pnpm exec playwright test e2e/learn-walk.spec.ts -g QA_FIXES` fails (no snapshot, no sentence).
+  2. **Block** = `$M/architect/blocks/f4-calendar.sql` with headers `-- q: f4-calendar`, `-- status: ran`, ending `;`, after Lab step 4's paragraph. Prose (§8): the rows equal f4-running's because the devil has records in every year from 2010 to 2023; `count(o.id)`, not `count(*)`, makes an empty year count 0; start the calendar earlier (1995) to see it fill gaps. No gap years named.
+  3. `pnpm exec tsx $M/seed-browser.mts f4-calendar`: `-- result: f4-calendar · 14 rows · sha256 fbd2f429964c`, and `diff <(tail -n +2 e2e/__snapshots__/f4-running.txt) <(pnpm exec tsx $M/seed-browser.mts f4-calendar | tail -n +2)` prints nothing. Into 004; `pnpm learn:port f4`.
+  4. `pnpm learn:port --check all`; plain `pnpm build`; header diff: S5's plus `f4-calendar` `fbd2f429964c`.
+  5. **Checks:** typecheck; `rm -rf $M/e2e-s* && E2E_ARTIFACTS=$M/e2e-s7 pnpm exec playwright test e2e/learn-browser.spec.ts e2e/learn-walk.spec.ts e2e/learn-labs.spec.ts`: pass (f4-calendar equals its snapshot; else S4 step 8's fallback). Commit.
+
+- [ ] S8 · learn-screens: re-record what moved
+  1. Plain `pnpm build`; `rm -rf $M/e2e-s* && LEARN_SCREENS_APPROVED=$M/approved E2E_ARTIFACTS=$M/e2e-s8 pnpm exec playwright test e2e/learn-screens.spec.ts` (logged; failures expected).
+  2. **Expected to move** since S1: every lab page's shots, setup, d3, g3, g7, s4, s5, e2, p3 and c1 (more rows and cells shown, new blocks, and `checked.json`'s new date on the "Checked …" line); f3 (the diagram); map (p1's new PG badge). **Expected unchanged:** track, schema-lab, playground, data.
+  3. For each failing shot, and each shot of an expected page (the comparer can time out before naming one: compare by file with `cmp`), open the actual beside `$M/approved/<group>/<shot>.png` (Read both). Groups: shared (map, track, setup, schema-lab, playground, data), foundations (f3), database-architecture (d3), gis-in-sql (g3, g7), spatial-statistics (s4, s5), etl (e2), power-bi (p3), capstone (c1).
+     - Intended (a cause in item 2, boxes capped and scrolling, nothing clipped or overflowing) → re-record (finish plan C4, `S=$M`):
+
+           R=$M/e2e-s8; G=<group>; X=<shot>.png; { grep -vF "  $X" $M/approved/$G.sha256; (cd $R && sha256sum $X); } > $M/approved/$G.sha256.new && mv $M/approved/$G.sha256.new $M/approved/$G.sha256 && cp $R/$X $M/approved/$G/
+
+     - Unintended (an "unchanged" page moved, or a broken layout) → fix in this step if small and rerun, else add a fix step before S9 and end the unit.
+  4. **Guard after:** `rm -rf $M/e2e-s* && LEARN_SCREENS_APPROVED=$M/approved E2E_ARTIFACTS=$M/e2e-s8 pnpm exec playwright test e2e/learn-screens.spec.ts`: 15/15 pass.
+  5. Decisions: the re-recorded shots by group, each with its cause. Plan-only commit.
+
+- [ ] S9 · H14 check, handoff and hash lists
+  1. `bash $M/headers.sh - $M/result-headers-after.txt && diff $M/result-headers-before.txt $M/result-headers-after.txt`: exactly §11's expected diff (p3-check `a26cfe30c3ed` → `ad104051ecf7`; the 10 new ids with their hashes), plus each `EXPLAIN` exception under Decisions.
+  2. Count the results that now show more: the files under `site/learn/labs/checked` and `e2e/__snapshots__` that weren't `shownWhole` at `c4f35ed` and differ now (expect 91 = 56 + 35, p3-check included though its header moved); record the number for the Summary.
+  3. Add `## H14 check` to this plan, after `## Failure modes`: one row per H14 place (§9's rows), with what the reader now sees, read from the final files (rows shown of total, or the block or diagram, and its hash), and what pins it (the H14 test, the invariant test, a QA row, schema.spec `DIAGRAMS`, a learn-browser snapshot).
+  4. Handoff `/srv/critter-ai/handoff/critwire.md`: under closed H14, after its **Picked up:** line, `**Done:**` one line per idea (D-28, G-38, S-28, E-37, P-32, C-7, S-29, P-33, F-18, F-23): what was done, which blocks or diagram, the commit. Then a new open item `### H16 · Learn: numbers the text states that no block shows (ideas for later)` in the handoff format (`Status: waiting on you`; `From: critwire-learn-full-results · <date>`; `Blocks: nothing`), listing §10's examples; reply: keep or drop each. No value in the title.
+  5. No heavy check; `git status` shows only the plan. Plan-only commit.
+
+**Step risks:**
+- S2 is long; if the session must stop before its commit, the next session finds the work uncommitted: finish it from the first unfinished numbered item (re-run from item 4 if unsure), never commit part of it.
+- A whole `--update` (S2–S5) can rewrite an `EXPLAIN` text; QA rows quoting plan text (Q21 `d3-seq`) would then fail in learn-walk. That's a moved plan (Brief exception): reword the prose to the new plan line in the same step, under Decisions.
+- The comparer's retakes can time out on a moved shot (finish S36): S8 compares by file as well as by test name.
+- Disk (≈ 6 GB free): keep to one intermediate e2e folder; `$M/approved` (≈ 80 MB) and `$M/format-actuals` stay.
+
 ## Verification
 
+The Definition of done, run by the final unit (mission rules, step 7) on the final commit, after the code reviews, in this order, one at a time. Each `V` is a logged check into `F=$M/final` (`mkdir -p $F`): `cd $W && set -o pipefail && <cmd> 2>&1 | tee $F/<V>.log`; passes on exit 0 plus its condition. Bash timeout 3,600,000 ms for V1, V5, V6.
+
+1. **V1 · Whole E2E, screens compared** (E2E first): `pnpm build && rm -rf $M/e2e-final && LEARN_SCREENS_APPROVED=$M/approved E2E_ARTIFACTS=$M/e2e-final pnpm e2e` → `237 passed`, 0 failed, flaky or skipped. It covers:
+   - learn-walk: axe on every Learn page at 1280 and 375, light and dark; nothing sideways; both "scrolls down in its box" tests; `QA_FIXES` with every new row;
+   - learn-labs: the H14 test, the invariant test, each recorded result as `checked/`, every download (p1.sql included);
+   - learn-browser: every browser block equals its snapshot (s1-tiger-2021 and f4-calendar included);
+   - learn-ui: Phone (P3 and live result boxes at 320, 375, 375 at 200% text, 1280 at 200%) and Print;
+   - learn-screens: 60 shots, each equal to `$M/approved`; schema: 12 diagrams.
+   - **Artifact:** `$M/e2e-final/` (`playwright-report/`, `results.json`, `test-results/` with traces and screenshots, the 60 shots). **Reproduce:** `pnpm build && LEARN_SCREENS_APPROVED=$M/approved E2E_ARTIFACTS=<dir> pnpm e2e`.
+   - A shot moved after S8 (a review fix, the rebase): open it beside its reference; intended → re-record (S8's command, `R=$M/e2e-final`), name it under Decisions and in the Summary, run V1 again; unintended → a fix step.
+2. **V2 · Release smoke, dry run** (the format change's last local check; its asserts are hard):
+
+       mkdir -p $F/release-dry && ( CRITWIRE_DIST=$PWD/dist CRITWIRE_FIXTURES=$PWD/e2e/fixtures E2E_ARTIFACTS=$F/release-dry caddy run --config e2e/Caddyfile --adapter caddyfile >/dev/null 2>&1 & C=$!; curl -sf --retry 30 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:3100/; RELEASE_ORIGIN=http://127.0.0.1:3100 E2E_ARTIFACTS=$F/release-dry pnpm exec playwright test -c playwright.release.config.ts; R=$?; kill $C; exit $R )
+
+   → exit 0.
+3. **V3** `pnpm typecheck` → exit 0. (No lint script exists; typecheck is the static check.)
+4. **V4** `pnpm test` → `fail 0`; tests = 862 + those S2 added (logged).
+5. **V5** `pnpm test:db` (after V1's build) → `pass 140`, `fail 0`.
+6. **V6** whole `pnpm learn:check` → `learn:check: ok` and `unchanged: site/learn/labs/checked/checked.json`; `git status --short site/learn/labs/checked` empty.
+7. **V7** `pnpm learn:port --check all` → `34 pages (…), 572 files equal 004` (552 + 10 block files + 8 `checked/` + 2 snapshots; a different count is explained in the Log before V7 passes).
+8. **V8** `pnpm exec tsx e2e/range-listings-refusals.ts` (clean tree, after V1's build) → exit 0: every listing refusal still fires against the new snapshots; `git status` clean after it (interrupted: `git checkout -- data contracts site/learn/sql e2e/__snapshots__`). Then plain `pnpm build`, so V9–V11 read the final `dist/`.
+9. **V9 · Result headers:** `bash $M/headers.sh - $M/result-headers-after.txt && diff $M/result-headers-before.txt $M/result-headers-after.txt` → exactly: `checked/p3-check.txt` `a26cfe30c3ed` → `ad104051ecf7`; 10 added: `s1-tiger-2021` `b2850710884a`, `s2-off-island` `deac8346cd8e`, `s4-no-cell` `e951488baed4`, `s6-arable` `32c9bad5b83e`, `p1-check` `f67f2007942a`, `p1-ex-check` `61fd968ecd27`, `p3-jaguar-check` `cd7c0567f5ec`, `p4-map-check` `dcc5ae7e0f9c`, `p4-jaguar-check` `3d447bd7f56e`, `f4-calendar` `fbd2f429964c`; plus only the `EXPLAIN` exceptions under Decisions.
+10. **V10 · `/learn/data/` and the home page:**
+
+        (cd dist && sha256sum $(awk '{print $2}' $M/baseline-dist-hashes.txt)) > $M/dist-hashes-after.txt && diff <(grep -v '  learn/data/index.html$' $M/baseline-dist-hashes.txt) <(grep -v '  learn/data/index.html$' $M/dist-hashes-after.txt) && diff <(cd dist && find learn/data -type f | LC_ALL=C sort) <(awk '{print $2}' $M/baseline-dist-hashes.txt | grep '^learn/data/' | LC_ALL=C sort)
+
+    → no output, exit 0: `dist/index.html` and every `dist/learn/data/` file but `index.html` byte-identical, none added or removed.
+11. **V11 · Performance budget** (finish plan V10): `pnpm exec tsx $B/metrics.mjs $F/metrics.json`, then the budget twice, `<base>` = `$B/metrics.json` → `$F/budget.txt` (the budget's own baseline) and `<base>` = `$M/metrics-before.json` → `$F/budget-mission.txt` (this mission's before, S1):
+
+        node -e 'const [b,f]=process.argv.slice(1).map((p)=>require(p).pages),body=(p,k)=>p.requests.before.filter((r)=>r.kind===k).reduce((a,r)=>a+r.body,0);let bad=0;for(const k of Object.keys(b)){const o=b[k],n=f[k];for(const [m,v,lim,eq] of [["cls",n.clsMax,0.05],["lcp",n.lcpMedianMs,o.lcpMedianMs+150],["before",n.beforeFirstRun.bytes,o.beforeFirstRun.bytes+120000],["engine",body(n,"engine"),body(o,"engine"),1],["extension",body(n,"extension"),body(o,"extension"),1]]){const ok=eq?v===lim:v<=lim;bad+=!ok;console.log(k,m,v,ok?"ok":"FAIL",eq?"=":"<=",lim)}}process.exit(bad?1:0)' <base> $F/metrics.json
+
+    Each exit 0, every line `ok`: per page (map, f3, playground) and width (1280, 375), CLS ≤ 0.05, LCP median ≤ base + 150 ms, bytes before the first run ≤ base + 120,000, engine and extension bytes equal.
+12. **V12 · Records:** `## H14 check` lists every H14 place with what the reader sees and its pin; H14 in the handoff has its `**Done:**` lines; H16 exists; every Step is ticked with a Log line; Decisions hold each exception (p3-check, `EXPLAIN` moves, re-recorded shots); `git status` clean and the branch pushed.
+
+Release (mission rules, not a V here): PR, merge, `deploy critwire`, then `RELEASE_ORIGIN=https://critwire.com E2E_ARTIFACTS=$F/release pnpm exec playwright test -c playwright.release.config.ts`: the format change's last check on the live site (`e2e/release/live.spec.ts` compares the new snapshots and `e4-list-rows`).
+
+## Failure modes
+
+Two parts are tested in isolation, so their failures are listed here first and written as tests (S2 item 1) before the code; each test file's header comment lists them. Everything else is checked end to end.
+
+`scripts/learn/result.ts` (`result.test.ts`):
+- F1 · A 51st row is shown, or exactly 50 rows print a "more" line (RR1, RR9).
+- F2 · The "more" line's count or plural is wrong: `… 1 more row` at 51, `… 2 more rows` at 52 (RQ20).
+- F3 · The hash moves with the caps: two results differing only in row 51, or only past code point 240 of a cell, hash the same (RQ20, RR2).
+- F4 · A cell is cut by bytes, not code points (`é`×240 must stay whole), or a 240-code-point cell is cut, or a 241 one isn't (RR2).
+- F5 · `shownWhole` says false for a whole result: 50 rows, 0 rows, a one-column `EXPLAIN`-style table, a "1 row" header (SW1).
+- F6 · `shownWhole` is fooled by data: a 240-code-point cell that ends in `…` as data is whole (SW2).
+- F7 · `shownWhole` says true for a cut result: 51 rows, a 241-code-point cell (SW3, SW4).
+- F8 · `shownWhole` says true for a whole-looking result whose shown text was edited (one cell changed, a row dropped and the count kept): the self-hash must fail (SW5).
+- F9 · `shownWhole` answers for a result that isn't a table: a `renderPython` header, a `renderError` header, text with no header must throw (SW6).
+
+`scripts/learn/agree.ts` (`agree.test.ts`):
+- F10 · A cut gate table passes: zones + `… 2 more rows`, s5-lisa-sql + `… 1 more row` must fail naming the block and the line (AG9).
+- F11 · A zone only geopandas has passes (the SQL omitted it): `eco_id 613: no s6-zones row` (AG7).
+- F12 · A duplicate `eco_id` passes on either side: `s6-zones: eco_id 470 appears twice`, `s6-geopandas: …` (AG7).
+- F13 · The existing failures stop failing: records differ; km² differ by more than 1 (617 at 638 against 636); a zone missing in geopandas (AG7, kept).
+- F14 · The real 7-zone pair fails: both whole tables (527 at 6062 against 6061, 617 at 637 against 636) must pass at the unchanged `> 1` (AG7 pass case). Every failure keeps its "fix the SQL, never the threshold" tail.
+
+`OR1` (`runner.dbtest.ts`, `critwire_dev`) checks the same caps through the runner: `Outcome.result` holds all 52 rows and the 300-character cell; the recorded text ends `… 2 more rows` and shows `"x".repeat(240) + "…"`.
+
 ## Code review (Astra)
+
+
+## Code review (Gemini)
+
+
+## Code review (Fable)
 
 
 ## Release
 
 ## Decisions
+
+- 2026-11-30 (Steps): planner's notes on the architecture, resolved in Steps, architecture text left as reviewed: more learn-screens shots move than §3 lists (setup, g3, s5, e2, map; S8 lists all); 004 holds cut wording only at §0 and c1 (S2 edits only those); d3-brin (EXPLAIN) checked by `shownWhole` + header row count, not a fixed line count; sketch `p3-jaguar` renamed `p3-jaguar-check` (S5); AGENTS.md edit (Fable SC5, adopted §7) done in S5; draft build also warns stale labs after `result.ts`/`agree.ts` change (S2); H14 already closed, so S9 appends per-idea lines to it and opens H16 for later ideas.
 
 ## Log
 
@@ -737,5 +956,6 @@ SHOULD-CONSIDER:
 - 2026-11-30 07:45 UTC: Astra review: APPROVE_WITH_CHANGES; 5 MUST-FIX (s6 eco_id set equality, count datasets by key not title, p3-check criteria split per commit, c1-feed-file own check, whole learn:check --update before port --check), 3 SHOULD-CONSIDER. Closed handoff H14 (this mission's brief). Plan-only change.
 - 2026-11-30 07:30 UTC: Gemini review: APPROVE_WITH_CHANGES; 2 MUST-FIX (fitProblems must run a query before checking live result boxes; collect format-migration actuals from learn-browser.spec only, not learn-screens: 36 not 35), 5 SHOULD-CONSIDER. Plan-only change.
 - 2026-11-30 07:44 UTC: Revision: architect resolved all 10 MUST-FIX (+2 Fable missed); 12/13 SHOULD-CONSIDER adopted, branch-freshness rejected (release rebases). Re-ran changed sketches, hashes unchanged. Plan-only change.
+- 2026-11-30 08:05 UTC: Steps: planner wrote S1–S9, Verification V1–V12 (final artifact `e2e-final`), Failure modes F1–F14; added Gemini/Fable code review headings. Plan-only change.
 
 ## Summary
