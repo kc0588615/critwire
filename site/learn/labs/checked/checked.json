@@ -7,7 +7,7 @@
     "python": "3.12.3",
     "requirements": "d5bbe28024cc"
   },
-  "checked": "2026-11-02",
+  "checked": "2026-11-29",
   "blocks": {
     "c1-ex": {
       "key": "fa693b8dcc77310a1178096428f089806f025f102563e5cab001182e666b8e43",
@@ -530,7 +530,7 @@
       "result": "bafbe28068b308835581ab287535ef7d5d9f9bbea4bd3b5c916c01b3bcbc4717"
     },
     "g5-ex": {
-      "key": "c01692e7abbf81052ab422e21fa55fdadc4dd240af486e461a86cc739c2002c8",
+      "key": "77490f213b287c427b2341d241e3fb4814357e6dc018b73e9f7ac4d0e91d2623",
       "result": "fdd680525296b147d2b93e8a5d2ad7e28c6c0084e08ec04fab0093ec3ea99f64"
     },
     "g5-geography-index": {
@@ -788,7 +788,7 @@
     "g2.sql": "f189e761a19d79cd4b91ea4eb7ec35b06c0f8f4da826404009e5ac799bb81301",
     "g3.sql": "694e70f5e84f3e7786c6705b43c8a10837e0d8dfdb4b0d6996ac703ae34d598e",
     "g4.sql": "94cef2c368f43978b2ae03ffa7128476ae8f06384b90fd96b02e9a7f117a74f6",
-    "g5.sql": "756ab436b45291d1dbb3f86daa39d1282024595cddde5719201e219f0d1a0984",
+    "g5.sql": "eda5732cfa1adfdd986c3006607aebe0befe992db80f5a00b19d1ef69ce30c35",
     "g6.sql": "decd115bc74bbc2852352acc03dc8e7f9bad3ba5c1f5840ddd58f319e32fff75",
     "g7.sql": "4a3c6711d8140b87812a1f698fb8e69860cd75dac5b0a07e0fb34cd1068220bf",
     "p2.sql": "4aec0b60daa638f79365e343a1a4c85e47af932b58ae564dea6d5bb11a09986b",

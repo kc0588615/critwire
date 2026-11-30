@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg viewBox="0 0 800 632" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="c1-pipeline-title c1-pipeline-desc" id="c1-pipeline-root">
         <title id="c1-pipeline-title">From a GBIF download to a game: each stage is a module you have done, and each keeps an honesty rule, so the feed says where people recorded the animal, not its range</title>
-        <desc id="c1-pipeline-desc">A GBIF download (cited by its DOI) is extracted and loaded in one checked, re-runnable transaction (e1 to e4, credits from the loaded datasets); looked at before counting (s1: datasets, basis of record, years; a dominant study is named); gridded into equal-area hexagons with Gi* hot spots kept only after the false discovery rate and called recording hot spots (g6, s4, s5); and written as one feed by one SQL statement (c1), valid against its JSON Schema, CC BY 4.0, each weight a share of the records. Power BI's report (p1 to p4) and the game both read the feed: the report's title says records, never range; the game shows the credits and treats a missing cell as no record.</desc>
+        <desc id="c1-pipeline-desc">A GBIF download (cited by its DOI) is extracted and loaded in one checked, re-runnable transaction (e1 to e4, credits from the loaded datasets); looked at before counting (s1: datasets, basis of record, years; a dominant dataset is named); gridded into equal-area hexagons with Gi* hot spots kept only after the false discovery rate and called recording hot spots (g6, s4, s5); and written as one feed by one SQL statement (c1), valid against its JSON Schema, CC BY 4.0, each weight a share of the records. Power BI's report (p1 to p4) and the game both read the feed: the report's title says records, never range; the game shows the credits and treats a missing cell as no record.</desc>
 <defs>
-      <style>#c1-pipeline-root { --paper: #f5f5f5; --paper-2: #ececec; --ink: #2d3142; --muted: #4f5d75; --soft: #5a6580;
-      --rule: rgba(45,49,66,0.12); --rule-solid: #bfc0c0; --accent: #bf4520; --accent-tint: rgba(191,69,32,0.08);
+      <style>#c1-pipeline-root { --paper: #f6f8f3; --paper-2: #e1ede4; --ink: #1b2620; --muted: #55625a; --soft: #55625a;
+      --rule: rgba(27,38,32,0.12); --rule-solid: #b5c4b9; --accent: #7d5a00; --accent-tint: rgba(125,90,0,0.10);
       --font-sans: 'Geist', system-ui, sans-serif;
       --font-serif: 'Instrument Serif', 'Noto Serif', serif;
       --font-mono: 'Geist Mono', ui-monospace, monospace; }
@@ -64,7 +64,7 @@
 <text class="name" x="184" y="238" text-anchor="middle">Look before counting · s1</text>
 <text class="sub" x="184" y="254" text-anchor="middle">datasets · basis of record · years</text>
 <line class="rule-line dashed" x1="328" y1="242" x2="352" y2="242"/>
-<text class="rule-text" x="364" y="246">If one study (GPS collars) dominates, say so in meaning.</text>
+<text class="rule-text" x="364" y="246">If one dataset (GPS collars) dominates, say so in meaning.</text>
 <path class="arrow" d="M184 268 V296" marker-end="url(#c1-pipeline-arrow)"/>
 <rect class="mask" x="40" y="296" width="288" height="52" rx="6"/>
 <rect class="node" x="40" y="296" width="288" height="52" rx="6"/>

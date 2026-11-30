@@ -3,8 +3,8 @@
         <title id="c1-feed-dark-title">A cell's weight is its share of the feed's records; the game draws a cell with one random number on the running sum of the weights, and a cell missing from the feed means no record, never no animal</title>
         <desc id="c1-feed-dark-desc">The fullest cell of the worked feed, 917, has id, lon, lat, 256 records, weight 0.129817 (256 of 1,972 records, rounded to six places) and recording_hot_spot true. The 307 weights sum to 0.999954, so the game divides by their sum. The draw: add the weights in id order, take one random number r between 0 and the total (here 0.83), and pick the first cell whose running sum passes it: cell 917, whose span runs from 0.768217 to 0.898034. Cell 7 has no record, so the feed leaves it out: a missing cell means no record there, never no animal.</desc>
 <defs>
-      <style>#c1-feed-dark-root { --paper: #2d3142; --paper-2: #393e53; --ink: #f5f5f5; --muted: #bfc0c0; --soft: #949eb2;
-      --rule: rgba(245,245,245,0.12); --rule-solid: rgba(191,192,192,0.25); --accent: #f08a59; --accent-tint: rgba(240,138,89,0.10);
+      <style>#c1-feed-dark-root { --paper: #111813; --paper-2: #1b2821; --ink: #e3eae5; --muted: #a3b0a8; --soft: #a3b0a8;
+      --rule: rgba(227,234,229,0.12); --rule-solid: rgba(163,176,168,0.30); --accent: #d9b84a; --accent-tint: rgba(217,184,74,0.12);
       --font-sans: 'Geist', system-ui, sans-serif;
       --font-serif: 'Instrument Serif', 'Noto Serif', serif;
       --font-mono: 'Geist Mono', ui-monospace, monospace; }

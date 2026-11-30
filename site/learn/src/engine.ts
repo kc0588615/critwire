@@ -116,12 +116,16 @@ function plain(v: unknown): unknown {
 
 // Arrow's type ids (the format's Schema.fbs enum, stable across versions); arrow-js returns DATE and TIMESTAMP as epoch
 // ms, a DECIMAL as its 32-bit words (the scale is on the field), and an ENUM as a dictionary whose cells read back NULL.
+const ARROW_INT = 2;
+const ARROW_FLOAT = 3;
 const ARROW_DECIMAL = 7;
 const ARROW_DATE = 8;
 const ARROW_TIMESTAMP = 10;
 const ARROW_DICTIONARY = -1;
 type ArrowType = { typeId: number; scale?: number };
-type ArrowTable = { schema: { fields: { name: string; type: ArrowType }[] }; numRows: number; getChildAt(i: number): { get(r: number): unknown } | null };
+type ArrowField = { name: string; type: ArrowType };
+type ArrowTable = { schema: { fields: ArrowField[] }; numRows: number; getChildAt(i: number): { get(r: number): unknown } | null };
+const isNumber = (f: ArrowField) => [ARROW_INT, ARROW_FLOAT, ARROW_DECIMAL].includes(f.type.typeId);
 
 /** A DATE or TIMESTAMP cell as DuckDB writes it (`2026-10-20`, `2026-10-20 12:34:56[.789]`), not epoch ms. */
 function temporal(typeId: number, v: unknown): unknown {
@@ -145,19 +149,20 @@ function toRows(table: ArrowTable): unknown[][] {
 }
 
 /** Reads a streamed result: keeps its first ROW_CAP rows if `keep`, and stops reading past the cap. */
-async function readCapped(conn: duckdb.AsyncDuckDBConnection, reader: AsyncIterable<ArrowTable> & { schema?: { fields: { name: string }[] } }, keep: boolean): Promise<Result> {
+async function readCapped(conn: duckdb.AsyncDuckDBConnection, reader: AsyncIterable<ArrowTable> & { schema?: { fields: ArrowField[] } }, keep: boolean): Promise<Result> {
   const rows: unknown[][] = [];
-  let columns: string[] | undefined;
+  let fields: ArrowField[] | undefined;
   let seen = 0;
   for await (const batch of reader) {
-    columns ??= batch.schema.fields.map((f) => f.name);
+    fields ??= batch.schema.fields;
     if (keep) rows.push(...toRows(batch).slice(0, ROW_CAP - rows.length));
     seen += batch.numRows;
     if (seen > ROW_CAP) break;
   }
   // The early break leaves the query pending; cancelSent ends it, and the connection runs the next one.
   if (seen > ROW_CAP) await conn.cancelSent();
-  const result: Result = { columns: columns ?? reader.schema?.fields.map((f) => f.name) ?? [], rows };
+  fields ??= reader.schema?.fields ?? [];
+  const result: Result = { columns: fields.map((f) => f.name), rows, numeric: fields.map(isNumber) };
   if (seen > ROW_CAP) result.truncated = true;
   return result;
 }

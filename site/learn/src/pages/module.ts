@@ -5,8 +5,8 @@
 //   and its probes (each editor with `data-expect` whose `data-after` names it); its verdict goes to .verdict, the
 //   learner's result to the region and the test hook. A passed skip check (`data-skip`) marks its own module done; a
 //   check that settles after its page was left is dropped.
-// - Copy, the Schema and Lab schema dialogs, and Mark done work without the engine; the engine starts only on a page
-//   with an editor or exercise.
+// - Mark done works without the engine (Copy and the dialogs are every page's: app.ts); the engine starts only on a
+//   page with an editor or exercise.
 import { Checker, type Exercise } from "../check.ts";
 import type { Engine } from "../engine.ts";
 import { wireEditor } from "../editor.ts";
@@ -34,26 +34,6 @@ function exercise(root: HTMLElement): Exercise {
   return { id, answer: blockSql(id), ordered: root.dataset.ordered === "true", after: scripts(root.dataset.after), probes };
 }
 
-function wireCopy(button: HTMLButtonElement): void {
-  const code = document.getElementById(button.dataset.copy!);
-  if (!code) throw new Error(`the page has no #${button.dataset.copy}`);
-  button.addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(code.textContent ?? "");
-      button.textContent = "Copied";
-    } catch {
-      button.textContent = "Copy failed: select the text";
-    }
-    setTimeout(() => (button.textContent = "Copy"), 2000);
-  });
-}
-
-function wireDialog(button: HTMLButtonElement): void {
-  const dialog = document.getElementById(`dialog-${button.dataset.dialog}`);
-  if (!(dialog instanceof HTMLDialogElement)) throw new Error(`the page has no dialog-${button.dataset.dialog}`);
-  button.addEventListener("click", () => dialog.showModal());
-}
-
 function showDone(button: HTMLButtonElement, done: boolean): void {
   button.setAttribute("aria-pressed", String(done));
   button.textContent = done ? "Done ✓" : "Mark done";
@@ -75,8 +55,6 @@ function markModuleDone(button: HTMLButtonElement): void {
 }
 
 export function module(start: () => Engine, signal: AbortSignal): void {
-  document.querySelectorAll<HTMLButtonElement>("button[data-copy]").forEach(wireCopy);
-  document.querySelectorAll<HTMLButtonElement>("button[data-dialog]").forEach(wireDialog);
   document.querySelectorAll<HTMLButtonElement>(".mark-done").forEach(wireMarkDone);
 
   const lessons = [...document.querySelectorAll<HTMLElement>(".block.editor")];

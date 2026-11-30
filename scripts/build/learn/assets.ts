@@ -5,6 +5,8 @@
 // with a fixed mtime a changed file of the same size would slip past deploy's rsync quick check.
 // assetErrors (readLearnInputs, before anything is written): the extension's sha256 against its pin, and the installed
 // @duckdb/duckdb-wasm against site/learn/src/assets.ts's pin. Tests: assets.test.ts.
+// tokenErrors (readLearnInputs): Learn's tokens.css against the home's docs.css, so the two keep one design family
+// (plan 2026-11-29-critwire-learn-redesign §2.2). Reads only; docs.css stays the home's.
 import { build } from "esbuild";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -35,6 +37,9 @@ export const ASSET_DIRS: AssetDirs = {
   duckdbWasm: repoPath(`node_modules/${DUCKDB_WASM.pkg}/`),
 };
 
+/** Learn's design tokens, imported first by learn.css; checked against site/docs.css by tokenErrors. */
+export const TOKENS_CSS = repoPath("site/learn/src/css/tokens.css");
+
 /** The bundle's entries: the app and its one stylesheet. */
 export const BUNDLE_ENTRIES = [repoPath("site/learn/src/app.ts"), repoPath("site/learn/src/learn.css")];
 
@@ -60,6 +65,72 @@ export function assetErrors(dirs: AssetDirs = ASSET_DIRS): string[] {
   else {
     const { version } = JSON.parse(readFileSync(pkg, "utf8"));
     if (version !== DUCKDB_WASM.version) errors.push(`${DUCKDB_WASM.pkg}: installed ${version}, site/learn/src/assets.ts pins ${DUCKDB_WASM.version}`);
+  }
+  return errors;
+}
+
+/** The family docs.css and tokens.css share: docs.css's light block declares all of them. */
+const FAMILY = ["--paper", "--fern", "--ink", "--lichen", "--moss", "--rule", "--pollen", "--on-pollen", "--sans", "--mono"];
+type Scheme = "light" | "dark" | "forced";
+/** A :root rule's scheme by the at-rules around it; any other context isn't a token block. */
+const SCHEMES: Record<string, Scheme> = { "": "light", "@media (prefers-color-scheme: dark)": "dark", "@media (forced-colors: active)": "forced" };
+
+/** The custom properties of `css`'s top-level and scheme-media `:root` rules, by scheme (later declarations win). */
+function rootTokens(css: string): Map<Scheme, Map<string, string>> {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const blocks = new Map<Scheme, Map<string, string>>();
+  const open: { prelude: string; body: number }[] = [];
+  let from = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === ";") from = i + 1;
+    else if (c === "{") {
+      open.push({ prelude: text.slice(from, i).trim().replace(/\s+/g, " "), body: i + 1 });
+      from = i + 1;
+    } else if (c === "}") {
+      const rule = open.pop();
+      from = i + 1;
+      const scheme = SCHEMES[open.map((o) => o.prelude).join(" ")];
+      if (!rule || rule.prelude !== ":root" || scheme === undefined) continue;
+      const tokens = blocks.get(scheme) ?? new Map<string, string>();
+      for (const d of text.slice(rule.body, i).split(";")) {
+        const m = /^\s*(--[\w-]+)\s*:([\s\S]*)$/.exec(d);
+        if (m) tokens.set(m[1]!, m[2]!.trim().replace(/\s+/g, " "));
+      }
+      blocks.set(scheme, tokens);
+    }
+  }
+  return blocks;
+}
+
+/**
+ * Every way `tokensCss` (Learn's tokens.css) leaves the family `docsCss` (site/docs.css) declares: per scheme block,
+ * the family names docs.css declares there must be tokens.css's, with the same values. Pure.
+ */
+export function tokenErrors(docsCss: string, tokensCss: string): string[] {
+  const DOCS = "site/docs.css";
+  const TOKENS = "site/learn/src/css/tokens.css";
+  const docs = rootTokens(docsCss);
+  const ours = rootTokens(tokensCss);
+  const errors: string[] = [];
+  const family = (file: string, blocks: Map<Scheme, Map<string, string>>, scheme: Scheme) => {
+    const block = blocks.get(scheme);
+    if (block === undefined) return void errors.push(`${file}: no ${scheme} :root block`);
+    const names = [...block.keys()].filter((n) => FAMILY.includes(n));
+    if (names.length === 0) errors.push(`${file}: ${scheme} :root block declares no family token`);
+    return new Map(names.map((n) => [n, block.get(n)!]));
+  };
+  for (const scheme of ["light", "dark", "forced"] as const) {
+    const want = family(DOCS, docs, scheme);
+    const got = family(TOKENS, ours, scheme);
+    if (scheme === "light" && want) for (const n of FAMILY) if (!want.has(n)) errors.push(`${DOCS}: light lacks ${n}`);
+    if (!want || !got) continue;
+    for (const [n, v] of want) {
+      const g = got.get(n);
+      if (g === undefined) errors.push(`${TOKENS}: ${scheme} lacks ${n} (${DOCS}: ${v})`);
+      else if (g !== v) errors.push(`${TOKENS}: ${scheme} ${n} is ${g}, ${DOCS} has ${v}`);
+    }
+    for (const n of got.keys()) if (!want.has(n)) errors.push(`${TOKENS}: ${scheme} declares ${n}, which ${DOCS}'s doesn't`);
   }
   return errors;
 }

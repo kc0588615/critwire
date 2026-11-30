@@ -14,19 +14,19 @@
 </ul>
 
 <h2>Worked example</h2>
-<p>Which dataset contributed most of each species' records, and what share is that? Three steps, one CTE each: count records per species and dataset; put each species' total and a place on every row; keep place 1 and join the dataset's title.</p>
+<p>Which dataset contributed most of each species' records, and what share is that? Three steps: count records per species and dataset (the CTE <code>per_dataset</code>); put each species' total and a place on every row (the CTE <code>ranked</code>); then the main query keeps place 1 and joins the dataset's title.</p>
 {{block:f4-top-dataset}}
 <p>The top rows are species with a handful of records, or with one source only, so 100 % says little there; read on down. The Jaguar's sample is 97 % one GPS-collar dataset: most of its 2,000 points are positions of collared animals, not 2,000 separate sightings. <a href="/learn/spatial-statistics/bias/">Bias in records, s1</a>, comes back to this. <code>row_number</code> breaks ties by <code>dataset_key</code> so that place 1 is always one row; with <code>rank</code>, a tie would keep both.</p>
 
 <h2>Lab</h2>
 <ol class="steps">
-<li><p>Which species have more records than the average species? A subquery in <code>FROM</code> counts per species; a scalar subquery in <code>HAVING</code> gives the average of those counts.</p>
+<li><p>Which species have more records than the average species? The scalar subquery in <code>HAVING</code> gives that average: inside it, a subquery in <code>FROM</code> counts records per species, and <code>avg</code> averages those counts. The outer query counts per species again and keeps the counts above it.</p>
 {{block:f4-above-average}}</li>
 <li><p><code>row_number</code>, <code>rank</code> and <code>dense_rank</code> side by side, on records per species. Thirteen species sit at the sample's cap of 2,000 records per species (<a href="/learn/data/">the lab data page</a>), a tie:</p>
 {{block:f4-ranks}}</li>
-<li><p>How does each year since 2000 rank against the others, and what share of those years' records does it hold? <code>sum(count(*)) OVER ()</code>, a window over every row, is the total.</p>
+<li><p>How does each year since 2000 rank against the others, and what share of those years' records does it hold? <code>count(*)</code> is each year's records, from <code>GROUP BY</code>; <code>sum(count(*)) OVER ()</code> adds those counts over a window of every row (empty brackets: no partition, no order), so it is the total of all the years since 2000.</p>
 {{block:f4-years}}</li>
-<li><p>The Tasmanian Devil (id 48) year by year since 2010: the change from the year before with <code>lag</code>, and a running total. <code>ROWS UNBOUNDED PRECEDING</code> makes the frame "every row up to this one"; it matters only when the order has ties, but saying it is clearer.</p>
+<li><p>The Tasmanian Devil (id 48) year by year since 2010: the change from the year before with <code>lag</code>, and a running total. A window's frame is the part of it the function reads at each row; <code>ROWS UNBOUNDED PRECEDING</code> makes it "every row up to this one". Without it, rows that tie in the window's order would all get the total up to the last of them; here each year is one row, so nothing changes, but saying it is clearer. 2010 has no row before it, so its <code>change</code> is <code>NULL</code>.</p>
 {{block:f4-running}}
 <p>A year with no records would have no row, and <code>lag</code> would compare with the last year that has one, not the calendar year before. A calendar of years, left-joined (<a href="/learn/foundations/join/">f3</a>), fills such gaps.</p></li>
 </ol>

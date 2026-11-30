@@ -3,9 +3,9 @@
         <title id="d3-scans-title">A Seq Scan reads every page; an Index Scan fetches row by row; a Bitmap Heap Scan reads each matching page once</title>
         <desc id="d3-scans-desc">Twelve table pages, six of them holding the nine matching rows: the sequential scan reads all twelve in order; the index scan makes nine reads in index order, three pages twice; the bitmap heap scan reads the six pages once each, in page order.</desc>
 <defs>
-      <style>#d3-scans-root { --paper: #f5f5f5; --paper-2: #ececec; --ink: #2d3142; --muted: #4f5d75; --soft: #5a6580;
-      --rule: rgba(45,49,66,0.12); --rule-solid: #bfc0c0; --accent: #bf4520; --accent-tint: rgba(191,69,32,0.08);
-      --read: rgba(45,49,66,0.14);
+      <style>#d3-scans-root { --paper: #f6f8f3; --paper-2: #e1ede4; --ink: #1b2620; --muted: #55625a; --soft: #55625a;
+      --rule: rgba(27,38,32,0.12); --rule-solid: #b5c4b9; --accent: #7d5a00; --accent-tint: rgba(125,90,0,0.10);
+      --read: rgba(27,38,32,0.14);
       --font-sans: 'Geist', system-ui, sans-serif;
       --font-serif: 'Instrument Serif', 'Noto Serif', serif;
       --font-mono: 'Geist Mono', ui-monospace, monospace; }

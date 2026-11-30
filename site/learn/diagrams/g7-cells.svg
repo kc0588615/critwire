@@ -3,8 +3,8 @@
         <title id="g7-cells-title">The habitat map's cells narrow east–west away from the equator, and an outline counts each 100 m or 1 km cell whole or not at all, by its centre</title>
         <desc id="g7-cells-desc">Left: two cells of the 100 m map, each 0.000898° on a side, against a 100 by 100 metre square: at 10.2° N in Costa Rica a cell is 98.4 by 99.4 metres, at 42.7° S in Tasmania 73.6 by 99.8 metres, so area is measured per row, not as 100 metre squares. Middle: a grid of cells crossed by a country's outline; a cell whose centre is inside is counted whole and a cell whose centre is outside is left out, even when part of it is land. Right: a 1 km cell of the fractions map spans 0.009916°, about 11 by 11 cells of 100 m; on a coast its centre is inside the outline, so method 3 counts the whole cell, sea included.</desc>
   <defs>
-      <style>#g7-cells-root { --paper: #f5f5f5; --paper-2: #ececec; --ink: #2d3142; --muted: #4f5d75; --soft: #5a6580;
-      --rule: rgba(45,49,66,0.12); --rule-solid: #bfc0c0; --accent: #bf4520; --accent-tint: rgba(191,69,32,0.08);
+      <style>#g7-cells-root { --paper: #f6f8f3; --paper-2: #e1ede4; --ink: #1b2620; --muted: #55625a; --soft: #55625a;
+      --rule: rgba(27,38,32,0.12); --rule-solid: #b5c4b9; --accent: #7d5a00; --accent-tint: rgba(125,90,0,0.10);
       --font-sans: 'Geist', system-ui, sans-serif;
       --font-serif: 'Instrument Serif', 'Noto Serif', serif;
       --font-mono: 'Geist Mono', ui-monospace, monospace; }

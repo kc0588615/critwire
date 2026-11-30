@@ -1,0 +1,88 @@
+/* Base: page, text, code, focus (on the tokens). Flat selectors, no global reset
+   beyond box-sizing, so a browser that lacks a newer feature still gets the page. */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.65 var(--sans);
+  /* Atkinson Hyperlegible Next's x-height (OS/2 sxHeight 496 / unitsPerEm 1000), as on the home: the fallback is
+     scaled to it while the web font loads (visually-stable-font-fallbacks). */
+  font-size-adjust: 0.496;
+  /* A long number or name breaks rather than push the page sideways at 320 px or 200% text (only when it would
+     overflow, so it never changes a line that fits). */
+  overflow-wrap: break-word;
+}
+code, pre, textarea { font-size-adjust: none; }
+/* A same-page jump scrolls smoothly unless the reader asks for less motion (motion guide: opt in under no-preference);
+   a swap to a new page lands at once (nav.ts). */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+main { max-inline-size: var(--column); margin: 0 auto; padding: 1.5rem var(--gutter) 4rem; }
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 .25rem; }
+h2 { font-size: 1.4rem; margin: 2.5rem 0 .75rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.1rem; margin: 1.75rem 0 .5rem; }
+p, ul, dl, pre { margin: 0 0 1rem; }
+a { color: var(--moss); text-underline-offset: .18em; text-decoration-thickness: from-font; overflow-wrap: anywhere; }
+a:hover { text-decoration-thickness: 2px; }
+code { font: .9em/1.4 var(--mono); overflow-wrap: anywhere; }
+pre { background: var(--fern); border: 1px solid var(--rule); border-radius: var(--radius); padding: .75rem; overflow-x: auto; }
+pre code { overflow-wrap: normal; white-space: pre; }
+pre.wrap code { white-space: pre-wrap; overflow-wrap: anywhere; }
+:not(pre) > code { background: var(--fern); border-radius: 4px; padding: .05em .3em; }
+:where(a, button, summary, textarea, [tabindex="0"]):focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; }
+/* main (the skip link's target) and a swap's focus target (nav.ts gives it tabindex="-1") take focus without a ring. */
+main:focus, main [tabindex="-1"]:focus { outline: none; }
+dt { font-weight: 600; margin-top: .75rem; }
+dd { margin: .15rem 0 0 1rem; overflow-wrap: anywhere; }
+dt.group { margin-top: 1.5rem; }
+.lead { font-size: 1.15rem; color: var(--lichen); margin-bottom: 1.5rem; }
+nav ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.note { color: var(--lichen); font-size: .95rem; }
+details { border: 1px solid var(--rule); border-radius: var(--radius); padding: .5rem .75rem; }
+/* A summary is a control: at least --target tall, its line centred in it. */
+summary { cursor: pointer; font-weight: 600; padding-block: max(0px, (var(--target) - 1lh) / 2); }
+details ul { margin-top: .75rem; padding-left: 1.25rem; }
+details li { margin-bottom: .4rem; overflow-wrap: anywhere; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Buttons: one rule. Outlined on paper; the primary of a row (Run, Check) and a pressed toggle are moss-filled. Disabled
+   is dashed as well as dimmed, so it never rests on colour alone. */
+button {
+  font: inherit; font-size: .9rem; line-height: 1.4; padding: .2rem .8rem; border-radius: var(--radius); cursor: pointer;
+  border: 1px solid var(--moss); background: var(--paper); color: var(--moss);
+  min-block-size: var(--target); min-inline-size: var(--target);
+}
+.buttons button { font-size: .95rem; padding: .3rem .9rem; }
+.buttons .primary, button[aria-pressed="true"] { background: var(--moss); color: var(--on-moss); }
+button:disabled { border-style: dashed; opacity: .55; cursor: not-allowed; }
+/* Forced colors: disabled in the system's own colour, at full strength (opacity would dim it below the theme's contrast). */
+@media (forced-colors: active) {
+  button:disabled { color: GrayText; border-color: GrayText; opacity: 1; }
+}
+
+/* The specimen tag (Visual direction): a notched label with a punched hole, for module tags (the map's and track pages'
+   entries, a lesson's id in its h1, prev/next's .tag) and the species cards' labels. ::before is the outline, ::after
+   the fill and its hole (a radial gradient), both clipped to the notch, so the element's own text and focus ring are
+   never clipped (shaped-cutouts guide). One recipe; each use sets its size (--notch, --hole, --hole-x), its fill and what
+   shows through the hole (--behind), in a rule after this one: the first rule is a plain list, not :is(), so each
+   selector keeps its own specificity for those overrides. Forced colors: a plain border. */
+.tag, h1 .module-id, ol.modules > li, .card .label { position: relative; isolation: isolate; --notch: .7rem; --hole: .22rem; --hole-x: 1.05rem; --fill: var(--sheet); --behind: var(--paper); }
+:is(.tag, h1 .module-id, ol.modules > li, .card .label)::before, :is(.tag, h1 .module-id, ol.modules > li, .card .label)::after { content: ""; position: absolute; z-index: -1; clip-path: polygon(var(--notch) 0, 100% 0, 100% 100%, var(--notch) 100%, 0 50%); }
+:is(.tag, h1 .module-id, ol.modules > li, .card .label)::before { inset: 0; background: var(--lichen); border-radius: 0 var(--card-radius) var(--card-radius) 0; }
+:is(.tag, h1 .module-id, ol.modules > li, .card .label)::after {
+  inset: 1px; border-radius: 0 calc(var(--card-radius) - 1px) calc(var(--card-radius) - 1px) 0;
+  clip-path: polygon(calc(var(--notch) - .5px) 0, 100% 0, 100% 100%, calc(var(--notch) - .5px) 100%, 0 50%);
+  background: radial-gradient(circle at var(--hole-x) 50%, var(--behind) var(--hole), var(--lichen) calc(var(--hole) + .5px) calc(var(--hole) + 1.5px), var(--fill) calc(var(--hole) + 2px));
+}
+/* A small tag in running text (prev/next) and a lesson's id in its h1: the id in Atkinson, which tells l/1 and 0/O apart. */
+.tag, h1 .module-id { display: inline-block; padding: .05em .55em .05em 1.5em; color: var(--ink); font-family: var(--sans); font-weight: 700; line-height: 1.5; letter-spacing: 0; --hole-x: .75em; --hole: .16em; --notch: .5em; }
+h1 .module-id { margin-inline-start: .35em; font-size: .5em; vertical-align: .3em; --hole: .12em; }
+@media (forced-colors: active) {
+  :is(.tag, h1 .module-id, ol.modules > li, .card .label) { border: 1px solid CanvasText; border-radius: 0 var(--card-radius) var(--card-radius) 0; }
+  :is(.tag, h1 .module-id, ol.modules > li, .card .label)::before, :is(.tag, h1 .module-id, ol.modules > li, .card .label)::after { display: none; }
+}

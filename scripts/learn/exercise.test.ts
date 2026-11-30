@@ -1,5 +1,5 @@
 // Exercise checks (site/learn/src/check.ts; plan D11, S12). CK1–CK9: A1's result compare (check.test.ts), ported as
-// written; CK10 (S29): nonfinite numbers equal only themselves. PB1–PB4: a probe (an `-- expect: error` block whose
+// written; CK10 (S29): nonfinite numbers equal only themselves; CK15 (S33): each result read by its own numeric metadata. PB1–PB4: a probe (an `-- expect: error` block whose
 // `-- after:` names the exercise) must fail on its last statement with its text. EX1–EX6: Checker against a fake
 // engine: pristine data only (Fable MF1, Astra MF1), the reference cached per generation, the learner's SQL and the
 // probes run isolated. Written before the code, seen failing first.
@@ -85,6 +85,54 @@ test("CK10 nonfinite numbers equal only themselves: Infinity only the same Infin
   assert.equal(eq(Infinity, Infinity), true);
   assert.equal(eq(-Infinity, -Infinity), true);
   assert.equal(eq(NaN, NaN), true);
+});
+
+// CK11–CK14 (S11, clarity read F-13): DuckDB's sum of integers is a HUGEINT, which the engine hands over as DECIMAL text
+// ("175"), while count is a BigInt (175n). A column both results mark numeric compares by value; one that isn't (VARCHAR)
+// keeps comparing as written.
+const num = (columns: string[], rows: unknown[][], numeric: boolean[]) => ({ columns, rows, numeric });
+
+test("CK11 a sum (DECIMAL text) matches a count (BigInt) in a column both mark numeric, both ways", () => {
+  const sum = num(["n"], [["175"], ["0"], ["-3"]], [true]);
+  const count = num(["n"], [[175n], [0n], [-3n]], [true]);
+  assert.equal(checkResult(sum, count, false).ok, true);
+  assert.equal(checkResult(count, sum, false).ok, true);
+  assert.equal(checkResult(num(["n"], [["176"], ["0"], ["-3"]], [true]), count, false).ok, false);
+  assert.equal(checkResult(num(["n"], [["12345678901234567891"]], [true]), num(["n"], [[12345678901234567890n]], [true]), false).ok, false);
+});
+
+test("CK12 a scaled DECIMAL matches a DOUBLE or an integer of the same value", () => {
+  assert.equal(checkResult(num(["x"], [["2464.91"]], [true]), num(["x"], [[2464.91]], [true]), false).ok, true);
+  assert.equal(checkResult(num(["x"], [["175.00"]], [true]), num(["x"], [[175n]], [true]), false).ok, true);
+  assert.equal(checkResult(num(["x"], [["-0.01"]], [true]), num(["x"], [[-0.01]], [true]), false).ok, true);
+  assert.equal(checkResult(num(["x"], [["2464.92"]], [true]), num(["x"], [[2464.91]], [true]), false).ok, false);
+});
+
+test("CK13 text stays text: VARCHAR '175' never equals 175, whichever side is numeric", () => {
+  const text = num(["n"], [["175"]], [false]);
+  const count = num(["n"], [[175n]], [true]);
+  assert.equal(checkResult(text, count, false).ok, false);
+  assert.equal(checkResult(count, text, false).ok, false);
+  assert.equal(checkResult(res(["n"], [["175"]]), res(["n"], [[175n]]), false).ok, false);
+});
+
+test("CK14 the hints still read the values: a sum in the wrong row or column order gets its hint", () => {
+  const ref = num(["k", "n"], [["a", 2n], ["b", 1n]], [false, true]);
+  const rows = checkResult(num(["k", "n"], [["b", "1"], ["a", "2"]], [false, true]), ref, true);
+  assert.match(rows.hint, /another row order/);
+  const cols = checkResult(num(["n", "k"], [["2", "a"], ["1", "b"]], [true, false]), num(["k", "n"], [["a", 2n], ["b", 1n]], [false, true]), false);
+  assert.match(cols.hint, /another column order/);
+});
+
+// CK15 (S33, Astra code MF2): each result reads its columns by its own numeric metadata, so a learner's VARCHAR never
+// equals a reference's HUGEINT sum, though both reach the compare as the same text.
+test("CK15 VARCHAR '1844' never equals a HUGEINT sum handed over as DECIMAL text '1844', either side", () => {
+  const text = num(["n"], [["1844"]], [false]);
+  const sum = num(["n"], [["1844"]], [true]);
+  assert.equal(checkResult(text, sum, false).ok, false);
+  assert.equal(checkResult(sum, text, false).ok, false);
+  assert.equal(checkResult(sum, num(["n"], [[1844n]], [true]), false).ok, true);
+  assert.equal(checkResult(text, num(["n"], [["1844"]], [false]), false).ok, true);
 });
 
 const PROBE = { id: "d1-ex-same-url", expect: "PRIMARY KEY or UNIQUE constraint violation" };

@@ -87,7 +87,12 @@ test("MH4 a browser block is an editor with its id, `-- after:` chain and probe 
   // the exercise: an empty answer, Check, a live verdict, and the reference behind Show answer
   assert.match(html, /<div class="block exercise" id="q-x1-ex" data-exercise="x1-ex" data-ordered="false" data-after="">/);
   assert.match(html, /<textarea id="answer-x1-ex"[^>]*>\n<\/textarea>/);
-  assert.match(html, /<details><summary>Show answer<\/summary><pre class="code"><code data-block="x1-ex">CREATE TABLE t/);
+  assert.match(html, /<details><summary>Show answer<\/summary><div class="block-head"><span class="block-id">x1-ex<\/span><span class="tools"><span class="copy"><button type="button" data-copy="code-x1-ex" hidden>Copy<span class="visually-hidden"> x1-ex<\/span><\/button><span role="status"><\/span><\/span><\/span><\/div><pre class="code" id="code-x1-ex"><code data-block="x1-ex">CREATE TABLE t/);
+  // the editor: Copy (its field) and Schema in its head strip, Run the primary button
+  assert.ok(html.includes('<div class="block-head"><label for="sql-x1-count">Query <span class="block-id">x1-count</span></label> <span class="engine">Browser</span><span class="tools"><span class="copy"><button type="button" data-copy="sql-x1-count" hidden>Copy<span class="visually-hidden"> x1-count</span></button><span role="status"></span></span><button type="button" data-dialog="schema" command="show-modal" commandfor="dialog-schema">Schema</button><a class="schema-link" href="/learn/schema/">Schema</a></span></div>'));
+  assert.ok(html.includes('<button type="button" class="primary" data-run disabled>Run</button>'));
+  assert.ok(html.includes('<dialog id="dialog-schema" aria-labelledby="dialog-schema-title" closedby="any">'));
+  assert.ok(html.includes('<form method="dialog"><button autofocus>Close</button></form>'));
   assert.match(render("{{exercise:x1-ex in order}}"), /data-ordered="true"/);
 });
 
@@ -165,26 +170,29 @@ const CURRICULUM: Curriculum = {
   modules: [mod("f1", { track: "foundations" }), mod("d1"), mod("d2", { state: "planned" }), mod("d3", { prereqs: ["f1", "d2"] }), mod("d4", { state: "planned" }), mod("d5")],
 };
 
-test("MH9 the frame: title and id, badges, prerequisites linked only when built, Previous/Next among built modules of the track", () => {
+test("MH9 the frame: crumbs, title and id, badges, prerequisites linked only when built, the lead, Previous/Next among built modules of the track", () => {
   const d3 = CURRICULUM.modules[3]!;
   assert.equal(moduleUrl(d3), "/learn/database-architecture/s-d3/");
-  const html = moduleFrame(d3, CURRICULUM, "<p>body</p>");
-  assert.ok(html.startsWith('<h1>Title d3 <span class="module-id">d3</span></h1>'));
-  assert.ok(html.includes("<li>PostgreSQL with PostGIS</li><li>Browser</li><li>2.5 hours</li>"));
-  assert.ok(html.includes('Prerequisites: <a href="/learn/foundations/s-f1/">Title f1</a> (f1), Title d2 (d2, in preparation)'));
-  assert.ok(html.includes("<p>body</p>"));
+  const html = moduleFrame(d3, CURRICULUM, '<p class="lead">Lead d3.</p>\n<p>body</p>');
+  assert.ok(html.startsWith('<div class="lesson">\n<div class="lesson-head">\n<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="/learn/">Learn</a></li>'
+    + '<li><a href="/learn/database-architecture/">Database architecture</a></li><li><a href="/learn/database-architecture/s-d3/" aria-current="page">Title d3</a></li></ol></nav>\n'
+    + '<h1>Title d3 <span class="module-id">d3</span></h1>\n'), html);
+  assert.ok(html.includes('<li>PostgreSQL with PostGIS</li><li>Browser</li><li class="hours">2.5 hours</li>'));
+  assert.ok(html.includes('Prerequisites: <a href="/learn/foundations/s-f1/">Title f1</a> (f1), Title d2 (d2, in preparation)</p>\n<p class="lead">Lead d3.</p>\n</div>'));
+  assert.ok(html.includes('<div class="lesson-body">\n<p>body</p>'));
   assert.ok(html.includes('<button type="button" class="mark-done" data-module="d3" aria-pressed="false">Mark done</button>'));
-  assert.ok(html.includes('<a rel="prev" href="/learn/database-architecture/s-d1/">Previous: Title d1 (d1)</a>'));
-  assert.ok(html.includes('<a rel="next" href="/learn/database-architecture/s-d5/">Next: Title d5 (d5)</a>'));
-  const f1 = moduleFrame(CURRICULUM.modules[0]!, CURRICULUM, "");
+  assert.ok(html.includes('<a rel="prev" href="/learn/database-architecture/s-d1/"><span class="dir">Previous</span> <span><span class="title">Title d1</span> <span class="tag">d1</span></span></a>'));
+  assert.ok(html.includes('<a rel="next" href="/learn/database-architecture/s-d5/"><span class="dir">Next</span> <span><span class="title">Title d5</span> <span class="tag">d5</span></span></a>'));
+  const f1 = moduleFrame(CURRICULUM.modules[0]!, CURRICULUM, '<p class="lead">L.</p>');
   assert.ok(!f1.includes('rel="prev"') && !f1.includes('rel="next"') && !f1.includes("Prerequisites"));
+  assert.throws(() => moduleFrame(d3, CURRICULUM, "<p>body</p>"), /site\/learn\/modules\/d3\.html: the page doesn't start with its <h1> and <p class="lead">/);
 });
 
 /** The part of `html` from block `id`'s element to the next block's. */
 const part = (html: string, id: string) => {
   const from = html.indexOf(`id="q-${id}"`);
   assert.ok(from >= 0, id);
-  const next = html.indexOf('<div class="block', from);
+  const next = html.indexOf('<div class="block ', from); // the next block's card, not this one's head or body
   return html.slice(from, next < 0 ? undefined : next);
 };
 
@@ -196,7 +204,7 @@ test("MH10 a Python block on a page without its .py or .ipynb download is refuse
 test("MH11 a Python block: its code read-only with Copy and Lab schema, its recorded result, links to the .py and .ipynb; a PostGIS block beside it links the .sql", () => {
   const html = render("{{block:x1-pg}}{{block:x1-py}}", withPython);
   const py = part(html, "x1-py");
-  assert.ok(py.includes('<span class="block-id">x1-py</span> · Python <button type="button" class="copy" data-copy="code-x1-py">Copy</button> <button type="button" data-dialog="lab">Lab schema</button>'));
+  assert.ok(py.includes('<div class="block-head"><span class="block-id">x1-py</span> <span class="engine">Python</span><span class="tools"><span class="copy"><button type="button" data-copy="code-x1-py" hidden>Copy<span class="visually-hidden"> x1-py</span></button><span role="status"></span></span><button type="button" data-dialog="lab" command="show-modal" commandfor="dialog-lab">Lab schema</button><a class="schema-link" href="/learn/schema/lab/">Lab schema</a></span></div>'));
   assert.ok(py.includes('<pre class="code" id="code-x1-py"><code>print(&#39;&lt;b&gt;&#39;)</code></pre>'));
   assert.ok(!py.includes("# q:") && !py.includes("# after:") && !py.includes("<textarea"));
   assert.ok(py.includes('<pre class="recorded">\n-- result: x1-py · python · sha256 222222222222\n&lt;b&gt;</pre>'));

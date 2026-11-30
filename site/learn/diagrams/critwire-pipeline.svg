@@ -3,9 +3,9 @@
         <title id="critwire-pipeline-title">One offline build turns the committed data/ snapshots into every file the course's tools read</title>
         <desc id="critwire-pipeline-desc">Ingest commits snapshots to data/; pnpm derive writes the derived files; pnpm build writes /v1/, /learn/data/ with its Parquet files, the PostGIS loader learn_curriculum.sql, and the star's CSV files, which the browser, PostgreSQL with PostGIS, and Power BI Desktop read.</desc>
 <defs>
-      <style>#critwire-pipeline-root { --paper: #f5f5f5; --paper-2: #ececec; --ink: #2d3142; --muted: #4f5d75; --soft: #5a6580;
-      --rule: rgba(45,49,66,0.12); --rule-solid: #bfc0c0; --accent: #bf4520; --accent-tint: rgba(191,69,32,0.08);
-      --read: rgba(45,49,66,0.14);
+      <style>#critwire-pipeline-root { --paper: #f6f8f3; --paper-2: #e1ede4; --ink: #1b2620; --muted: #55625a; --soft: #55625a;
+      --rule: rgba(27,38,32,0.12); --rule-solid: #b5c4b9; --accent: #7d5a00; --accent-tint: rgba(125,90,0,0.10);
+      --read: rgba(27,38,32,0.14);
       --font-sans: 'Geist', system-ui, sans-serif;
       --font-serif: 'Instrument Serif', 'Noto Serif', serif;
       --font-mono: 'Geist Mono', ui-monospace, monospace; }

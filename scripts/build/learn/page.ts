@@ -1,5 +1,5 @@
-// dist/learn/data/index.html (plan D9.8, 004 §4.5): fills site/learn/data/index.html's {{slot}}s from manifest.json and
-// the sample's datasets with their record counts (contributions.json's). Pure. Values are HTML-escaped; every manifest file needs a description here.
+// /learn/data/'s <main> (plan D9.8, 004 §4.5; pages.ts puts it in Learn's layout): fills site/learn/data/index.html's
+// {{slot}}s from manifest.json and the sample's datasets with their record counts (contributions.json's). Pure. Values are HTML-escaped; every manifest file needs a description here.
 import type { SampleDatasetRow } from "../../derive/sample.ts";
 import { esc, fillSlots, licenseLink, link } from "../html.ts";
 import type { Credit } from "./credits.ts";
@@ -38,15 +38,19 @@ const n = (value: number) => value.toLocaleString("en-US");
 const size = (bytes: number) => (bytes >= 1e6 ? `${(bytes / 1e6).toFixed(1)} MB` : bytes >= 1e3 ? `${(bytes / 1e3).toFixed(1)} kB` : `${bytes} bytes`);
 const doiLink = (doi: string) => link(`https://doi.org/${doi}`, doi);
 
-export function renderLabPage(template: string, style: string, manifest: LabManifest,
-  { datasets, counts }: { datasets: readonly SampleDatasetRow[]; counts: Readonly<Record<string, number>> }): string {
+/** What /learn/data/'s page lists besides the manifest: the sample's datasets and each one's record count. */
+export interface LabPageInput {
+  datasets: readonly SampleDatasetRow[];
+  counts: Readonly<Record<string, number>>;
+}
+
+export function labMain(template: string, manifest: LabManifest, { datasets, counts }: LabPageInput): string {
   const sample = manifest.files["occurrences.parquet"]?.sources.find((s) => s.datasets);
   if (!sample) throw new Error("manifest.json: occurrences.parquet has no source crediting the datasets");
   const sources = new Map<string, Credit>();
   for (const f of Object.values(manifest.files)) for (const s of f.sources) sources.set(s.name, s);
 
   const slots: Record<string, string> = {
-    style,
     files: Object.entries(manifest.files).map(([name, f]) => {
       const description = DESCRIPTIONS[name];
       if (!description) throw new Error(`${name}: no description in scripts/build/learn/page.ts`);

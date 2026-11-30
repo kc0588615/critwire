@@ -3,8 +3,8 @@
         <title id="s4-band-title">Why the band is twice the edge: touching hexagons' centroids are 1.73 edges apart and the next ring's 3, so a 2-edge band holds exactly the six touching cells</title>
         <desc id="s4-band-desc">A flat-topped hexagon grid with edge e, as ST_HexagonGrid makes it. The middle cell's six touching cells have centroids √3·e (about 1.73·e) away; the next ring's are 3·e and 2√3·e (about 3.46·e) away. A distance band of 2·e lies between √3·e and 3·e, 0.27·e beyond the touching cells and a whole edge short of the next ring, so it selects exactly the touching cells and no pair sits near the threshold.</desc>
 <defs>
-      <style>#s4-band-root { --paper: #f5f5f5; --paper-2: #ececec; --ink: #2d3142; --muted: #4f5d75; --soft: #5a6580;
-      --rule: rgba(45,49,66,0.12); --rule-solid: #bfc0c0; --accent: #bf4520; --accent-tint: rgba(191,69,32,0.08);
+      <style>#s4-band-root { --paper: #f6f8f3; --paper-2: #e1ede4; --ink: #1b2620; --muted: #55625a; --soft: #55625a;
+      --rule: rgba(27,38,32,0.12); --rule-solid: #b5c4b9; --accent: #7d5a00; --accent-tint: rgba(125,90,0,0.10);
       --font-sans: 'Geist', system-ui, sans-serif;
       --font-serif: 'Instrument Serif', 'Noto Serif', serif;
       --font-mono: 'Geist Mono', ui-monospace, monospace; }

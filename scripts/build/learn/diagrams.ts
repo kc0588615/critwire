@@ -2,8 +2,9 @@
 // and their exports <name>.svg and <name>-dark.svg (export_svg.py --system-fonts). A page shows one through
 // {{diagram:<name>}}: a <picture> whose dark <source> follows the reader's color scheme and whose <img alt> is the
 // SVG's <title>. checkDiagrams refuses a missing file of the four, an SVG without a <title> or a viewBox, any
-// reference outside the file (the build is offline, the site fetches nothing elsewhere), a diagram no page uses and a
-// file that isn't one. Tests: diagrams.test.ts.
+// reference outside the file (the build is offline, the site fetches nothing elsewhere), a diagram no page uses, a
+// file that isn't one, and any of the four files whose colour tokens aren't its scheme's DIAGRAM_TOKENS (a source
+// recoloured without its re-export, or a diagram drawn in diagram-design's default skin). Tests: diagrams.test.ts.
 import { readdir, readFile } from "node:fs/promises";
 import { DIAGRAM_DIR, type CoursePage } from "../../learn/course.ts";
 import { esc } from "../html.ts";
@@ -17,6 +18,43 @@ export interface Diagram {
 }
 
 export const DIAGRAM_URL = "/learn/diagrams/";
+
+/** The family's diagram palette, light and dark: the copy in git of the diagram-design profile `critwire`'s Tokens
+ * table (docs/recovery.md §2). `read` is optional: only the diagrams that shade a read path declare it. */
+export const DIAGRAM_TOKENS = {
+  light: {
+    paper: "#f6f8f3", "paper-2": "#e1ede4", ink: "#1b2620", muted: "#55625a", soft: "#55625a", rule: "rgba(27,38,32,0.12)",
+    "rule-solid": "#b5c4b9", accent: "#7d5a00", "accent-tint": "rgba(125,90,0,0.10)", read: "rgba(27,38,32,0.14)",
+  },
+  dark: {
+    paper: "#111813", "paper-2": "#1b2821", ink: "#e3eae5", muted: "#a3b0a8", soft: "#a3b0a8", rule: "rgba(227,234,229,0.12)",
+    "rule-solid": "rgba(163,176,168,0.30)", accent: "#d9b84a", "accent-tint": "rgba(217,184,74,0.12)", read: "rgba(227,234,229,0.16)",
+  },
+} as const satisfies Record<"light" | "dark", Record<string, string>>;
+const OPTIONAL_TOKENS = new Set(["read"]);
+// A custom property's declaration (a var(--x) use has no colon); font tokens aren't colours.
+const DECLARATION = /--([a-z0-9-]+)\s*:\s*([^;}]+)/g;
+const TOKEN_FIX =
+  "Fix: set the source's :root tokens from DIAGRAM_TOKENS (scripts/build/learn/diagrams.ts) and re-export both SVGs with export_svg.py --system-fonts; a diagram drawn in diagram-design's default skin means this machine's profile isn't the family's (docs/recovery.md §2)";
+const normal = (v: string) => v.replace(/\s+/g, "").toLowerCase();
+
+/** What's wrong with one diagram file's colour tokens against its scheme's DIAGRAM_TOKENS: an error, or none. */
+function tokenError(file: string, text: string): string | undefined {
+  const scheme = file.replace(/\.(html|svg)$/, "").endsWith("-dark") ? "dark" : "light";
+  const family: Record<string, string> = DIAGRAM_TOKENS[scheme];
+  const at = `${DIAGRAM_DIR}/${file}`;
+  const declared = [...text.matchAll(DECLARATION)].filter((m) => !m[1]!.startsWith("font-"));
+  if (declared.length === 0) return `${at}: no colour tokens (its :root token block). ${TOKEN_FIX}`;
+  const problems: string[] = [];
+  for (const [, name, value] of declared) {
+    const want = family[name!];
+    if (want === undefined) problems.push(`--${name} isn't a family token`);
+    else if (normal(value!) !== normal(want)) problems.push(`--${name} is ${value!.trim()}, not ${want}`);
+  }
+  const names = new Set(declared.map((m) => m[1]));
+  for (const name of Object.keys(family)) if (!OPTIONAL_TOKENS.has(name) && !names.has(name)) problems.push(`--${name} missing`);
+  return problems.length ? `${at}: colour tokens aren't the family's ${scheme} palette: ${problems.join("; ")}. ${TOKEN_FIX}` : undefined;
+}
 const FILE = /^([a-z0-9]+(?:-[a-z0-9]+)*?)(-dark)?\.(html|svg)$/;
 const variants = (name: string) => [`${name}.html`, `${name}-dark.html`, `${name}.svg`, `${name}-dark.svg`];
 const TITLE = /<svg\b[^>]*>\s*<title\b[^>]*>([^<]*)<\/title>/;
@@ -39,6 +77,10 @@ export function checkDiagrams(files: ReadonlyMap<string, string>, used: Readonly
     const missing = need.filter((f) => !files.has(f));
     for (const f of missing) errors.push(`${DIAGRAM_DIR}/${f}: missing (${name} needs ${need.join(", ")})`);
     if (!used.has(name)) errors.push(`${DIAGRAM_DIR}/${name}.svg: no page has {{diagram:${name}}}`);
+    for (const f of need.filter((f) => files.has(f))) {
+      const e = tokenError(f, files.get(f)!);
+      if (e) errors.push(e);
+    }
     let ok = missing.length === 0;
     for (const f of need.slice(2).filter((f) => files.has(f))) {
       const svg = files.get(f)!;

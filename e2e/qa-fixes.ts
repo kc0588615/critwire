@@ -21,7 +21,7 @@ export const QA_FIXES: QaFix[] = [
   { q: "Q8", url: "/learn/setup/", has: "libpq, PostgreSQL's client library", not: "libpq's standard environment variables" },
   { q: "Q9", url: "/learn/setup/", has: "the lab file checked all 16 before it committed", not: "The same 16 counts mean", from: { file: "site/learn/labs/checked/pg-smoke.txt", values: ["16 rows", "… 11 more rows"] } },
   { q: "Q10", url: "/learn/data/", has: "the extensions <code>postgis</code> and <code>postgis_raster</code>", not: "and the PostGIS extension" },
-  { q: "Q11", url: "/learn/data/", has: "<a href=\"/\">critwire</a> / <a href=\"/learn/\">Learn</a>" },
+  { q: "Q11", url: "/learn/data/", has: "<li><a href=\"/learn/\">Learn</a></li><li><a href=\"/learn/data/\" aria-current=\"page\">Lab data</a></li>" },
   { q: "Q12", url: "/learn/schema/lab/", has: "two clips of the 100 m map, all of Costa Rica and all of Tasmania", not: "whole-country" },
   { q: "Q13", url: "/learn/", has: "the browser's check your answer, the others show theirs to compare", not: "an exercise that checks your answer" },
   { q: "Q14", url: "/learn/capstone/", has: "1 module, 8 hours.", not: "Work through them in order" },

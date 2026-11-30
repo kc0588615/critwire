@@ -3,7 +3,7 @@
 import { defineConfig } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { ARTIFACTS, ORIGIN, SECOND_ORIGIN } from "./e2e/helpers.ts";
+import { ARTIFACTS, ORIGIN, SCREENS_APPROVED, SECOND_ORIGIN } from "./e2e/helpers.ts";
 
 mkdirSync(ARTIFACTS, { recursive: true });
 
@@ -16,6 +16,8 @@ export default defineConfig({
   // Browser block renderings (plan D13): e2e/__snapshots__/<id>.txt, seeded by learn:port; never rewritten by a run.
   snapshotPathTemplate: "{testDir}/__snapshots__/{arg}{ext}",
   updateSnapshots: "none",
+  // Learn's approved screenshots (learn-screens, only with LEARN_SCREENS_APPROVED): <dir>/<group>/<shot>.png.
+  expect: { toHaveScreenshot: { pathTemplate: `${SCREENS_APPROVED ?? "{testDir}/__screenshots__"}/{arg}{ext}` } },
   outputDir: `${ARTIFACTS}/test-results`,
   reporter: [
     ["list"],

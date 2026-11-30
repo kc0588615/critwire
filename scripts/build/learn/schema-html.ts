@@ -75,7 +75,7 @@ export function schemaMain(name: DrawnErd, texts: ErdTexts, template: string): s
 export function tablesList(texts: ErdTexts): string {
   const items = [
     ...parseErd(texts.schema).entities.map((e) => `<li><a href="${SCHEMA_URLS.schema}#t-${e.name}">${e.name}</a></li>`),
-    `<li><a href="${SCHEMA_URLS.schema}#species_taxonomy">species_taxonomy</a> (a view)</li>`,
+    `<li><a href="${SCHEMA_URLS.schema}#species_taxonomy">species_taxonomy</a> <span class="view">(a view)</span></li>`,
   ];
   return `<ul id="playground-tables" class="table-list">${items.join("")}</ul>`;
 }

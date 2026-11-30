@@ -1,0 +1,91 @@
+/* A page's frame (scripts/build/learn/frame-html.ts): crumbs, its head (badges, prereqs, lead), the section index and
+   the body; then a lesson's end (Mark done, Previous and Next). Track pages carry the same crumbs, without the frame. */
+.crumbs, .prereqs { color: var(--lichen); font-size: .95rem; }
+/* Breadcrumbs: a path, its separators drawn here and kept out of the accessibility tree (breadcrumbs guide); the page
+   itself in ink and weight, not colour alone. */
+nav.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .35rem; margin: 0 0 .5rem; padding: 0; list-style: none; }
+nav.crumbs li + li::before { content: "/" / ""; margin-inline-end: .35rem; color: var(--lichen); }
+nav.crumbs a { display: inline-flex; align-items: center; justify-content: center; min-block-size: var(--target); min-inline-size: var(--target); }
+nav.crumbs a[aria-current="page"] { color: var(--ink); font-weight: 600; text-decoration: none; }
+nav.crumbs a[aria-current="page"]:hover { text-decoration: underline; }
+.lesson-head { padding-block-end: .25rem; }
+.lesson-body { min-inline-size: 0; }
+.schemas { color: var(--lichen); font-size: .95rem; }
+/* Tools as pill chips, then the hours as plain text: never a middle dot between them. */
+.badges { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .25rem 0 1rem; padding: 0; list-style: none; font-size: .875rem; }
+.badges li { min-inline-size: 0; overflow-wrap: anywhere; padding: .1rem .6rem; background: var(--fern); border: 1px solid var(--rule); border-radius: 999px; }
+.badges li.hours { padding-inline: .2rem; background: none; border: 0; color: var(--lichen); }
+.skill { margin-bottom: .4rem; }
+.questions { padding-left: 1.25rem; }
+.questions li { margin-bottom: .3rem; }
+/* Previous and Next: two lichen-edged cards (≥ 3:1 on paper), each the direction, then the title and its tag. */
+nav.prev-next { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .9rem; margin: 2rem 0 1rem; }
+nav.prev-next a { display: grid; gap: .1rem; padding: .8rem 1rem; color: var(--ink); text-decoration: none; background: var(--paper); border: 1px solid var(--lichen); border-radius: var(--card-radius); }
+nav.prev-next a:hover { background: var(--fern); }
+nav.prev-next a[rel="next"] { text-align: end; }
+nav.prev-next .dir { color: var(--lichen); font-size: .875rem; }
+nav.prev-next .title { color: var(--moss); font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
+nav.prev-next a:hover .title { text-decoration-thickness: 2px; }
+nav.prev-next .tag { margin-inline-start: .35em; font-size: .85rem; }
+
+/* The section index (docs.css's nav.toc): a sticky chip row under 64rem, a sticky rail beside the column above it.
+   An anchor lands below the chip row (state-aware-sticky-headers: scroll-padding-top ≥ the row's height). */
+html:has(main nav.toc) { scroll-padding-top: var(--chip-row); }
+nav.toc {
+  position: sticky; inset-block-start: 0; z-index: 2;
+  margin: 0 calc(-1 * var(--gutter)) 1rem; padding: .5rem var(--gutter);
+  background: var(--paper); border-block-end: 1px solid var(--rule);
+  scroll-target-group: auto;
+}
+#toc-title { display: none; }
+nav.toc ul { display: flex; flex-wrap: nowrap; gap: .4rem; margin: 0; padding: .15rem 0; list-style: none; overflow-x: auto; }
+nav.toc li { flex: none; }
+nav.toc a { display: flex; align-items: center; min-block-size: var(--target); padding: 0 .8rem; border-radius: 999px; background: var(--fern); color: var(--ink); font-size: .95rem; text-decoration: none; white-space: nowrap; }
+nav.toc a:hover { text-decoration: underline; }
+/* Inset ring: the chip row clips overflow, and currentColor keeps contrast on the pollen fill. */
+nav.toc a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+/* The current section: native :target-current (Chromium 140+), else toc.ts's class, in one :is() so a browser that
+   lacks the pseudo-class keeps the rule (scrollspy guide). Fill and weight, not colour alone. */
+nav.toc a:is(:target-current, .target-current) { background: var(--pollen); color: var(--on-pollen); font-weight: 700; }
+@media (forced-colors: active) {
+  nav.toc a:is(:target-current, .target-current) { text-decoration: underline; }
+}
+
+/* Chip-row end fades (scrollability-affordance-hints; home D7). The registered bands interpolate as the row scrolls;
+   everything that masks sits behind the gate, since without scroll timelines `animation: … both` would hold its end
+   state and fade the first chip for good. Not motion: the bands follow the reader's own scroll. */
+@property --fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@keyframes reveal-fade-start { to { --fade-start: var(--fade-size); } }
+@keyframes hide-fade-end { from { --fade-end: var(--fade-size); } }
+@supports (animation-timeline: scroll()) and (animation-range: 0 1px) {
+  @media (width < 64rem) {
+    nav.toc ul {
+      --fade-size: 3rem;
+      /* A focused or revealed chip never stops inside a fade (toc.ts's reveal reads it too). */
+      scroll-padding-inline: var(--fade-size);
+      mask:
+        linear-gradient(black, black) no-clip subtract,
+        linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+        linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+      animation: reveal-fade-start linear both, hide-fade-end linear both;
+      animation-timeline: scroll(self inline);
+      animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+    }
+  }
+}
+
+@media (min-width: 64rem) {
+  html:has(main nav.toc) { scroll-padding-top: 1.5rem; }
+  /* The frame is the grid, inside main, so the index stays in the main landmark and sticks for the whole page. */
+  main:has(> .lesson.has-index) { max-inline-size: var(--wide); }
+  .lesson.has-index { display: grid; grid-template-columns: var(--index) minmax(0, var(--column)); column-gap: 3rem; }
+  .lesson.has-index > * { grid-column: 2; }
+  .lesson.has-index > nav.toc { grid-column: 1; grid-row: 1 / span 2; inset-block-start: 1.5rem; align-self: start; margin: .25rem 0 0; padding: 0; background: none; border: 0; }
+  #toc-title { display: block; margin: 0 0 .5rem; color: var(--lichen); font-size: .95rem; font-weight: 600; }
+  nav.toc ul { flex-direction: column; gap: .1rem; padding: 0; overflow: visible; border-inline-start: 2px solid var(--rule); }
+  nav.toc a { min-block-size: 2rem; margin-inline-start: -2px; padding: .15rem .8rem; border-inline-start: 3px solid transparent; border-radius: 0 var(--radius) var(--radius) 0; background: none; white-space: normal; }
+  nav.toc a:hover { background: var(--fern); }
+  /* The rail's segment turns moss (6:1 on paper): the 3:1 cue the pollen fill alone can't give. */
+  nav.toc a:is(:target-current, .target-current) { background: var(--pollen); border-inline-start-color: var(--moss); }
+}

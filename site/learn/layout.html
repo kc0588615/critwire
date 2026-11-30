@@ -3,21 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>{{title}} · critwire Learn</title>
+{{meta}}<link rel="preload" href="{{fontUrl}}" as="font" type="font/woff2" crossorigin>
 <style>
-{{style}}</style>
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("{{fontUrl}}") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+</style>
 {{css}}
 {{js}}
 </head>
 <body data-page="{{page}}">
+<a class="skip" href="#main">Skip to content</a>
 <header class="site">
-<a href="/">critwire</a> · <a href="/learn/">Learn</a> · <a href="/learn/data/">Learn's data</a>
+<div class="band">
+<a class="wordmark" href="/">critwire</a>
+<nav aria-label="Learn">{{nav}}</nav>
 <p id="engine-status" role="status"></p>
+</div>
 <p id="nav-status" class="visually-hidden" aria-live="polite"></p>
 </header>
-<main>
+<main id="main" tabindex="-1">
 <noscript><p class="notice">Learn's editors run SQL in your browser, which needs JavaScript. Every page reads without it.</p></noscript>
 {{main}}
 </main>
+<footer class="site">
+<p class="font-note">Set in Atkinson Hyperlegible Next, under the <a href="{{fontLicenseUrl}}">SIL Open Font License</a>.</p>
+</footer>
 </body>
 </html>

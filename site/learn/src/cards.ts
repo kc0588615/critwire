@@ -87,17 +87,19 @@ function creditHtml(s: SpeciesInfo): string {
   return `Photo: ${esc(s.photo_credit ?? "unknown")}, ${license}, via <a href="${esc(s.photo_page!)}">Wikimedia Commons</a>`;
 }
 
+/** A card's regions, each a direct child, in order (card guide): the photo itself, the label (name and scientific name,
+ * drawn as a specimen tag), the row's other columns (a lone line is its <p>, several one <div>), the credit. */
 export function cardHtml({ species: s, extras }: Card): string {
   const photo = s.photo_url
-    ? `<img src="${esc(s.photo_url)}" alt="Photo of ${esc(s.common_name)}" loading="lazy" referrerpolicy="no-referrer" crossorigin="anonymous">`
-    : `<div class="no-photo" role="img" aria-label="No photo yet of ${esc(s.common_name)}">No photo yet</div>`;
+    ? `<img class="photo" src="${esc(s.photo_url)}" alt="Photo of ${esc(s.common_name)}" loading="lazy" referrerpolicy="no-referrer" crossorigin="anonymous">`
+    : `<div class="photo no-photo" role="img" aria-label="No photo yet of ${esc(s.common_name)}">No photo yet</div>`;
+  const lines = extras.map(([c, v]) => `<p class="extra">${esc(c)}: ${esc(v)}</p>`);
   return [
     `<article class="card" data-species-id="${s.id}">`,
-    `<div class="photo">${photo}</div>`,
-    `<h3 class="name">${esc(s.common_name)}</h3>`,
-    `<p class="sci"><i>${esc(s.scientific_name)}</i></p>`,
-    ...extras.map(([c, v]) => `<p class="extra">${esc(c)}: ${esc(v)}</p>`),
-    s.photo_url ? `<p class="credit">${creditHtml(s)}</p>` : "",
+    photo,
+    `<hgroup class="label"><h3 class="name">${esc(s.common_name)}</h3><p class="sci"><i>${esc(s.scientific_name)}</i></p></hgroup>`,
+    lines.length > 1 ? `<div class="extras">${lines.join("")}</div>` : (lines[0] ?? ""),
+    s.photo_url ? `<footer class="credit">${creditHtml(s)}</footer>` : "",
     `</article>`,
   ].join("");
 }
