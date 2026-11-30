@@ -165,7 +165,7 @@ function planChecks(b: Block): string {
 function labResult(b: Block, ctx: PageContext): string {
   if (b.status === "untested") return `<p class="untested">Not run here: ${esc(b.reason)}.</p>`;
   const recorded = ctx.recorded.get(b.id);
-  if (recorded !== undefined) return planChecks(b) + `<pre class="recorded">\n${esc(trimEnd(recorded))}</pre>`;
+  if (recorded !== undefined) return planChecks(b) + `<pre class="recorded" role="group" aria-label="Recorded result of ${b.id}">\n${esc(trimEnd(recorded))}</pre>`;
   if (ctx.draft) return `<p class="untested">No result recorded yet (draft build): run pnpm learn:check --update.</p>`;
   throw new Error(`${ctx.file}: q ${b.id}: no recorded result (site/learn/labs/checked/${b.id}.txt)`);
 }

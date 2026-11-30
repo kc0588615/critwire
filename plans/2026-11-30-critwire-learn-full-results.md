@@ -735,7 +735,7 @@ Written from `5c81c66` (origin/main `1339194`), against the final Architecture (
 - **End:** tick, one Log line (UTC, what, each check's result with counts, artifact path), a Decisions line per call made, commit (why) and push.
 - **Pages** (QA rows' `url`): setup `/learn/setup/`; f3 `/learn/foundations/join/`; f4 `/learn/foundations/window/`; d3 `/learn/database-architecture/indexes/`; s1 `/learn/spatial-statistics/bias/`; s2 `…/point-patterns/`; s3 `…/weights/`; s4 `…/moran/`; s6 `…/zonal/`; e4 `/learn/etl/quality-provenance/`; p1 `/learn/power-bi/power-query/`; p3 `…/dax/`; p4 `…/maps-report/`; c1 `/learn/capstone/game-feed/`.
 
-- [ ] S1 · Display: long results scroll in their own named box (prep, tests first, CSS, markup)
+- [x] S1 · Display: long results scroll in their own named box (prep, tests first, CSS, markup)
   - **Prep** (state folder only, before any code edit; HEAD's code = Baseline's):
     1. `cp $M/e2e-baseline/results.json $M/baseline-e2e-results.json && rm -rf $M/e2e-baseline` (disk; the Baseline's numbers stay in the plan and `baseline-*.log`).
     2. Write `$M/headers.sh` (`sed`, not `head`: no SIGPIPE under pipefail):
@@ -947,6 +947,11 @@ Two parts are tested in isolation, so their failures are listed here first and w
 ## Decisions
 
 - 2026-11-30 (Steps): planner's notes on the architecture, resolved in Steps, architecture text left as reviewed: more learn-screens shots move than §3 lists (setup, g3, s5, e2, map; S8 lists all); 004 holds cut wording only at §0 and c1 (S2 edits only those); d3-brin (EXPLAIN) checked by `shownWhole` + header row count, not a fixed line count; sketch `p3-jaguar` renamed `p3-jaguar-check` (S5); AGENTS.md edit (Fable SC5, adopted §7) done in S5; draft build also warns stale labs after `result.ts`/`agree.ts` change (S2); H14 already closed, so S9 appends per-idea lines to it and opens H16 for later ideas.
+- 2026-11-30 (S1): screenshot reference is `$M/approved`, a copy of the redesign's `approved/` (never written there).
+- 2026-11-30 (S1): `expect.soft` lands at the 4 snapshot sites (learn-browser ×3, learn-screens) now, so S2's one run writes every `-actual.txt`; `e2e/release/live.spec.ts` stays hard.
+- 2026-11-30 (S1): Steps' pins at `module-html.test.ts:113,114` said `x1-pg`; the block there is `x1-plan`, so its label is `Recorded result of x1-plan` (:103 `x1-pg`, :210 `x1-py` as written).
+- 2026-11-30 (S1): learn-walk "scrolls down in its box" emulates reduced motion: base.css's `scroll-behavior: smooth` made `focus()` scroll the page while `scrollY` was read (first run: page moved 27 px); it also waits for the box's scroll to stop before reading `scrollY`. Still fails without the cap (box `scrollTop` stays 0).
+- 2026-11-30 (S1): red also caught setup's `py-smoke` recorded box at 375, text 200% (577 px > 560): a real tall box today, fixed by the cap. No learn-screens shot moved (border model change invisible), none re-recorded.
 
 ## Log
 
@@ -957,5 +962,6 @@ Two parts are tested in isolation, so their failures are listed here first and w
 - 2026-11-30 07:30 UTC: Gemini review: APPROVE_WITH_CHANGES; 2 MUST-FIX (fitProblems must run a query before checking live result boxes; collect format-migration actuals from learn-browser.spec only, not learn-screens: 36 not 35), 5 SHOULD-CONSIDER. Plan-only change.
 - 2026-11-30 07:44 UTC: Revision: architect resolved all 10 MUST-FIX (+2 Fable missed); 12/13 SHOULD-CONSIDER adopted, branch-freshness rejected (release rebases). Re-ran changed sketches, hashes unchanged. Plan-only change.
 - 2026-11-30 08:05 UTC: Steps: planner wrote S1–S9, Verification V1–V12 (final artifact `e2e-final`), Failure modes F1–F14; added Gemini/Fable code review headings. Plan-only change.
+- 2026-11-30 09:20 UTC: S1 (origin/main `1339194`): result boxes capped `min(36rem, 70svh)`, scroll both ways, print whole; sticky live head; named groups. Red seen (module-html 3 tests; Phone F3, playground, setup; walk box test). typecheck ok; test 862/862; plain build ok; checked/ + snapshots unchanged vs c4f35ed; e2e (ui, walk, labs, browser, screens) 144/144, no shot moved; artifact `$M/e2e-s1`. Prep: headers.sh, result-headers-before (268), metrics-before.json, approved copy.
 
 ## Summary

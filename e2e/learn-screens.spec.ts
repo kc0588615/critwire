@@ -17,7 +17,7 @@ const PAGES: { name: string; url: () => Promise<string>; ready?: (page: Page) =>
   { name: "f3", url: async () => (await firstBrowserBlock("f3")).url, ready: async (page) => {
     const { id } = await firstBrowserBlock("f3");
     await runBlock(page.locator(`#q-${id}`));
-    expect(await rendered(page, id)).toMatchSnapshot(`${id}.txt`);
+    expect.soft(await rendered(page, id)).toMatchSnapshot(`${id}.txt`);
   } },
   { name: "d3", url: () => courseUrl("d3") },
   { name: "g3", url: () => courseUrl("g3") },

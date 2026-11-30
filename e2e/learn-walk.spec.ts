@@ -119,6 +119,31 @@ test("the keyboard reaches a code block and a result table on d1, the ring shows
   await context.close();
 });
 
+test("a long live result scrolls down in its box by PageDown, not the page, and its column names stay at the box's top", async ({ browser }) => {
+  test.setTimeout(PAGE_MS);
+  const { context, offOrigin } = await learnContext(browser);
+  const page = await context.newPage();
+  await page.goto("/learn/playground/");
+  await page.setViewportSize({ width: 375, height: VIEW_HEIGHT });
+  await waitReady(page);
+  await runPlayground(page, "SELECT n FROM range(100) AS t (n) ORDER BY n");
+  const box = page.locator(".result .table-wrap").first();
+  // Reduce: focus brings the box into view at once, not by base.css's smooth scroll, so scrollY is read after it.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await box.focus();
+  const pageY = await page.evaluate(() => scrollY);
+  await page.keyboard.press("PageDown");
+  await expect.poll(() => box.evaluate((e) => e.scrollTop), "PageDown scrolls the box").toBeGreaterThan(0);
+  // Once the box's own scroll has stopped.
+  let top = -1;
+  await expect.poll(async () => top === (top = await box.evaluate((e) => e.scrollTop)), { intervals: [200] }).toBe(true);
+  expect(await page.evaluate(() => scrollY), "the page stays put").toBe(pageY);
+  const drift = await box.evaluate((e) => Math.abs(e.querySelector("thead th")!.getBoundingClientRect().top - e.getBoundingClientRect().top));
+  expect(drift, "column names at the box's top").toBeLessThanOrEqual(1);
+  expect(offOrigin).toEqual([]);
+  await context.close();
+});
+
 test("QA_FIXES on dist: each fixed page has its fix and lacks the old text; its numbers are in the recorded result", async ({ request }) => {
   const errors = await qaFixErrors(request);
   for (const { q, from } of QA_FIXES) {
