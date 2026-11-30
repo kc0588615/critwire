@@ -934,7 +934,9 @@ datasets | 400
 occurrences | 40395
 sources | 5
 species | 76
-… 3 more rows
+species_countries | 472
+species_sources | 591
+taxa | 143
 ```
 
 ### 4.4 The cap: 120 MB
