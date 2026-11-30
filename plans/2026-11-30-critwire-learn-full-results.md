@@ -2,7 +2,7 @@
 mission: critwire-learn-full-results
 project: critwire
 branch: agent/critwire-learn-full-results
-status: active
+status: done
 started: 2026-11-30 05:12 UTC
 ---
 
@@ -1032,6 +1032,7 @@ No MUST-FIX, so no steps added; the five SHOULD-CONSIDER items go to the Summary
 - 2026-11-30 (S9): final header diff = §11's exactly (p3-check moved, 10 new ids); `EXPLAIN` exceptions: none. 91 results show more (56 `checked/` + 35 snapshots), counted with `shownWhole` on `c4f35ed`'s files. H16 opened with §10's examples (p3, p4, s6, s1), as written on the pages.
 - 2026-11-30 (Astra code review): MUST-FIX 1 (p4-map-check groups by `common_name`) accepted as S10: no current data breaks it (76 unique names), but a lab teaching joins should key by id; hash unchanged. The plan's own sketch (§7, rev Astra 2) had `common_name`, so this supersedes it. MUST-FIX 3 (004 §4.3 `lab-sizes` cut at 5 of 8) accepted as S11, its 3 rows checked against the hash. MUST-FIX 2 (learn-labs invariant test's `trimEnd` drops a final empty-string row) rejected: recorded files have no final newline (`record.ts` writes `renderResult`'s text as is), so `trimEnd` only bites a result whose last row is a single empty cell; then `shownWhole` fails, a loud false failure, never a false pass, and no result has such a row. SHOULD-CONSIDER (extend the completeness check to 004's standalone result fences) goes to the Summary.
 - 2026-11-30 (S10): `chosen` keeps `f.*`, which already carries `species_id`; adding `s.species_id` as the step said would give `chosen` two `species_id` columns and make `c.species_id` ambiguous. `per_dataset` and the final join/group use `species_id`; output columns, order and hash (`dcc5ae7e0f9c`) unchanged.
+- 2026-11-30 (Final Verification): the first V4 run failed DG14 (`diagrams.test.ts`: 44 committed diagram files pinned, 48 found). S6 added `f3-cardinality` but ran only e2e. Fixed the pins to 48 files / 12 diagrams in `850bd35` (test only). V1's run predates it and still holds, since no shipped file changed.
 
 ## Log
 
@@ -1056,5 +1057,32 @@ No MUST-FIX, so no steps added; the five SHOULD-CONSIDER items go to the Summary
 - 2026-11-30 12:47 UTC: S11 (origin/main `1339194`): 004 §4.3 `lab-sizes` fence shows all 8 rows (`species_countries`, `species_sources`, `taxa` restored; hash `792e5293a528` recomputed, equal). All 230 table fences in 004 checked with `shownWhole`: only f3-listed-no-records (89), f4-top-dataset (71), p3-check (215) and c1-feed-file (one 35 KB cell) stay cut, as designed. port --check all 572 equal; plain build clean. Plan + 004 text only.
 - 2026-11-30 12:52 UTC: Code review (Gemini, origin/main `1339194`): APPROVE, no MUST-FIX; 3 SHOULD-CONSIDER for Summary (p4-map-check species_id tiebreaker, H14 test plural/`!shownWhole` for LONG_BY_CELL, s6 wording). Plan-only change.
 - 2026-11-30 13:01 UTC: Code review (Fable, origin/main `1339194`): APPROVE, no MUST-FIX; 5 SHOULD-CONSIDER for Summary (print wraps wide results, live box names, DRY header parser, p3 jaguar wording, PageDown helper). Plan-only change.
+- 2026-11-30 14:52 UTC: Final Verification (origin/main `1339194`): V1 e2e 237/237 (`$M/e2e-final`); V2 release dry run 9/9; V3 ok; V4 870/870 after the DG14 fix (`850bd35`); V5 140/140; V6 ok, unchanged; V7 572 equal; V8 33/0; V9 = §11; V10 no diff; V11 30/30 ok, both bases; V12 records ok. Summary written, status done.
 
 ## Summary
+
+**What changed (H14, all done; live once released).**
+- **Group 1, full results.** `result.ts` caps rose from 5 rows / 60 characters to 50 rows / 240 characters (004 §0 changed in the same commit). 91 results now show more: 56 recorded PostGIS/Python results in `checked/` and 35 browser snapshots. Every hash stayed the same except `p3-check`, which is now ranked by ratio (215 rows, `a26cfe30c3ed` → `ad104051ecf7`), so the 50 rows shown include every row the text reads. No `EXPLAIN` plan moved. Long results scroll in their own focusable, named box, capped at `min(36rem, 70svh)`, and print in full. The page never scrolls sideways at 375 px or at 200% text. Five sentences that described the cut were reworded. The zonal agreement gate now reads all 7 of s6's zones and passes. Still cut by design: `f3-listed-no-records` (89 rows), `f4-top-dataset` (71) and `p3-check` (215), which show 50 rows each, and `c1-feed-file`, which shows the first 240 characters of its 35 KB cell.
+- **Group 2, numbers you can see.** Nine new blocks:
+  - S-29: `s1-tiger-2021` (browser), plus `s2-off-island`, `s4-no-cell` and `s6-arable` (PostGIS).
+  - P-33: `p1-check`, `p1-ex-check`, `p3-jaguar-check`, `p4-map-check` and `p4-jaguar-check` (PostGIS over d6's star). p1 now lists PG and has a `p1.sql` download.
+  - Every result matches the number the text states.
+- **Group 3, teaching extras.** F-18: new diagram `f3-cardinality` (light and dark) replaces the quoted Mermaid line. F-23: new block `f4-calendar` (browser) builds the years 2010–2023 left-joined to the devil's counts, 14 rows.
+- **Screens.** 44 learn-screens shots were re-recorded on pages whose results grew (S8, Decisions).
+- **Handoff.** H14 has a `**Done:**` line per idea. H16 is open with the later ideas (more stated numbers, in p3, p4, s6 and s1).
+
+**Reviews.**
+- Architecture: Fable, Astra and Gemini all said APPROVE_WITH_CHANGES. Every MUST-FIX was resolved in the Revision.
+- Code, Astra: APPROVE_WITH_CHANGES. Two MUST-FIX items were fixed (S10: p4-map-check keys by `species_id`; S11: 004's `lab-sizes` fence shows all 8 rows). One was rejected (test `trimEnd`; reason under Decisions).
+- Code, Gemini: APPROVE. Code, Fable: APPROVE.
+
+**SHOULD-CONSIDER, for the owner (not done):**
+- Astra: extend the completeness check to 004's standalone result fences.
+- Gemini: give `p4-map-check` a `species_id` tiebreaker in its ORDER BY; the H14 test should accept the singular "… 1 more row" and assert `!shownWhole` for LONG_BY_CELL; reword s6's "every zone `s6-zones` shows".
+- Fable: in print, wrap wide results (`pre-wrap`) and test their width; name live result boxes after their block; one shared parser for the result header and "more rows" line; p3's "The jaguar's countries" → "The countries with jaguar records"; one helper for the two PageDown tests.
+
+**Final Verification** (on `850bd35`, origin/main `1339194`, logs in `$M/final/`):
+- V1: 237 passed, none flaky or skipped. **Artifact:** `/srv/critter-ai/agent-state/missions/critwire-learn-full-results/e2e-final/`. **Reproduce:** `pnpm build && LEARN_SCREENS_APPROVED=$M/approved E2E_ARTIFACTS=<dir> pnpm e2e`.
+- V2 release dry run: 9 passed. V3 typecheck: ok. V4 test: 870/870, after the DG14 fix (Decisions). V5 test:db: 140/140. V6 learn:check: ok, `checked.json` unchanged.
+- V7 port --check all: 572 files equal. V8 listing refusals: 33 cases, 0 failed, tree clean.
+- V9 headers: matches §11 exactly. V10: `/learn/data/` and the home page are byte-identical. V11 budget: 30/30 `ok` against both bases.
