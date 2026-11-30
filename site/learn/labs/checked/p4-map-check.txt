@@ -1,0 +1,5 @@
+-- result: p4-map-check · 3 rows · sha256 dcc5ae7e0f9c
+common_name | records | places | datasets | datasets_to_credit | largest_dataset | largest_dataset_records
+Jaguar | 2000 | 1995 | 25 | 22 | Jaguar Movement Database: a GPS-based movement dataset of the apex predator in Neotropics | 1948
+Maned Wolf | 1128 | 697 | 22 | 17 | ICMBio \| Dados de ocorrência de espécies do Sistema de Autorização e Informações de Biodiversidade (SISBio) do ICMBio | 710
+Tasmanian Devil | 2000 | 1014 | 9 | 7 | Tasmanian Natural Values Atlas | 1413

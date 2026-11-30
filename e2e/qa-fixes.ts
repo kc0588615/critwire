@@ -137,6 +137,14 @@ export const QA_FIXES: QaFix[] = [
   { q: "H14", url: "/learn/spatial-statistics/point-patterns/", has: "188 records lie in a cell but outside the island, at most 4.2 km from it", from: { file: "site/learn/labs/checked/s2-off-island.txt", values: ["188 | 4.2"] } },
   { q: "H14", url: "/learn/spatial-statistics/moran/", has: "<a href=\"#q-s4-no-cell\">12 on Maria Island</a>, the 101 km² part of Tasmania at 148.06° E", from: { file: "site/learn/labs/checked/s4-no-cell.txt", values: ["AU | Tasmania | 101 | 12 | 148.06 | -42.64"] } },
   { q: "H14", url: "/learn/spatial-statistics/zonal/", has: "216 of them are red-eyed tree frogs", from: { file: "site/learn/labs/checked/s6-arable.txt", values: ["Red-eyed Tree Frog | 216"] } },
+  // H14 P-33 (§7): p1's load checks and p3/p4's jaguar and map numbers, each now computed by a PostGIS check over d6's star.
+  { q: "H14", url: "/learn/power-bi/power-query/", has: "2,289 records have year <code>-1</code> (unknown) and none has country <code>ZZ</code>; 6,545 have no month and 24,002 no stated uncertainty, all null; 176 are from Namibia", from: { file: "site/learn/labs/checked/p1-check.txt", values: ["40395 | 2289 | 0 | 6545 | 24002 | 176"] } },
+  { q: "H14", url: "/learn/power-bi/power-query/", has: "146,579,613.97 km² in all, and 822,099.38 km² for Namibia, whose 33 rows kept their code", from: { file: "site/learn/labs/checked/p1-ex-check.txt", values: ["75 | 5578 | 0 | 0 | 146579613.97 | 822099.38 | 33"] } },
+  { q: "H14", url: "/learn/power-bi/dax/", has: "Costa Rica shows 94 records and 4.050, Brazil 1,370 records and 0.320", from: { file: "site/learn/labs/checked/p3-jaguar-check.txt", values: ["BR | 1370 | 4281766.08 | 0.320", "CR | 94 | 23208.77 | 4.050"] } },
+  { q: "H14", url: "/learn/power-bi/maps-report/", has: "the devil's 2,000 records sit at 1,014 places", from: { file: "site/learn/labs/checked/p4-map-check.txt", values: ["Jaguar | 2000 | 1995 | 25 | 22 | Jaguar Movement Database: a GPS-based movement dataset of the apex predator in Neotropics | 1948", "Maned Wolf | 1128 | 697 | 22 | 17 |", "Tasmanian Devil | 2000 | 1014 | 9 | 7 | Tasmanian Natural Values Atlas | 1413"] } },
+  { q: "H14", url: "/learn/power-bi/maps-report/", has: "choose Maned Wolf and it reads <a href=\"#q-p4-map-check\">1,128</a>.", from: { file: "site/learn/labs/checked/p4-map-check.txt", values: ["Maned Wolf | 1128 |"] } },
+  { q: "H14", url: "/learn/power-bi/maps-report/", has: "for the jaguar, <a href=\"#q-p4-map-check\">22 of its 25 datasets</a>.", from: { file: "site/learn/labs/checked/p4-map-check.txt", values: ["Jaguar | 2000 | 1995 | 25 | 22 |"] } },
+  { q: "H14", url: "/learn/power-bi/maps-report/", has: "the jaguar's records lie mostly in Brazil (1,370) and Paraguay (302)", from: { file: "site/learn/labs/checked/p4-jaguar-check.txt", values: ["Brazil | 1370", "Paraguay | 302"] } },
 ];
 
 // What's wrong with each row on the origin `request` points at; [] when every fix shows.

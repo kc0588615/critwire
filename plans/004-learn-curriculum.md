@@ -449,7 +449,7 @@ The table is in prerequisite order: every module's prerequisites come above it, 
 | e3 | ETL | idempotent | Run ids, deterministic outputs, checksums; critwire's own ingest → derive → build as the case study | Can I re-run the pipeline without doubling rows or changing its output? | Py + PG | 2.0 | e2 | full |
 | e4 | ETL | quality-provenance | Data quality checks written as SQL; license filters; provenance tables; citations; derived datasets | Which datasets must I credit, and under which license? Which checks stop a bad load? | Py + PG | 2.0 | e3 | full |
 | e5 | ETL | schedule | cron, systemd timers, Windows Task Scheduler; logs, alerts, incremental loads | How do I refresh weekly, and know when a run broke? | Py | 1.5 | e4 | full |
-| p1 | Power BI | power-query | Power Query: `Web.Contents` on critwire's CSV files; types with an explicit culture; refresh | How do I load the star from critwire.com so that it refreshes, on any locale? | PBI | 1.5 | d6 | full |
+| p1 | Power BI | power-query | Power Query: `Web.Contents` on critwire's CSV files; types with an explicit culture; refresh | How do I load the star from critwire.com so that it refreshes, on any locale? | PBI + PG | 1.5 | d6 | full |
 | p2 | Power BI | model | Relationships, cardinality, filter direction, conformed dimensions, factless facts | How do I filter records and habitat areas by the same country? | PBI + PG | 2.0 | p1 | full |
 | p3 | Power BI | dax | Measures: `COUNTROWS`, `DISTINCTCOUNT`, `CALCULATE`, ratios | How many sample records per 1,000 km² of forest, by country? | PBI + PG | 2.0 | p2 | full |
 | p4 | Power BI | maps-report | Map visuals, honest labels, publishing and scheduled refresh | How do I build a report that maps records and never calls them a range? | PBI + PG | 1.5 | p3 | full |
@@ -11037,11 +11037,11 @@ run 4 · links, TRANSFORM_VERSION = 2 again · exit 0 · INFO refresh: nothing c
 
 ### 5.6 Power BI
 
-Four modules, seven hours, in Power BI Desktop (§3.5), with PostGIS twins (§3.2) from p2 on, on the star d6 builds: eight CSV files under `https://critwire.com/learn/data/star/` (§A.3). Build mission L5 (§9) wrote them in full from their outlines, in §5.3's form. Power BI runs only on Windows, so its blocks are `untested` here, and the tests check what they can instead (§0): every file a block names, against the star's manifest. Each DAX block is a query for Power BI's DAX query view (its icon on the left bar): its `DEFINE MEASURE` lines can be added to the model from there, and its `EVALUATE` returns a small table. A PostGIS block beside it, its twin (`// twin:`, §0), computes the same table from the same star with `star.sql` (d6), so its result is the table Power BI should show. The twin checks the arithmetic only, not M parsing, relationship direction, filter context or DAX execution: those need Power BI itself. §10 asks the owner for one check on Windows.
+Four modules, seven hours, in Power BI Desktop (§3.5), with PostGIS twins (§3.2) from p2 on, and PostGIS checks of p1's load, on the star d6 builds: eight CSV files under `https://critwire.com/learn/data/star/` (§A.3). Build mission L5 (§9) wrote them in full from their outlines, in §5.3's form. Power BI runs only on Windows, so its blocks are `untested` here, and the tests check what they can instead (§0): every file a block names, against the star's manifest. Each DAX block is a query for Power BI's DAX query view (its icon on the left bar): its `DEFINE MEASURE` lines can be added to the model from there, and its `EVALUATE` returns a small table. A PostGIS block beside it, its twin (`// twin:`, §0), computes the same table from the same star with `star.sql` (d6), so its result is the table Power BI should show. The twin checks the arithmetic only, not M parsing, relationship direction, filter context or DAX execution: those need Power BI itself. §10 asks the owner for one check on Windows.
 
 #### p1 · power-query
 
-**Tool:** PBI · **Time:** 1.5 h · **Prereqs:** d6
+**Tool:** PBI + PG · **Time:** 1.5 h · **Prereqs:** d6
 
 **Concept:** get the star into Power BI with Power Query, so it loads the same way on any computer and refreshes in the Power BI Service. **Power Query** is the tool inside Power BI Desktop (and Excel) that fetches and shapes data before it reaches the model. It records each step as a line of **M**, its formula language, so a load is code you can read, copy and review. Four rules make a load that works anywhere:
 - **A fixed base URL.** `Web.Contents` fetches the file. Give it a fixed base URL and put the file name in `RelativePath`: the Power BI Service can then refresh the published report on a schedule with anonymous access. A whole URL built by joining text is a **dynamic data source**, which the Service won't refresh.
@@ -11103,6 +11103,28 @@ A record with no month, or no stated uncertainty, has an empty cell, which becom
 
 **Result:** eight tables, with the manifest's rows: `dim_species` 76, `dim_country` 251, `dim_dataset` 400, `dim_year` 177, `fact_records` 40,395, `fact_species_country` 472, `dim_habitat_class` 75 and `fact_country_habitat` 5,578 (246 countries). In `fact_records`, 2,289 records have year `-1` (unknown) and none has country `ZZ`; 6,545 have no month and 24,002 no stated uncertainty, all null; 176 are from Namibia, `NA`. Refresh repeats the load from critwire.com and gives the same tables until the files change.
 
+The counts for `fact_records`, from the same star in PostGIS: `count(*) FILTER (WHERE …)` counts only the rows that pass its test, so one query gives every count side by side.
+
+```sql
+-- q: p1-check
+-- status: ran
+-- engine: postgis
+-- after: d6-star-dim-species, d6-star-dim-country, d6-star-dim-dataset, d6-star-dim-year, d6-star-fact-records
+SELECT count(*) AS records,
+       count(*) FILTER (WHERE year = -1) AS year_unknown,
+       count(*) FILTER (WHERE country_code = 'ZZ') AS country_zz,
+       count(*) FILTER (WHERE month IS NULL) AS no_month,
+       count(*) FILTER (WHERE coordinate_uncertainty_m IS NULL) AS no_uncertainty,
+       count(*) FILTER (WHERE country_code = 'NA') AS namibia
+FROM fact_records;
+```
+
+```text
+-- result: p1-check · 1 row · sha256 f67f2007942a
+records | year_unknown | country_zz | no_month | no_uncertainty | namibia
+40395 | 2289 | 0 | 6545 | 24002 | 176
+```
+
 **Exercise:** a load check in M. Load `dim_habitat_class` and `fact_country_habitat` with `LoadStar`, and return one small table to compare with the manifest: each table's rows, the area rows with an empty key, the area rows whose class isn't in `dim_habitat_class`, the total estimated area, and Namibia's. Which type keeps the area's sums exact?
 
 **Answer:** `Currency.Type` (fixed decimal number) for `est_area_km2`. `Table.NestedJoin` with `JoinKind.LeftAnti` keeps the rows of the first table that have no match in the second, so its row count is the number of orphans. A text key is checked for both `null` and `""`.
@@ -11124,6 +11146,30 @@ let
     })
 in
     Check
+```
+
+Its PostGIS check, the numbers the load should return. A `LEFT JOIN` keeps every area row, and an area whose class is missing gets a NULL `c.habitat_code`, so counting those rows counts the orphans, as `JoinKind.LeftAnti` does:
+
+```sql
+-- q: p1-ex-check
+-- status: ran
+-- engine: postgis
+-- after: d6-star-dim-country, d6-star-dim-habitat-class, d6-star-fact-country-habitat
+SELECT (SELECT count(*) FROM dim_habitat_class) AS classes,
+       count(*) AS area_rows,
+       count(*) FILTER (WHERE f.country_code IS NULL OR f.country_code = '' OR f.habitat_code IS NULL) AS empty_key,
+       count(*) FILTER (WHERE c.habitat_code IS NULL) AS no_class,
+       sum(f.est_area_km2) AS total_km2,
+       sum(f.est_area_km2) FILTER (WHERE f.country_code = 'NA') AS namibia_km2,
+       count(*) FILTER (WHERE f.country_code = 'NA') AS namibia_rows
+FROM fact_country_habitat AS f
+LEFT JOIN dim_habitat_class AS c ON c.habitat_code = f.habitat_code;
+```
+
+```text
+-- result: p1-ex-check · 1 row · sha256 61fd968ecd27
+classes | area_rows | empty_key | no_class | total_km2 | namibia_km2 | namibia_rows
+75 | 5578 | 0 | 0 | 146579613.97 | 822099.38 | 33
 ```
 
 **Check:** 75 and 5,578 rows, as the manifest says; no empty key and no area without its class; 146,579,613.97 km² in all, and 822,099.38 km² for Namibia, whose 33 rows kept their code. Change `LoadStar`'s culture to `"de-DE"` and run it again: every area is read with the dot as a thousands separator, and the totals no longer match. The areas are estimates from a habitat map (§4.1), not measurements.
@@ -11405,6 +11451,43 @@ BR | 5033 | 4281766.08 | 1.175
 2. Make the measures part of the model, as p2 did: a `DEFINE MEASURE` lasts for one query, and the visuals need model measures. `Records` is there from p2. Select `fact_country_habitat` in the Data pane, Home → New measure, and type `Forest km2 =` and its formula from `p3-measures` in the formula bar; then add the ratio the same way on `fact_records`, and give it 3 decimal places (Measure tools → Format).
 3. A table visual with `dim_country[name]`, `Records`, `Forest km2` and the ratio, sorted by the ratio, highest first. Mauritania heads it with 20,000: 2 records over 0.10 km² of forest. A ratio over a tiny denominator is noise; 22 countries have less than 10 km² of forest. Add a filter on this visual, `Forest km2` is greater than or equal to 1,000: Benin now heads the list with 230.269 (961 records, 4,173.38 km²), then Kenya and South Africa.
 4. Add a slicer with `dim_species[common_name]` and choose Jaguar. The records change and the forest doesn't, because `dim_species` filters `fact_records` only (p2): Costa Rica shows 94 records and 4.050, Brazil 1,370 records and 0.320. The ratio is now that species' sample records per 1,000 km² of forest. Countries without a jaguar record still show their forest and a ratio of 0, because `COALESCE` turns their blank count into 0.
+
+The jaguar's countries, from the same star in PostGIS: `p3-check`'s forest by country, joined to the jaguar's records by country, most records first.
+
+```sql
+-- q: p3-jaguar-check
+-- status: ran
+-- engine: postgis
+-- after: d6-star-dim-species, d6-star-dim-country, d6-star-dim-dataset, d6-star-dim-year, d6-star-fact-records, d6-star-dim-habitat-class, d6-star-fact-country-habitat
+SELECT h.country_code, r.records, h.forest_km2,
+       round(1000 * r.records / NULLIF(h.forest_km2, 0), 3) AS sample_records_per_1000_km2_forest
+FROM (SELECT f.country_code, sum(f.est_area_km2) AS forest_km2
+      FROM fact_country_habitat AS f
+      JOIN dim_habitat_class AS c ON c.habitat_code = f.habitat_code
+      WHERE c.level1_name = 'Forest'
+      GROUP BY f.country_code) AS h
+JOIN (SELECT f.country_code, count(*) AS records
+      FROM fact_records AS f JOIN dim_species AS s ON s.species_id = f.species_id
+      WHERE s.common_name = 'Jaguar'
+      GROUP BY f.country_code) AS r ON r.country_code = h.country_code
+ORDER BY r.records DESC, h.country_code;
+```
+
+```text
+-- result: p3-jaguar-check · 10 rows · sha256 cd7c0567f5ec
+country_code | records | forest_km2 | sample_records_per_1000_km2_forest
+BR | 1370 | 4281766.08 | 0.320
+PY | 302 | 148844.00 | 2.029
+AR | 125 | 275955.36 | 0.453
+CR | 94 | 23208.77 | 4.050
+MX | 86 | 469316.81 | 0.183
+EC | 9 | 164712.35 | 0.055
+GF | 7 | 80679.47 | 0.087
+CO | 4 | 672713.85 | 0.006
+US | 2 | 2402475.02 | 0.001
+VE | 1 | 483175.68 | 0.002
+```
+
 5. A calculated column next to the measure. Select `dim_country`, Table tools → New column, and type `Records (column) = COUNTROWS ( RELATEDTABLE ( fact_records ) )`. Add it to the table: with Jaguar still chosen, it shows each country's records of every species, because it was computed when the data loaded, before any slicer. Delete the column: a count that ignores the report's filters belongs in a measure, with `ALL` when the total is what's wanted.
 
 **Result:** 215 rows, one for each country the habitat map gives some forest; 105 of them have sample records. They hold 40,394 of the 40,395 records. The last is in Niue, whose habitat estimates hold no forest, so `FILTER` leaves it out, with the 30 other countries in the same case. Costa Rica, row 13, has 619 records and 23,208.77 km² of forest: 26.671 sample records per 1,000 km². A country with forest and no records gets 0 from `COALESCE`, and sorts last, past the rows shown. No country's forest area is 0, so `NULLIF` changes no row here; it is there for the data that will have one.
@@ -11549,8 +11632,75 @@ Tasmanian Devil: 2,000 open GBIF records (where people recorded it, not its rang
 1. Run `p4-labels` in DAX query view and compare it with `p4-check`. Then add `Map title` and `Datasets to credit` to the model as p3 did (select `fact_records`, Home → New measure); `Records` is there from p2.
 2. Prepare the coordinates. Select `fact_records[latitude]` in the Data pane and, under Column tools, set Data category to Latitude and Summarization to Don't summarize; the same for `longitude`, with Longitude. Otherwise the visual sums or averages them and draws one point where there should be many.
 3. The map. Add a slicer with `dim_species[common_name]` and choose Tasmanian Devil. Add an Azure Maps visual (if it isn't in the Visualizations pane, your admin has turned it off): `latitude` to Latitude, `longitude` to Longitude, `basis_of_record` to Legend, and `dim_dataset[title]` to Tooltips. Records at the same coordinates share a point: the devil's 2,000 records sit at 1,014 places. Almost all are on Tasmania; 4 records lie north of Bass Strait, and one point is in Albuquerque, New Mexico: two preserved specimens, CC0, from a museum collection there. A point is where a record was made, which for a specimen can be far from any wild animal; the map says nothing about where the devil isn't. Choose Jaguar: 1,948 of its 2,000 records are GPS-collar fixes from the Jaguar Movement Database (`MACHINE_OBSERVATION`), and they draw collared animals' paths; the jaguar's records lie mostly in Brazil (1,370) and Paraguay (302).
-4. The title. Select the map, and in the Format pane, General → Title → Text, select the fx button, Format style Field value, field `Map title`. The title now follows the slicer: "Jaguar: 2,000 open GBIF records (where people recorded it, not its range)"; choose Maned Wolf and it reads 1,128. Clear the slicer and it reads "Selected species: 40,395 …": a title must hold for every state of the page, the empty one too.
-5. Credits. A card visual with `Datasets to credit`, and a text box beneath the map with the sample's citations from `star/manifest.json`. For the devil, the card shows 7; for the jaguar, 22 of its 25 datasets. The exercise builds the table that names them.
+
+The map's numbers, from the same star in PostGIS: for each of the three species, its records, the distinct places they sit at (`count(DISTINCT (latitude, longitude))` counts each pair of coordinates once), its datasets, those to credit, and its largest dataset.
+
+```sql
+-- q: p4-map-check
+-- status: ran
+-- engine: postgis
+-- after: d6-star-dim-species, d6-star-dim-country, d6-star-dim-dataset, d6-star-dim-year, d6-star-fact-records
+WITH chosen AS (
+  SELECT s.common_name, f.*
+  FROM fact_records AS f JOIN dim_species AS s ON s.species_id = f.species_id
+  WHERE s.common_name IN ('Tasmanian Devil', 'Jaguar', 'Maned Wolf')
+), per_dataset AS (
+  SELECT c.common_name, d.title, count(*) AS records,
+         row_number() OVER (PARTITION BY c.common_name ORDER BY count(*) DESC, d.title, d.dataset_key) AS place
+  FROM chosen AS c JOIN dim_dataset AS d ON d.dataset_key = c.dataset_key
+  GROUP BY c.common_name, d.dataset_key, d.title
+)
+SELECT c.common_name, count(*) AS records,
+       count(DISTINCT (c.latitude, c.longitude)) AS places,
+       count(DISTINCT c.dataset_key) AS datasets,
+       count(DISTINCT c.dataset_key) FILTER (WHERE c.license = 'CC BY 4.0') AS datasets_to_credit,
+       p.title AS largest_dataset, p.records AS largest_dataset_records
+FROM chosen AS c JOIN per_dataset AS p ON p.common_name = c.common_name AND p.place = 1
+GROUP BY c.common_name, p.title, p.records
+ORDER BY c.common_name;
+```
+
+```text
+-- result: p4-map-check · 3 rows · sha256 dcc5ae7e0f9c
+common_name | records | places | datasets | datasets_to_credit | largest_dataset | largest_dataset_records
+Jaguar | 2000 | 1995 | 25 | 22 | Jaguar Movement Database: a GPS-based movement dataset of the apex predator in Neotropics | 1948
+Maned Wolf | 1128 | 697 | 22 | 17 | ICMBio \| Dados de ocorrência de espécies do Sistema de Autorização e Informações de Biodiversidade (SISBio) do ICMBio | 710
+Tasmanian Devil | 2000 | 1014 | 9 | 7 | Tasmanian Natural Values Atlas | 1413
+```
+
+And the jaguar's records by country:
+
+```sql
+-- q: p4-jaguar-check
+-- status: ran
+-- engine: postgis
+-- after: d6-star-dim-species, d6-star-dim-country, d6-star-dim-dataset, d6-star-dim-year, d6-star-fact-records
+SELECT c.name, count(*) AS records
+FROM fact_records AS f
+JOIN dim_species AS s ON s.species_id = f.species_id
+JOIN dim_country AS c ON c.country_code = f.country_code
+WHERE s.common_name = 'Jaguar'
+GROUP BY c.country_code, c.name
+ORDER BY records DESC, c.country_code;
+```
+
+```text
+-- result: p4-jaguar-check · 10 rows · sha256 3d447bd7f56e
+name | records
+Brazil | 1370
+Paraguay | 302
+Argentina | 125
+Costa Rica | 94
+Mexico | 86
+Ecuador | 9
+French Guiana | 7
+Colombia | 4
+United States of America | 2
+Venezuela | 1
+```
+
+4. The title. Select the map, and in the Format pane, General → Title → Text, select the fx button, Format style Field value, field `Map title`. The title now follows the slicer: "Jaguar: 2,000 open GBIF records (where people recorded it, not its range)"; choose Maned Wolf and it reads 1,128 (`p4-map-check`). Clear the slicer and it reads "Selected species: 40,395 …": a title must hold for every state of the page, the empty one too.
+5. Credits. A card visual with `Datasets to credit`, and a text box beneath the map with the sample's citations from `star/manifest.json`. For the devil, the card shows 7; for the jaguar, 22 of its 25 datasets (`p4-map-check`). The exercise builds the table that names them.
 6. Countries. A second Azure Maps visual, or a copy of the first: `dim_country[name]` in Location, with its data category set to Country, and `Records` in Size. With no species chosen, Namibia shows 176 records under its name; its code `NA` could be read as a missing value.
 7. Publish. Home → Publish, sign in and choose a workspace. In the Service, open the workspace, the semantic model's Settings → Data source credentials → Edit credentials: Anonymous, privacy level Public. Then Refresh → Scheduled refresh: on, and add a time. A Pro license allows eight refreshes a day. Each refresh fetches the eight files again, so the report shows critwire's current star without anyone opening Power BI Desktop.
 

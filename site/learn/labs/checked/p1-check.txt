@@ -1,0 +1,3 @@
+-- result: p1-check · 1 row · sha256 f67f2007942a
+records | year_unknown | country_zz | no_month | no_uncertainty | namibia
+40395 | 2289 | 0 | 6545 | 24002 | 176

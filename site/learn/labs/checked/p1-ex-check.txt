@@ -1,0 +1,3 @@
+-- result: p1-ex-check · 1 row · sha256 61fd968ecd27
+classes | area_rows | empty_key | no_class | total_km2 | namibia_km2 | namibia_rows
+75 | 5578 | 0 | 0 | 146579613.97 | 822099.38 | 33
